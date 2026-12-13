@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +22,6 @@ export function Marquee({
   pauseOnHover = true,
   className,
 }: MarqueeProps) {
-  const reduceMotion = useReducedMotion();
   const firstCopyRef = useRef<HTMLDivElement>(null);
   const [duration, setDuration] = useState(40);
 
@@ -49,14 +47,6 @@ export function Marquee({
 
     return () => observer.disconnect();
   }, [gap, speed]);
-
-  if (reduceMotion) {
-    return (
-      <div className={cn("flex flex-wrap items-center", className)} style={{ gap }}>
-        {children}
-      </div>
-    );
-  }
 
   const mask = `linear-gradient(90deg, transparent 0%, black ${fade}%, black ${100 - fade}%, transparent 100%)`;
 

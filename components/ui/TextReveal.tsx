@@ -35,18 +35,6 @@ export function TextReveal({
   const text = textFromSegments(segments);
   const groups = tokenizeText(segments);
 
-  if (reduceMotion) {
-    return (
-      <Tag className={className} aria-label={text}>
-        {segments.map((segment, index) => (
-          <span key={index} className={cn(segment.accent && accentClassName)}>
-            {segment.text}
-          </span>
-        ))}
-      </Tag>
-    );
-  }
-
   let charIndex = -1;
 
   return (
@@ -87,7 +75,9 @@ export function TextReveal({
                         : undefined
                     }
                     viewport={trigger === "view" ? { once, amount } : undefined}
-                    transition={{ ...SPRING_REVEAL, delay: tokenDelay }}
+                    transition={
+                      reduceMotion ? { duration: 0 } : { ...SPRING_REVEAL, delay: tokenDelay }
+                    }
                   >
                     {character}
                   </motion.span>

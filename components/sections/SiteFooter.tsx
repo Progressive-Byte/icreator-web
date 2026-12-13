@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { FooterGradient } from "@/components/ui/FooterGradient";
 import { Reveal } from "@/components/ui/Reveal";
@@ -7,19 +8,19 @@ import { EASE_FOOTER } from "@/lib/motion";
 import { siteConfig } from "@/lib/seo";
 
 const services = [
-  { label: "Brand strategy & narrative", href: "#services" },
-  { label: "PR & reputation", href: "#services" },
-  { label: "Event marketing", href: "#services" },
-  { label: "Content system", href: "#services" },
-  { label: "Visual & motion", href: "#services" },
-  { label: "Growth co-creation", href: "#services" },
+  { label: "Brand strategy & narrative", href: "/services#brand-strategy-narrative" },
+  { label: "PR & reputation", href: "/services#pr-reputation" },
+  { label: "Event marketing", href: "/services#event-marketing" },
+  { label: "Content system", href: "/services#content-system" },
+  { label: "Visual & motion", href: "/services#visual-motion" },
+  { label: "Growth co-creation", href: "/services#growth-co-creation" },
 ];
 
 const company = [
-  { label: "Work", href: "#work" },
-  { label: "How we work", href: "#how-we-work" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Work", href: "/#work" },
+  { label: "How we work", href: "/#how-we-work" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const socials = [
@@ -63,8 +64,8 @@ export async function SiteFooter() {
               Tell us what you need. We reply within one working day.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <a
-                href="#contact"
+              <Link
+                href="/contact"
                 className={buttonStyles({
                   variant: "cta",
                   size: "md",
@@ -72,7 +73,7 @@ export async function SiteFooter() {
                 })}
               >
                 Start a project
-              </a>
+              </Link>
               <a
                 href="https://wa.me/85200000000"
                 target="_blank"
@@ -97,9 +98,9 @@ export async function SiteFooter() {
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
                 {services.map((item) => (
                   <li key={item.label}>
-                    <a href={item.href} className="transition-colors hover:text-white">
+                    <Link href={item.href} className="transition-colors hover:text-white">
                       {item.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -112,9 +113,9 @@ export async function SiteFooter() {
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
                 {company.map((item) => (
                   <li key={item.label}>
-                    <a href={item.href} className="transition-colors hover:text-white">
+                    <Link href={item.href} className="transition-colors hover:text-white">
                       {item.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -194,9 +195,9 @@ export async function SiteFooter() {
             © {year} {siteConfig.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href="/privacy" className="transition-colors hover:text-white">
+            <Link href="/privacy" className="transition-colors hover:text-white">
               Privacy policy
-            </a>
+            </Link>
             {socials.map((social) => (
               <a
                 key={social.label}

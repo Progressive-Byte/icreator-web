@@ -41,7 +41,7 @@ export function Hero() {
           </p>
 
           <a
-            href="#contact"
+            href="/contact"
             className={buttonStyles({
               variant: "cta",
               size: "lg",
