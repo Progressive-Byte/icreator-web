@@ -1,0 +1,174 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ChevronDown } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ProjectCard } from "@/components/work/ProjectCard";
+import { projectCaseTypes, projectCategories, projectSectors } from "@/lib/data";
+import { EASE_OUT_EXPO } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+import type { Project } from "@/types";
+
+type WorkGridProps = {
+  projects: Project[];
+};
+
+type FilterSelectProps = {
+  label: string;
+  placeholder: string;
+  value: string;
+  options: readonly string[];
+  onChange: (value: string) => void;
+  className?: string;
+};
+
+function FilterSelect({
+  label,
+  placeholder,
+  value,
+  options,
+  onChange,
+  className,
+}: FilterSelectProps) {
+  return (
+    <div className="relative">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(
+          "h-10 w-full cursor-pointer appearance-none rounded-full border border-ink/15 bg-white pl-5 pr-10 text-[15px] font-medium text-ink outline-none transition-colors hover:border-ink/30 focus-visible:border-accent",
+          className,
+        )}
+      >
+        {options.map((option, index) => (
+          <option key={option} value={option}>
+            {index === 0 ? placeholder : option}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        aria-hidden
+        className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-ink-soft"
+      />
+    </div>
+  );
+}
+
+export function WorkGrid({ projects }: WorkGridProps) {
+  const reduceMotion = useReducedMotion();
+  const [category, setCategory] = useState<string>(projectCategories[0]);
+  const [sector, setSector] = useState<string>(projectSectors[0]);
+  const [caseType, setCaseType] = useState<string>(projectCaseTypes[0]);
+
+  const filtered = useMemo(
+    () =>
+      projects.filter((project) => {
+        const matchesCategory =
+          category === projectCategories[0] || project.categories.includes(category);
+        const matchesSector = sector === projectSectors[0] || project.sectorKey === sector;
+        const matchesCaseType = caseType === projectCaseTypes[0] || project.caseType === caseType;
+
+        return matchesCategory && matchesSector && matchesCaseType;
+      }),
+    [caseType, category, projects, sector],
+  );
+
+  const resetFilters = () => {
+    setCategory(projectCategories[0]);
+    setSector(projectSectors[0]);
+    setCaseType(projectCaseTypes[0]);
+  };
+
+  return (
+    <section aria-label="Project list" className="bg-white pt-14 pb-4 lg:pt-16">
+      <div className="mx-auto w-full max-w-[1298px] px-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
+            {projectCategories.map((option) => {
+              const active = option === category;
+
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(option)}
+                  className={cn(
+                    "relative h-10 shrink-0 rounded-full px-5 text-[15px] font-medium leading-none transition-colors",
+                    active ? "text-white" : "bg-[#F1F3F5] text-ink hover:bg-[#E7EAED]",
+                  )}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="work-filter-pill"
+                      aria-hidden
+                      className="absolute inset-0 rounded-full bg-ink"
+                      transition={
+                        reduceMotion ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.4 }
+                      }
+                    />
+                  ) : null}
+                  <span className="relative z-10">{option}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <FilterSelect
+              label="Filter by sector"
+              placeholder="Sector"
+              value={sector}
+              options={projectSectors}
+              onChange={setSector}
+              className="w-[120px]"
+            />
+            <FilterSelect
+              label="Filter by case type"
+              placeholder="Case type"
+              value={caseType}
+              options={projectCaseTypes}
+              onChange={setCaseType}
+              className="w-[140px]"
+            />
+          </div>
+        </div>
+
+        <motion.div layout className="mt-10 grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 lg:mt-14">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((project, index) => (
+              <motion.div
+                key={project.slug}
+                layout
+                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.55, ease: EASE_OUT_EXPO, delay: index * 0.05 }}
+                className={project.featured ? "md:col-span-2" : undefined}
+              >
+                <ProjectCard project={project} featured={project.featured} priority={index < 2} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        {filtered.length === 0 ? (
+          <div className="flex flex-col items-center gap-4 py-20 text-center">
+            <p className="text-[17px] text-ink-muted">
+              No cases match these filters yet.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex h-10 items-center rounded-full border border-ink/15 px-5 text-[15px] font-medium text-ink transition-colors hover:border-ink/30"
+            >
+              Reset filters
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

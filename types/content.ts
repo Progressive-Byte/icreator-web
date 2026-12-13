@@ -4,22 +4,76 @@ export type MessageStatus = "new" | "read" | "archived";
 
 export type UserRole = "admin" | "editor";
 
+export type ProjectMedia = {
+  src: string;
+  alt: string;
+};
+
+export type ProjectFact = {
+  label: string;
+  value: string;
+};
+
+export type ProjectHighlight = {
+  value: string;
+  caption: string;
+};
+
+export type ProjectMetric = {
+  title: string;
+  caption: string;
+};
+
+export type ProjectStory = {
+  eyebrow: string;
+  title: string;
+  description: string;
+};
+
+export type ProjectTestimonial = {
+  quote: string;
+  name: string;
+  role: string;
+  rating: number;
+  avatar: [string, string];
+};
+
 export type Project = {
   _id: string;
-  title: string;
   slug: string;
-  summary: string;
-  description: string;
-  tech: string[];
-  coverImage?: string;
-  images: string[];
-  liveUrl?: string;
-  repoUrl?: string;
-  featured: boolean;
   order: number;
+  featured: boolean;
   publishedAt: string;
-  createdAt: string;
-  updatedAt: string;
+
+  title: string;
+  heroTitle: string;
+  heroAccent: string;
+  sector: string;
+  sectorKey: string;
+  caseType: string;
+  categories: string[];
+  tags: string[];
+  resultLine: string;
+  summary: string;
+  cover: ProjectMedia;
+
+  heroTags: string[];
+  facts: ProjectFact[];
+  highlights: ProjectHighlight[];
+
+  challenge: ProjectStory;
+  idea: {
+    eyebrow: string;
+    quote: string;
+    description: string;
+    steps: string[];
+  };
+  narrative: ProjectStory & { media: ProjectMedia[] };
+  launch: ProjectStory & { media: ProjectMedia[] };
+  results: ProjectStory & { metrics: ProjectMetric[] };
+
+  testimonial: ProjectTestimonial;
+  nextProjectSlug: string;
 };
 
 export type Post = {

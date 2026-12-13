@@ -1,8 +1,6 @@
 import { BorderBeam } from "@/components/ui/BorderBeam";
 import { HeroGallery } from "@/components/sections/HeroGallery";
 import { buttonStyles } from "@/components/ui/Button";
-import { Reveal } from "@/components/ui/Reveal";
-import { TextReveal } from "@/components/ui/TextReveal";
 
 const rowOne = ["01", "02", "03", "04", "05", "06", "07", "08", "09"];
 const rowTwo = ["06", "07", "08", "09", "10", "01", "02", "03"];
@@ -24,47 +22,34 @@ export function Hero() {
 
       <div className="pt-32 pb-7 sm:pt-40 lg:pt-[176px]">
         <div className="mx-auto flex max-w-[900px] flex-col items-center px-6 text-center">
-          <Reveal offset={80} trigger="mount">
-            <span className="relative inline-flex">
-              <span className="eyebrow-pill-gradient relative inline-flex h-6 w-[241px] items-center justify-center rounded-full border border-white/[0.16] bg-[#0B1A26] text-[10px] font-semibold uppercase tracking-[0.1em] text-mist shadow-[0_0_20px_-6px_rgba(1,156,254,0.45)]">
-                <span className="relative z-10">Sci-tech brand growth partner</span>
-                <BorderBeam duration={6} />
-              </span>
+          <span className="hero-enter relative inline-flex [animation-delay:40ms]">
+            <span className="eyebrow-pill-gradient relative inline-flex h-6 w-[241px] items-center justify-center rounded-full border border-white/[0.16] bg-[#0B1A26] text-[10px] font-semibold uppercase tracking-[0.1em] text-mist shadow-[0_0_20px_-6px_rgba(1,156,254,0.45)]">
+              <span className="relative z-10">Sci-tech brand growth partner</span>
+              <BorderBeam duration={6} />
             </span>
-          </Reveal>
+          </span>
 
-          <TextReveal
-            as="h1"
-            trigger="mount"
-            delay={0.2}
-            stagger={0.012}
-            segments={[
-              { text: "Co-creating brand value" },
-              { text: "", break: true },
-              { text: "for long-term growth.", accent: true },
-            ]}
-            className="mt-9 max-w-[900px] text-balance text-[2.25rem] font-normal leading-none tracking-[-0.04em] text-white sm:text-[3rem] md:text-[3.625rem] lg:text-display"
-          />
+          <h1 className="hero-enter mt-9 max-w-[900px] text-balance text-[2.25rem] font-normal leading-none tracking-[-0.04em] text-white [animation-delay:90ms] sm:text-[3rem] md:text-[3.625rem] lg:text-display">
+            Co-creating brand value
+            <br />
+            <em className="italic text-accent">for long-term growth.</em>
+          </h1>
 
-          <Reveal offset={80} delay={0.35} trigger="mount">
-            <p className="mt-6 max-w-[700px] text-copy-lg font-light text-body">
-              We help AI, large-model, Agent, SaaS and hard-tech teams turn complex technology
-              into a brand people understand, trust and choose.
-            </p>
-          </Reveal>
+          <p className="hero-enter mt-6 max-w-[700px] text-copy-lg font-light text-body [animation-delay:150ms]">
+            We help AI, large-model, Agent, SaaS and hard-tech teams turn complex technology into
+            a brand people understand, trust and choose.
+          </p>
 
-          <Reveal offset={80} delay={0.5} trigger="mount" className="mt-6">
-            <a
-              href="#contact"
-              className={buttonStyles({
-                variant: "cta",
-                size: "lg",
-                className: "h-[46px] w-[222px] px-0",
-              })}
-            >
-              Book a free consultation
-            </a>
-          </Reveal>
+          <a
+            href="#contact"
+            className={buttonStyles({
+              variant: "cta",
+              size: "lg",
+              className: "hero-enter mt-6 h-[46px] w-[222px] px-0 [animation-delay:210ms]",
+            })}
+          >
+            Book a free consultation
+          </a>
         </div>
 
         <div className="mt-16 space-y-2 sm:mt-24">
