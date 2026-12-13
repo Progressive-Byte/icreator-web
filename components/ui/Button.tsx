@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "cta";
 type Size = "md" | "lg";
 
 type StyleOptions = {
@@ -16,9 +16,10 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-button-gradient text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:shadow-glow hover:brightness-110 active:scale-[0.98]",
+    "bg-button-gradient text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:shadow-[0_8px_12px_rgba(0,136,255,0.6)] hover:brightness-110 active:scale-[0.98]",
   secondary: "border border-line-dark bg-white/[0.04] text-mist hover:border-accent/60 hover:text-white",
   ghost: "text-body hover:text-white",
+  cta: "bg-cta-gradient rounded-lg text-white shadow-[0_8px_12px_-6px_rgba(0,148,255,0.35)] hover:brightness-110 active:scale-[0.98]",
 };
 
 const sizes: Record<Size, string> = {

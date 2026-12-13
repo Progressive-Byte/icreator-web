@@ -23,6 +23,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${interTight.variable} antialiased`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col bg-background text-foreground">
+        <noscript>
+          <style>{`[data-reveal], [data-reveal] * { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style>
+        </noscript>
         <SmoothScroll />
         {children}
       </body>
