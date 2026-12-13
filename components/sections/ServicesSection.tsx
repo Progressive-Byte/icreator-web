@@ -49,7 +49,7 @@ const services: Array<{
 export function ServicesSection() {
   return (
     <section id="services" aria-label="Services" className="relative isolate">
-      <div className="mx-auto w-[calc(100%-2rem)] rounded-[24px] bg-[linear-gradient(180deg,#020C13_0%,#020C13_40%,#2973B5_100%)] pt-20 pb-24 sm:w-[calc(100%-3rem)] sm:pt-28 lg:pt-[132px] lg:pb-32">
+      <div className="mx-auto w-[calc(100%-2rem)] rounded-[24px] bg-[linear-gradient(180deg,#020C13_0%,#020C13_40%,#2973B5_100%)] pt-20 pb-24 sm:w-[97%] sm:pt-28 lg:pt-[132px] lg:pb-32">
         <div className="mx-auto flex max-w-[900px] flex-col items-center px-6 text-center">
           <Reveal offset={40}>
             <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-mist/70">
@@ -77,7 +77,7 @@ export function ServicesSection() {
           </Reveal>
         </div>
 
-        <div className="mx-auto mt-8 w-full max-w-[1000px] px-4 sm:px-0 lg:mt-12">
+        <div className="mx-auto mt-8 w-full max-w-[1000px] px-4 sm:px-0 lg:mt-12 xl:max-w-[1182px]">
           {services.map((service, index) => (
             <ServiceShowcaseCard key={service.title} {...service} index={index} />
           ))}
