@@ -13,17 +13,17 @@ export async function SiteFooter() {
   const year = await getCopyrightYear();
 
   return (
-    <footer className="border-t border-border/60 py-10">
+    <footer className="border-t border-line-dark bg-navy py-10">
       <Container className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted">
+          <p className="text-eyebrow uppercase text-mist/70">
             © {year} {siteConfig.name}
           </p>
-          <p className="mt-2 text-sm text-muted">Crafted with Next.js, Motion, and MongoDB.</p>
+          <p className="mt-2 text-copy text-body">Crafted with Next.js, Motion, and MongoDB.</p>
         </div>
         <a
           href="#top"
-          className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-2 text-nav text-body transition-colors hover:text-white"
         >
           Back to top <ArrowUp className="size-4" />
         </a>

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
 export const siteConfig = {
-  name: "ICreator",
-  title: "ICreator — Full-stack developer & motion designer",
+  name: "iCreator",
+  title: "iCreator — Sci-tech brand growth partner",
   description:
-    "Portfolio of ICreator, a full-stack developer crafting fast, accessible, motion-led web experiences with Next.js, Node, and MongoDB.",
+    "Brand strategy, identity, PR, events, content and growth for sci-tech companies in Hong Kong and Mainland China.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "en_US",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@example.com",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@icreator.com",
 };
 
 type MetadataOptions = {

@@ -11,6 +11,20 @@ Portfolio site with a Next.js App Router frontend and a dedicated Express + Mong
 - Express 5, Mongoose 9, Zod for the API
 - Cloudinary (server-signed uploads) with Multer
 
+## Design system
+
+Global tokens live in `styles/globals.css` and are consumed as Tailwind utilities.
+
+- Surfaces: white page, navy `#020C13` panels, nav and footer
+- Palette: accent `#01A2FF`, mist `#EAEAEA`, body `#B5BBBF` on dark, ink `#020C13` on light
+- Gradients: button `#005CFF → #00E0FF`, Panel A, Panel B, glow line `#019CFE`
+- Service glows: blue, sunset, violet, aqua, rose
+- Type: Inter Tight — display 72, heading 64, card title 40, copy 18/16, nav 15, eyebrow 13
+- Layout: `max-w-page` (1408px), `rounded-panel` / `rounded-card`, `shadow-glow`
+- Motion: `lib/motion.ts` plus `ease-out-expo` / `ease-out-quint` tokens
+
+Reusable UI primitives: `Button`, `Container`, `Eyebrow`, `AccentText`, `SectionHeading`, `ServiceCard`, `Reveal`.
+
 ## Project structure
 
 ```
