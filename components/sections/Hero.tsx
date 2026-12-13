@@ -55,7 +55,7 @@ export function Hero() {
 
           <Reveal offset={80} delay={0.5} trigger="mount" className="mt-6">
             <a
-              href="#contact"
+              href="/contact"
               className={buttonStyles({
                 variant: "cta",
                 size: "lg",

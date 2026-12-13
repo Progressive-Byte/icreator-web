@@ -42,15 +42,25 @@ export type ContactMessage = {
   email: string;
   subject: string;
   message: string;
+  intent?: string;
+  company?: string;
+  phone?: string;
+  service?: string;
+  timeframe?: string;
   status: MessageStatus;
   createdAt: string;
   updatedAt: string;
 };
 
 export type ContactInput = {
+  intent?: string;
   name: string;
+  company?: string;
   email: string;
-  subject: string;
+  phone?: string;
+  service?: string;
+  timeframe?: string;
+  subject?: string;
   message: string;
 };
 

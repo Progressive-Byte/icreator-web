@@ -11,10 +11,6 @@ type MediaRevealProps = {
 export function MediaReveal({ children, className }: MediaRevealProps) {
   const reduceMotion = useReducedMotion();
 
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
       data-reveal
@@ -22,7 +18,7 @@ export function MediaReveal({ children, className }: MediaRevealProps) {
       initial={{ opacity: 0, scale: 0 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.5 }}
-      transition={{ duration: 1.5, ease: [0, -0.01, 0, 0.99] }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 1.5, ease: [0, -0.01, 0, 0.99] }}
     >
       {children}
     </motion.div>

@@ -29,11 +29,9 @@ export function Reveal({
   ease = EASE_APPEAR,
   duration = DURATION.entrance,
 }: RevealProps) {
+  // Same markup on server and client; reduced motion only drops the animation time,
+  // so hydration never sees a different tree.
   const reduceMotion = useReducedMotion();
-
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
 
   const hidden = {
     opacity: 0,
@@ -55,7 +53,7 @@ export function Reveal({
       animate={trigger === "mount" ? visible : undefined}
       whileInView={trigger === "view" ? visible : undefined}
       viewport={trigger === "view" ? { once, amount } : undefined}
-      transition={{ duration, delay, ease }}
+      transition={reduceMotion ? { duration: 0 } : { duration, delay, ease }}
     >
       {children}
     </motion.div>

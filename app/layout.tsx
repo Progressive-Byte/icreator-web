@@ -22,7 +22,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${interTight.variable} antialiased`} suppressHydrationWarning>
-      <body className="flex min-h-dvh flex-col bg-background text-foreground">
+      <body
+        className="flex min-h-dvh flex-col bg-background text-foreground"
+        suppressHydrationWarning
+      >
         <noscript>
           <style>{`[data-reveal], [data-reveal] * { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style>
         </noscript>
