@@ -10,7 +10,10 @@ import { DURATION, EASE_APPEAR } from "@/lib/motion";
 import { siteConfig } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-const links = [
+type NavLink = { href: string; label: string; external?: boolean };
+
+const links: NavLink[] = [
+  { href: "https://www.animationhk.com/", label: "Video", external: true },
   { href: "/work", label: "Work" },
   { href: "/services", label: "Services" },
   { href: "/#how-we-work", label: "How we work" },
@@ -48,18 +51,34 @@ export function SiteHeader() {
         >
           {links.map((link) => {
             const active =
-              link.href === pathname ||
-              (link.href === "/work" && pathname.startsWith("/work/"));
+              !link.external &&
+              (link.href === pathname ||
+                (link.href === "/work" && pathname.startsWith("/work/")));
+            const linkClassName = cn(
+              "whitespace-nowrap transition-colors hover:text-accent",
+              active && "text-accent",
+            );
+
+            if (link.external) {
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClassName}
+                >
+                  {link.label}
+                </a>
+              );
+            }
 
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "whitespace-nowrap transition-colors hover:text-accent",
-                  active && "text-accent",
-                )}
+                className={linkClassName}
               >
                 {link.label}
               </Link>
