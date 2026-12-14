@@ -1,0 +1,190 @@
+import { ApiError } from "@/lib/api/client";
+import { clearAdminSession, getAdminToken } from "@/lib/admin/session";
+import type {
+  AdminLoginResponse,
+  AdminMessageFilters,
+  AdminProjectFilters,
+  AdminStats,
+  AdminUser,
+  ApiResponse,
+  ContactMessage,
+  MessageStatus,
+  Paginated,
+  ProjectInput,
+  ProjectRecord,
+  UploadedImage,
+} from "@/types";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  signal?: AbortSignal;
+};
+
+export async function adminRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const headers = new Headers();
+  const token = getAdminToken();
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  let body: BodyInit | undefined;
+
+  if (options.body instanceof FormData) {
+    body = options.body;
+  } else if (options.body !== undefined) {
+    headers.set("Content-Type", "application/json");
+    body = JSON.stringify(options.body);
+  }
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: options.method ?? "GET",
+      headers,
+      body,
+      signal: options.signal,
+      cache: "no-store",
+    });
+  } catch (error) {
+    throw new ApiError(
+      error instanceof Error && error.name === "AbortError"
+        ? "Request cancelled"
+        : "Could not reach the API. Is the server running?",
+      0,
+    );
+  }
+
+  let payload: ApiResponse<T> | null = null;
+
+  try {
+    payload = (await response.json()) as ApiResponse<T>;
+  } catch {
+    payload = null;
+  }
+
+  if (response.status === 401) {
+    clearAdminSession();
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("icreator:admin-unauthorized"));
+    }
+  }
+
+  if (!response.ok) {
+    const message =
+      payload && payload.success === false
+        ? payload.error.message
+        : `Request failed with status ${response.status}`;
+    const code = payload && payload.success === false ? payload.error.code : "API_ERROR";
+    throw new ApiError(message, response.status, code);
+  }
+
+  if (!payload) {
+    throw new ApiError("The API returned an empty response", 502);
+  }
+
+  if (payload.success === false) {
+    throw new ApiError(payload.error.message, response.status, payload.error.code);
+  }
+
+  return payload.data;
+}
+
+function toQuery(params: Record<string, string | number | undefined>) {
+  const search = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+export function adminLogin(email: string, password: string) {
+  return adminRequest<AdminLoginResponse>("/auth/login", {
+    method: "POST",
+    body: { email, password },
+  });
+}
+
+export function getAdminSession() {
+  return adminRequest<AdminUser>("/auth/me");
+}
+
+export function getAdminStats() {
+  return adminRequest<AdminStats>("/admin/stats");
+}
+
+export function listAdminMessages(filters: AdminMessageFilters = {}) {
+  const status = filters.status && filters.status !== "all" ? filters.status : undefined;
+  return adminRequest<Paginated<ContactMessage>>(
+    `/admin/messages${toQuery({
+      status,
+      q: filters.q?.trim(),
+      page: filters.page,
+      pageSize: filters.pageSize,
+    })}`,
+  );
+}
+
+export function getAdminMessage(id: string) {
+  return adminRequest<ContactMessage>(`/admin/messages/${id}`);
+}
+
+export function updateMessageStatus(id: string, status: MessageStatus) {
+  return adminRequest<ContactMessage>(`/admin/messages/${id}`, {
+    method: "PATCH",
+    body: { status },
+  });
+}
+
+export function deleteAdminMessage(id: string) {
+  return adminRequest<{ id: string }>(`/admin/messages/${id}`, { method: "DELETE" });
+}
+
+export function listAdminProjects(filters: AdminProjectFilters = {}) {
+  return adminRequest<Paginated<ProjectRecord>>(
+    `/admin/projects${toQuery({
+      q: filters.q?.trim(),
+      page: filters.page,
+      pageSize: filters.pageSize,
+    })}`,
+  );
+}
+
+export function getAdminProject(id: string) {
+  return adminRequest<ProjectRecord>(`/admin/projects/${id}`);
+}
+
+export function createAdminProject(input: ProjectInput) {
+  return adminRequest<ProjectRecord>("/admin/projects", { method: "POST", body: input });
+}
+
+export function updateAdminProject(id: string, input: Partial<ProjectInput>) {
+  return adminRequest<ProjectRecord>(`/admin/projects/${id}`, {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function deleteAdminProject(id: string) {
+  return adminRequest<{ id: string }>(`/admin/projects/${id}`, { method: "DELETE" });
+}
+
+export function uploadAdminImages(files: File[]) {
+  const formData = new FormData();
+
+  for (const file of files) {
+    formData.append("files", file);
+  }
+
+  return adminRequest<UploadedImage[]>("/uploads", { method: "POST", body: formData });
+}

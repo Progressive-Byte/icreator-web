@@ -17,13 +17,14 @@ type CaseStudyPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return getAllProjects().map((project) => ({ slug: project.slug }));
+export async function generateStaticParams() {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug);
 
   if (!project) {
     return createMetadata({ title: "Case study not found", path: `/work/${slug}`, noIndex: true });
@@ -33,19 +34,19 @@ export async function generateMetadata({ params }: CaseStudyPageProps): Promise<
     title: project.title,
     description: project.summary,
     path: `/work/${project.slug}`,
-    image: project.cover.src,
+    image: project.cover.src || undefined,
   });
 }
 
 export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug);
 
   if (!project) {
     notFound();
   }
 
-  const nextProject = getNextProject(project);
+  const nextProject = await getNextProject(project);
 
   return (
     <>

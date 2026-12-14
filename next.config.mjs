@@ -1,3 +1,7 @@
+import { createRequire } from "node:module";
+
+const nodeRequire = createRequire(import.meta.url);
+
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   cacheComponents: true,
@@ -8,7 +12,7 @@ const nextConfig = {
   turbopack: {
     rules: {
       "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
+        loaders: [nodeRequire.resolve("@tailwindcss/turbopack")],
         as: "*.css",
       },
     },

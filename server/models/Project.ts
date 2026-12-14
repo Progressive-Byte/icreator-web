@@ -6,6 +6,7 @@ const projectSchema = new Schema(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     summary: { type: String, required: true, trim: true, maxlength: 280 },
     description: { type: String, default: "" },
+    content: { type: Schema.Types.Mixed, default: undefined },
     tech: { type: [String], default: [] },
     coverImage: { type: String },
     images: { type: [String], default: [] },

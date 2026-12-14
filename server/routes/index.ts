@@ -1,5 +1,7 @@
 import { Router } from "express";
-import { requireAdminKey } from "../middleware/admin";
+import { requireAdminOrKey, requireAuth } from "../middleware/auth";
+import { adminRouter } from "./admin";
+import { getCurrentUser, login, loginLimiter } from "./auth";
 import { contactLimiter, submitContact } from "./contact";
 import { healthCheck } from "./health";
 import { listPosts, getPost } from "./posts";
@@ -9,10 +11,16 @@ import { deleteUpload, uploadFiles, uploadImages, uploadLimiter } from "./upload
 export const apiRouter = Router();
 
 apiRouter.get("/health", healthCheck);
+
+apiRouter.post("/auth/login", loginLimiter, login);
+apiRouter.get("/auth/me", requireAuth, getCurrentUser);
+
+apiRouter.use("/admin", adminRouter);
+
 apiRouter.get("/projects", listProjects);
 apiRouter.get("/projects/:slug", getProject);
 apiRouter.get("/posts", listPosts);
 apiRouter.get("/posts/:slug", getPost);
 apiRouter.post("/contact", contactLimiter, submitContact);
-apiRouter.post("/uploads", requireAdminKey, uploadLimiter, uploadFiles, uploadImages);
-apiRouter.delete("/uploads", requireAdminKey, deleteUpload);
+apiRouter.post("/uploads", requireAdminOrKey, uploadLimiter, uploadFiles, uploadImages);
+apiRouter.delete("/uploads", requireAdminOrKey, deleteUpload);

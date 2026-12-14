@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
 import type { ReactNode } from "react";
-import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { createMetadata } from "@/lib/seo";
 import "../styles/globals.css";
 
@@ -29,7 +28,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <noscript>
           <style>{`[data-reveal], [data-reveal] * { opacity: 1 !important; transform: none !important; filter: none !important; }`}</style>
         </noscript>
-        <SmoothScroll />
         {children}
       </body>
     </html>

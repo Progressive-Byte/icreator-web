@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ProjectCard } from "@/components/work/ProjectCard";
-import { projectCaseTypes, projectCategories, projectSectors } from "@/lib/data";
+import { projectCaseTypes, projectCategories, projectSectors } from "@/lib/data/project-filters";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types";

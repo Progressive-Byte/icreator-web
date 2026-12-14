@@ -2,6 +2,10 @@ import type { ApiResponse } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
+type NextRequestInit = RequestInit & {
+  next?: { revalidate?: number | false; tags?: string[] };
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -13,7 +17,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiRequest<T>(path: string, init?: NextRequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
 

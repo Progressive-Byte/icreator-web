@@ -4,6 +4,10 @@ import { env } from "./config/env";
 import { logger } from "./utils/logger";
 
 async function main() {
+  if (env.JWT_SECRET === "development-only-secret-change-me-before-prod") {
+    logger.warn("JWT_SECRET is using the development default. Set a strong secret before deploying.");
+  }
+
   await connectDB();
 
   const app = createServer();

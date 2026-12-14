@@ -41,7 +41,7 @@ export function OfficesSection() {
         <div className="grid gap-6 md:grid-cols-2">
           {offices.map((office, index) => (
             <Reveal key={office.id} offset={60} delay={0.06 * index}>
-              <article className="flex h-full flex-col gap-6 rounded-[18px] border border-white/[0.12] bg-white/[0.04] px-3 pt-3 pb-8 backdrop-blur-[12px]">
+              <article className="group flex h-full flex-col gap-6 rounded-[18px] border border-white/[0.12] bg-white/[0.04] px-3 pt-3 pb-8 backdrop-blur-[12px] transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06] hover:shadow-[0_28px_70px_-50px_rgba(1,162,255,0.7)]">
                 <OfficeMap office={office} />
                 <div className="flex flex-col gap-4 px-3 sm:flex-row sm:items-end sm:justify-between sm:px-5">
                   <div className="flex flex-col gap-2">
@@ -53,7 +53,7 @@ export function OfficesSection() {
                   <div className="flex flex-col gap-2 sm:items-end">
                     <a
                       href={office.phoneHref}
-                      className="whitespace-nowrap text-copy text-white transition-colors hover:text-accent"
+                      className="whitespace-nowrap text-copy text-white decoration-accent/50 underline-offset-4 transition-colors hover:text-accent hover:underline"
                     >
                       {office.phone}
                     </a>
@@ -61,9 +61,15 @@ export function OfficesSection() {
                       href={directionsHref(office.address)}
                       target="_blank"
                       rel="noreferrer"
-                      className="whitespace-pre text-[14px] font-medium leading-[1.45] text-accent transition-colors hover:text-white"
+                      className="group/directions inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] font-medium leading-[1.45] text-accent transition-colors hover:text-white"
                     >
-                      {"Get directions  →"}
+                      Get directions
+                      <span
+                        aria-hidden
+                        className="transition-transform duration-300 group-hover/directions:translate-x-1"
+                      >
+                        →
+                      </span>
                     </a>
                   </div>
                 </div>

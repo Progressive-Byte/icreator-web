@@ -14,6 +14,11 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional(),
   CLOUDINARY_FOLDER: z.string().default("icreator"),
   ADMIN_API_KEY: z.string().optional(),
+  JWT_SECRET: z.string().min(16).default("development-only-secret-change-me-before-prod"),
+  JWT_EXPIRES_IN: z.string().default("7d"),
+  ADMIN_NAME: z.string().default("iCreator Admin"),
+  ADMIN_EMAIL: z.union([z.string().email(), z.literal("")]).optional(),
+  ADMIN_PASSWORD: z.union([z.string().min(8), z.literal("")]).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

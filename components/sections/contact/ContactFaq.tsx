@@ -4,7 +4,27 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { contactFaqs, whatsappHref } from "@/lib/content/contact";
+import { EASE_OUT_EXPO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+
+function FaqIcon({ open, reduceMotion }: { open: boolean; reduceMotion: boolean | null }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-300",
+        open ? "bg-navy text-white" : "bg-[#f3f6f9] text-navy group-hover:bg-[#e9eef3]",
+      )}
+    >
+      <span className="absolute h-[1.5px] w-3.5 rounded-full bg-current" />
+      <motion.span
+        className="absolute h-3.5 w-[1.5px] rounded-full bg-current"
+        animate={{ scaleY: open ? 0 : 1, rotate: open ? 90 : 0 }}
+        transition={reduceMotion ? { duration: 0 } : { duration: 0.25, ease: EASE_OUT_EXPO }}
+      />
+    </span>
+  );
+}
 
 export function ContactFaq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -30,13 +50,13 @@ export function ContactFaq() {
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-[46px] items-center justify-center rounded-lg bg-navy px-[22px] text-[15px] font-semibold leading-none text-white transition-opacity hover:opacity-90"
+              className="inline-flex h-[46px] items-center justify-center rounded-lg bg-ink px-[22px] text-[15px] font-semibold leading-none text-white transition-colors hover:bg-[#0B1A26]"
             >
               Chat on WhatsApp
             </a>
             <a
               href="#direct-contact"
-              className="inline-flex h-[46px] items-center justify-center rounded-lg bg-[#f3f6f9] px-[22px] text-[15px] font-semibold leading-none text-navy transition-colors hover:bg-[#e6ebf0]"
+              className="inline-flex h-[46px] items-center justify-center rounded-full border border-ink/15 px-[22px] text-[15px] font-semibold leading-none text-ink transition-colors hover:border-ink/30"
             >
               WeChat
             </a>
@@ -59,20 +79,12 @@ export function ContactFaq() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex w-full items-center justify-between gap-6 text-left"
+                      className="group -mx-3 flex w-full items-center justify-between gap-6 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#f7f9fb]"
                     >
-                      <span className="text-[18px] font-medium leading-[1.4] text-navy sm:text-[20px]">
+                      <span className="text-[18px] font-medium leading-[1.4] text-navy transition-colors duration-200 group-hover:text-[#0A8FE8] sm:text-[20px]">
                         {faq.question}
                       </span>
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "flex size-9 shrink-0 items-center justify-center rounded-full text-[20px] leading-[1.4] transition-colors",
-                          isOpen ? "bg-navy text-white" : "bg-[#f3f6f9] text-navy",
-                        )}
-                      >
-                        {isOpen ? "–" : "+"}
-                      </span>
+                      <FaqIcon open={isOpen} reduceMotion={reduceMotion} />
                     </button>
                   </h3>
 

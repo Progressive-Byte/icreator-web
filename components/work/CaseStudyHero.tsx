@@ -91,14 +91,21 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
           className="mt-12 lg:mt-[140px]"
         >
           <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-navy-deep sm:aspect-[2.3/1]">
-            <Image
-              src={project.cover.src}
-              alt={project.cover.alt}
-              fill
-              priority
-              sizes="(min-width: 1280px) 1250px, 96vw"
-              className="object-cover"
-            />
+            {project.cover.src ? (
+              <Image
+                src={project.cover.src}
+                alt={project.cover.alt}
+                fill
+                priority
+                sizes="(min-width: 1280px) 1250px, 96vw"
+                className="object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(135deg,#020C13_0%,#1B4D7D_100%)]"
+              />
+            )}
           </div>
         </Reveal>
       </div>

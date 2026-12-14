@@ -74,7 +74,7 @@ export function OfficeMap({ office }: { office: Office }) {
       aria-hidden
       className="relative h-[300px] w-full overflow-hidden rounded-[10px] bg-[#071621]"
     >
-      <div className="absolute left-1/2 top-0 h-[300px] w-[600px] -translate-x-1/2">
+      <div className="absolute left-1/2 top-0 h-[300px] w-[600px] -translate-x-1/2 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
         {layers[office.id].map((layer, index) => (
           <div
             key={`${layer.src}-${index}`}

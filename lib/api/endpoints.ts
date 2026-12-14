@@ -10,11 +10,13 @@ export function getProjects(options: { featured?: boolean; limit?: number } = {}
     params.set("limit", String(options.limit));
   }
   const query = params.toString();
-  return apiRequest<Project[]>(`/projects${query ? `?${query}` : ""}`);
+  return apiRequest<Project[]>(`/projects${query ? `?${query}` : ""}`, {
+    next: { revalidate: 60 },
+  });
 }
 
 export function getProject(slug: string) {
-  return apiRequest<Project>(`/projects/${slug}`);
+  return apiRequest<Project>(`/projects/${slug}`, { next: { revalidate: 60 } });
 }
 
 export function getPosts(limit?: number) {

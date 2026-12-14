@@ -29,18 +29,25 @@ export function ProjectCard({
             featured ? "aspect-[16/10] lg:aspect-[2.4/1]" : "aspect-[16/9]",
           )}
         >
-          <Image
-            src={project.cover.src}
-            alt={project.cover.alt}
-            fill
-            priority={priority}
-            sizes={
-              featured
-                ? "(min-width: 1280px) 1248px, 94vw"
-                : "(min-width: 768px) 50vw, 94vw"
-            }
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-          />
+          {project.cover.src ? (
+            <Image
+              src={project.cover.src}
+              alt={project.cover.alt}
+              fill
+              priority={priority}
+              sizes={
+                featured
+                  ? "(min-width: 1280px) 1248px, 94vw"
+                  : "(min-width: 768px) 50vw, 94vw"
+              }
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+            />
+          ) : (
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-[linear-gradient(135deg,#0B1A26_0%,#1B4D7D_100%)]"
+            />
+          )}
         </div>
 
         <p className="mt-6 text-[15px] leading-none text-ink-muted">

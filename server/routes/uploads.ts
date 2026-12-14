@@ -4,6 +4,7 @@ import multer from "multer";
 import { cloudinary, cloudinaryConfigured } from "../config/cloudinary";
 import { env } from "../config/env";
 import { HttpError, sendSuccess } from "../utils/http";
+import { logger } from "../utils/logger";
 import type { UploadedImage } from "../../types";
 
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
@@ -64,7 +65,17 @@ export const uploadImages: RequestHandler = async (req, res) => {
     throw new HttpError(422, 'No files provided under the "files" field', "NO_FILES");
   }
 
-  const images = await Promise.all(files.map((file) => uploadBuffer(file.buffer)));
+  const images = await Promise.all(files.map((file) => uploadBuffer(file.buffer))).catch(
+    (error: unknown) => {
+      logger.error("Cloudinary upload failed", error);
+      throw new HttpError(
+        502,
+        "Cloudinary rejected the upload. Check that the API key has create/upload permission.",
+        "CLOUDINARY_UPLOAD_FAILED",
+      );
+    },
+  );
+
   sendSuccess(res, images, 201);
 };
 

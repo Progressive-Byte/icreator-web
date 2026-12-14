@@ -29,7 +29,7 @@ export function SiteHeader() {
         initial={{ y: -150, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={reduceMotion ? { duration: 0 } : { duration: DURATION.entrance, ease: EASE_APPEAR }}
-        className="mx-auto flex h-[60px] w-[97%] items-center justify-between gap-4 rounded-[16px] border border-white/[0.16] bg-navy/85 pl-5 pr-3 backdrop-blur-xl sm:h-[82px] sm:rounded-[24px] sm:pl-6 sm:pr-4"
+        className="mx-auto flex h-[60px] w-[97%] items-center justify-between gap-4 rounded-[16px] border border-white/[0.16] bg-navy pl-5 pr-3 sm:h-[82px] sm:rounded-[24px] sm:pl-6 sm:pr-4"
       >
         <Link href="/" aria-label={siteConfig.name} className="shrink-0">
           <Image

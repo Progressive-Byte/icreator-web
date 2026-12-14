@@ -16,13 +16,20 @@ export function NextProjectCard({ project }: NextProjectCardProps) {
           href={`/work/${project.slug}`}
           className="group relative block h-[360px] overflow-hidden rounded-[24px] bg-navy sm:h-[420px] lg:h-[440px]"
         >
-          <Image
-            src={project.cover.src}
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 1250px, 94vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
-          />
+          {project.cover.src ? (
+            <Image
+              src={project.cover.src}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 1250px, 94vw"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+            />
+          ) : (
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-[linear-gradient(135deg,#020C13_0%,#1B4D7D_100%)]"
+            />
+          )}
           <div
             aria-hidden
             className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,12,19,0.94)_0%,rgba(2,12,19,0.78)_42%,rgba(2,12,19,0.15)_100%)]"

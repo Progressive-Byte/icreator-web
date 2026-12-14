@@ -11,11 +11,13 @@ export const metadata = createMetadata({
   path: "/work",
 });
 
-export default function WorkPage() {
+export default async function WorkPage() {
+  const projects = await getAllProjects();
+
   return (
     <>
       <WorkHero />
-      <WorkGrid projects={getAllProjects()} />
+      <WorkGrid projects={projects} />
       <WorkCta />
     </>
   );

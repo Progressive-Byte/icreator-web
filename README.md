@@ -54,12 +54,27 @@ A local `.env` is already created. Fill in the secrets:
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
 | `CLOUDINARY_FOLDER` | Upload folder prefix (default `icreator`) |
 | `ADMIN_API_KEY` | Shared key for admin-only routes, sent as `x-admin-key` |
+| `JWT_SECRET` | Secret used to sign admin panel JWTs (required in production) |
+| `JWT_EXPIRES_IN` | Token lifetime, default `7d` |
+| `ADMIN_NAME` | Display name for the account created by `admin:create` |
+| `ADMIN_EMAIL` | Email for the account created by `admin:create` |
+| `ADMIN_PASSWORD` | Password for the account created by `admin:create` (min 8 chars) |
 
 Then seed sample content:
 
 ```bash
 npm run db:seed
 ```
+
+To import the portfolio projects and upload their images:
+
+```bash
+npm run db:seed:projects
+```
+
+The seed stores the full case-study content in MongoDB and upserts by slug. Images upload to Cloudinary under `CLOUDINARY_FOLDER/projects` using deterministic public IDs, so rerunning the command is safe. Cloudinary uploads require an API key with the **create** permission; if the key is restricted, the seed keeps local image paths and prints a warning. Enable create/upload on the key (or use a full-access key), then rerun the command.
+
+The `/work` pages read projects from `GET /api/projects` and revalidate every 60 seconds.
 
 ## Development
 
@@ -79,6 +94,22 @@ npm run dev:server
 - Web: http://localhost:3000
 - API: http://localhost:4000/api
 
+## Admin panel
+
+The admin panel lives at `/admin` and is protected by JWT auth against the `User` collection.
+
+1. Fill in `MONGODB_URI` in `.env`.
+2. Set `JWT_SECRET` to a long random string, plus `ADMIN_EMAIL`, `ADMIN_PASSWORD` and optionally `ADMIN_NAME`.
+3. Create or update the admin account:
+
+   ```bash
+   npm run admin:create
+   ```
+
+4. Start the app and API (`npm run dev:full`), open http://localhost:3000/admin and sign in.
+
+From the panel you can manage portfolio projects (create, edit, delete, upload covers and gallery images) and read contact enquiries, with filters for new/read/archived messages.
+
 ## API
 
 | Method | Route                  | Purpose                    |
@@ -92,7 +123,24 @@ npm run dev:server
 | POST   | `/api/uploads`         | Upload up to 5 images      |
 | DELETE | `/api/uploads`         | Delete by `?publicId=`     |
 
-Uploads are multipart under the `files` field (JPEG, PNG, WebP, AVIF, 8 MB each) and require the `x-admin-key` header. Cloudinary URLs are allowlisted in `next.config.mjs` for `next/image`.
+Admin routes require `Authorization: Bearer <token>` from `POST /api/auth/login`:
+
+| Method | Route                        | Purpose                          |
+| ------ | ---------------------------- | -------------------------------- |
+| POST   | `/api/auth/login`            | Email/password login, returns JWT |
+| GET    | `/api/auth/me`               | Current admin user               |
+| GET    | `/api/admin/stats`           | Dashboard counters and recents   |
+| GET    | `/api/admin/messages`        | List messages (`status`, `q`, page) |
+| GET    | `/api/admin/messages/:id`    | Single message                   |
+| PATCH  | `/api/admin/messages/:id`    | Set status (`new`/`read`/`archived`) |
+| DELETE | `/api/admin/messages/:id`    | Delete a message                 |
+| GET    | `/api/admin/projects`        | List projects (`q`, page)        |
+| GET    | `/api/admin/projects/:id`    | Single project                   |
+| POST   | `/api/admin/projects`        | Create a project                 |
+| PATCH  | `/api/admin/projects/:id`    | Update a project                 |
+| DELETE | `/api/admin/projects/:id`    | Delete a project                 |
+
+Uploads are multipart under the `files` field (JPEG, PNG, WebP, AVIF, 8 MB each) and accept either the `x-admin-key` header or an admin JWT. Cloudinary URLs are allowlisted in `next.config.mjs` for `next/image`.
 
 ## Quality checks
 

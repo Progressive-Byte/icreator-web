@@ -36,7 +36,7 @@ export function WeChatQr() {
   return (
     <svg
       viewBox="0 0 84 84"
-      className="size-[84px] shrink-0 rounded-[10px] bg-white"
+      className="size-[84px] shrink-0 rounded-[10px] bg-white transition-transform duration-300 hover:scale-105"
       role="img"
       aria-label="WeChat QR code"
     >
