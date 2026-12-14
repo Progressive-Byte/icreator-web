@@ -19,8 +19,12 @@ export function ReviewCard({ review, className }: ReviewCardProps) {
 
   return (
     <article
+      style={{
+        backgroundImage:
+          "radial-gradient(58% 62% at 12% 100%, rgba(31,91,255,0.35) 0%, transparent 72%), radial-gradient(64% 58% at 0% 0%, rgba(18,12,106,0.55) 0%, transparent 74%)",
+      }}
       className={cn(
-        "glow-edge group flex flex-col overflow-hidden rounded-[14px] border border-white/[0.08] bg-[linear-gradient(180deg,#081520_0%,#0B2236_100%)] p-[30px] transition-[transform,border-color] duration-500 hover:-translate-y-0.5 hover:border-white/[0.14] motion-reduce:transition-none lg:min-h-[237px] xl:aspect-[380/237]",
+        "glow-edge group flex flex-col overflow-hidden rounded-[14px] border border-white/[0.07] bg-[#05070C] p-[30px] transition-[transform,border-color] duration-500 hover:-translate-y-0.5 hover:border-white/[0.14] motion-reduce:transition-none lg:min-h-[237px] xl:aspect-[380/237]",
         className,
       )}
     >

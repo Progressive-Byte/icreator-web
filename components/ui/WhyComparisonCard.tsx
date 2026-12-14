@@ -16,7 +16,7 @@ export function WhyComparisonCard({ tone, title, items, className }: WhyComparis
       className={cn(
         "flex flex-col rounded-[20px] p-10",
         dark
-          ? "bg-[linear-gradient(180deg,#081520_0%,#0F3358_100%)] text-white"
+          ? "bg-sweep text-white"
           : "bg-[#F3F6F9] text-ink",
         className,
       )}

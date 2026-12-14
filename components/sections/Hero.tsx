@@ -9,7 +9,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative isolate mx-auto mt-4 w-[97%] overflow-hidden rounded-[24px] bg-navy sm:mt-7 lg:min-h-[993px]"
+      className="bg-hero-sweep relative isolate mx-auto mt-4 w-[97%] overflow-hidden rounded-[24px] sm:mt-7 lg:min-h-[993px]"
     >
       <div
         aria-hidden

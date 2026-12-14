@@ -6,8 +6,8 @@
   --navy: #020c13;
   --navy-deep: #0b1a26;
   --accent: #01a2ff;
-  --accent-strong: #005cff;
-  --accent-soft: #00e0ff;
+  --accent-strong: #1f5bff;
+  --accent-soft: #19c8ff;
   --white: #ffffff;
   --mist: #eaeaea;
   --body: #b5bbbf;
@@ -28,6 +28,14 @@
   --gradient-panel-a: linear-gradient(180deg, var(--navy) 0%, #1b4d7d 100%);
   --gradient-panel-b: linear-gradient(180deg, var(--navy) 0%, #2973b5 100%);
   --gradient-glow-line: linear-gradient(90deg, transparent 0%, #019cfe 50%, transparent 100%);
+  --gradient-sweep: linear-gradient(180deg, #020c13 0%, #020c13 38%, #0a2ed8 78%, #6fb6ff 100%);
+  --gradient-hero-sweep: linear-gradient(
+    180deg,
+    #020c13 0%,
+    #020c13 42%,
+    #0a2ed8 80%,
+    #6fb6ff 100%
+  );
 
   --glow-blue: #16c2fe;
   --glow-sunset: #fee747;
@@ -141,6 +149,14 @@
     background-image: var(--gradient-glow-line);
   }
 
+  .bg-sweep {
+    background-image: var(--gradient-sweep);
+  }
+
+  .bg-hero-sweep {
+    background-image: var(--gradient-hero-sweep);
+  }
+
   .glow-edge {
     position: relative;
   }
@@ -183,13 +199,12 @@
   .service-grain::after {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 20;
     content: "";
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.77' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3CfeComponentTransfer result='n1'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23fff' flood-opacity='0.06' result='w'/%3E%3CfeComposite in='w' in2='n1' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 140px 140px;
-    opacity: 0.07;
-    mix-blend-mode: soft-light;
+    opacity: 1;
   }
 
   .section-space {

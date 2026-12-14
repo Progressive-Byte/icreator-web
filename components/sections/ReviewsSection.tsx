@@ -104,7 +104,7 @@ export function ReviewsSection() {
 
   return (
     <section id="reviews" aria-label="Client reviews" className="relative isolate">
-      <div className="mx-auto w-[calc(100%-2rem)] rounded-[24px] bg-[linear-gradient(180deg,#020C13_0%,#020C13_35%,#1B4D7D_100%)] pt-20 pb-24 sm:w-[97%] sm:pt-24 lg:pt-[120px] lg:pb-[128px]">
+      <div className="bg-sweep mx-auto w-[calc(100%-2rem)] rounded-[24px] pt-20 pb-24 sm:w-[97%] sm:pt-24 lg:pt-[120px] lg:pb-[128px]">
         <div className="mx-auto flex max-w-[760px] flex-col items-center px-6 text-center">
           <Reveal offset={40}>
             <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-mist/70">
