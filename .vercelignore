@@ -1,0 +1,8 @@
+# Local env files must not be uploaded by `vercel deploy`; Vercel env vars are used instead.
+.env
+.env.*
+!.env.example
+.vercel
+.next
+node_modules
+dist
