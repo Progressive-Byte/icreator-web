@@ -1,6 +1,6 @@
 import type { ApiResponse } from "@/types";
+import { getApiUrl } from "./base";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 type NextRequestInit = RequestInit & {
   next?: { revalidate?: number | false; tags?: string[] };
@@ -25,7 +25,7 @@ export async function apiRequest<T>(path: string, init?: NextRequestInit): Promi
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  const response = await fetch(`${getApiUrl()}${path}`, { ...init, headers });
 
   let payload: ApiResponse<T> | null = null;
   try {

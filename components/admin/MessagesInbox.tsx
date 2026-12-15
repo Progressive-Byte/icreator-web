@@ -34,13 +34,13 @@ function normalizeStatus(value: string | null): Filter {
 
 export function MessagesInbox() {
   const searchParams = useSearchParams();
-  const [status, setStatus] = useState<Filter>(() => normalizeStatus(searchParams.get("status")));
+  const [status, setStatus] = useState<Filter>(() => normalizeStatus(searchParams?.get("status") ?? null));
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Paginated<ContactMessage> | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(() => searchParams.get("selected"));
+  const [selectedId, setSelectedId] = useState<string | null>(() => searchParams?.get("selected") ?? null);
   const [selected, setSelected] = useState<ContactMessage | null>(null);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [busy, setBusy] = useState<MessageStatus | "delete" | null>(null);

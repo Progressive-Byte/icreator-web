@@ -15,7 +15,7 @@ const navigation = [
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const { user, signOut } = useAdminAuth();
 
   return (

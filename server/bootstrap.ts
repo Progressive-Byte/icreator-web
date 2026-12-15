@@ -11,6 +11,10 @@ export function createServer(): Express {
   const app = express();
 
   app.disable("x-powered-by");
+  // Behind Vercel (or any single proxy): use X-Forwarded-For for the client IP (rate limits).
+  if (process.env.VERCEL) {
+    app.set("trust proxy", 1);
+  }
   app.use(helmet());
   app.use(
     cors({

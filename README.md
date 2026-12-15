@@ -1,6 +1,6 @@
 # ICreator
 
-Portfolio site with a Next.js App Router frontend and a dedicated Express + MongoDB API.
+Portfolio site with a Next.js App Router frontend and an Express + MongoDB API. In production both run in one Vercel project: the Express app is served at `/api/*` through `pages/api/[...path].ts`.
 
 ## Stack
 
@@ -141,6 +141,36 @@ Admin routes require `Authorization: Bearer <token>` from `POST /api/auth/login`
 | DELETE | `/api/admin/projects/:id`    | Delete a project                 |
 
 Uploads are multipart under the `files` field (JPEG, PNG, WebP, AVIF, 8 MB each) and accept either the `x-admin-key` header or an admin JWT. Cloudinary URLs are allowlisted in `next.config.mjs` for `next/image`.
+
+## Deploying to Vercel
+
+One Vercel project serves the site and the API. `pages/api/[...path].ts` hands every `/api/*` request to the Express app in `server/`, which connects to MongoDB Atlas on the first request and reuses the connection while the function stays warm.
+
+1. **MongoDB Atlas:** under Network Access, allow `0.0.0.0/0` (Vercel functions have no fixed IP). Copy the connection string.
+2. **Import the repo in Vercel** (framework: Next.js, default build command). No `vercel.json` is needed.
+3. **Environment variables** (Project → Settings → Environment Variables):
+
+   | Variable | Value |
+   | -------- | ----- |
+   | `MONGODB_URI` | Atlas connection string (required) |
+   | `MONGODB_DB` | `icreator` |
+   | `JWT_SECRET` | Long random string (required for admin login) |
+   | `JWT_EXPIRES_IN` | `7d` |
+   | `NEXT_PUBLIC_SITE_URL` | Your domain, e.g. `https://icreator.com` (SEO, sitemap, share links) |
+   | `CORS_ORIGIN` | Same domain |
+   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | For admin image uploads |
+   | `ADMIN_API_KEY` | Optional, for `x-admin-key` uploads |
+
+   Leave `NEXT_PUBLIC_API_URL` **unset** on Vercel. The browser then calls `/api` on the same domain, and server rendering uses the deployment URL (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`). See `lib/api/base.ts`.
+
+4. **Seed and admin account:** run these locally with `MONGODB_URI` pointing at Atlas: `npm run db:seed:projects`, `npm run admin:create`.
+
+Notes:
+
+- On the very first deployment the API is not live yet while the site builds, so the work pages are built from the bundled project list (`lib/data/project-seed.ts`). Redeploy once after the first deployment succeeds; from then on builds read projects from the live API.
+- Vercel limits request bodies to 4.5 MB, so a single admin upload request must stay under that, even though Multer allows 8 MB per file.
+- Rate limits (login, contact, uploads) are kept in memory per function instance.
+- Locally, `npm run dev` also serves the API at http://localhost:3000/api. `npm run dev:server` still runs the standalone Express server; set `NEXT_PUBLIC_API_URL` to use it.
 
 ## Quality checks
 

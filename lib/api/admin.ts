@@ -14,8 +14,8 @@ import type {
   ProjectRecord,
   UploadedImage,
 } from "@/types";
+import { getApiUrl } from "./base";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
@@ -43,7 +43,7 @@ export async function adminRequest<T>(path: string, options: RequestOptions = {}
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${getApiUrl()}${path}`, {
       method: options.method ?? "GET",
       headers,
       body,

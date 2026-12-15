@@ -25,7 +25,7 @@ const links: NavLink[] = [
 
 export function SiteHeader() {
   const reduceMotion = useReducedMotion();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (link: NavLink) =>
