@@ -1,12 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { buttonStyles } from "@/components/ui/Button";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
-import { DURATION, EASE_APPEAR } from "@/lib/motion";
+import { DURATION, EASE_APPEAR, EASE_OUT_EXPO } from "@/lib/motion";
 import { siteConfig } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -16,14 +18,19 @@ const links: NavLink[] = [
   { href: "https://www.animationhk.com/", label: "Video", external: true },
   { href: "/work", label: "Work" },
   { href: "/services", label: "Services" },
-  { href: "/#how-we-work", label: "How we work" },
-  { href: "/#about", label: "About" },
+  { href: "/how-we-work", label: "How we work" },
+  { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
   const reduceMotion = useReducedMotion();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const isActive = (link: NavLink) =>
+    !link.external &&
+    (link.href === pathname || (link.href !== "/" && pathname.startsWith(`${link.href}/`)));
 
   return (
     <header className="fixed inset-x-0 top-4 z-50 sm:top-6">
@@ -50,10 +57,7 @@ export function SiteHeader() {
           className="relative hidden items-center gap-7 text-nav font-medium text-white xl:left-[68px] xl:flex xl:gap-10"
         >
           {links.map((link) => {
-            const active =
-              !link.external &&
-              (link.href === pathname ||
-                (link.href === "/work" && pathname.startsWith("/work/")));
+            const active = isActive(link);
             const linkClassName = cn(
               "whitespace-nowrap transition-colors hover:text-accent",
               active && "text-accent",
@@ -99,8 +103,66 @@ export function SiteHeader() {
           >
             Start a project
           </Link>
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+            className="-ml-4 flex size-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 xl:hidden"
+          >
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {menuOpen ? (
+          <motion.nav
+            id="mobile-nav"
+            aria-label="Mobile"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.3, ease: EASE_OUT_EXPO }}
+            className="mx-auto mt-2 w-[97%] rounded-[16px] border border-white/[0.07] bg-[#020C13]/90 p-3 backdrop-blur-xl xl:hidden"
+          >
+            <ul className="flex flex-col">
+              {links.map((link) => {
+                const active = isActive(link);
+                const className = cn(
+                  "block rounded-[10px] px-4 py-3 text-nav font-medium text-white transition-colors hover:bg-white/[0.06] hover:text-accent",
+                  active && "text-accent",
+                );
+                return (
+                  <li key={link.href}>
+                    {link.external ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={className}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        aria-current={active ? "page" : undefined}
+                        className={className}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

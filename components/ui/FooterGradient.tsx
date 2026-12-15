@@ -141,11 +141,27 @@ const COLORS = {
   color3: [1, 1, 1, 1],
 };
 
+type RGBA = [number, number, number, number];
+
 type FooterGradientProps = {
   className?: string;
+  /** Three stops of the wave, darkest first. Defaults to the footer navy → blue → white. */
+  colors?: [RGBA, RGBA, RGBA];
+  /** Wave angle in degrees (footer: -114). */
+  rotation?: number;
+  /** Where the bands sit, 0–1 (footer: 0.42). */
+  proportion?: number;
 };
 
-export function FooterGradient({ className }: FooterGradientProps) {
+const DEFAULT_COLORS = [COLORS.color1, COLORS.color2, COLORS.color3] as [RGBA, RGBA, RGBA];
+
+export function FooterGradient({
+  className,
+  colors = DEFAULT_COLORS,
+  rotation: rotationDeg = -114,
+  proportion: proportionValue = 0.42,
+}: FooterGradientProps) {
+  const colorKey = colors.flat().join(",");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -238,12 +254,13 @@ export function FooterGradient({ className }: FooterGradientProps) {
     const swirl = uniform("u_swirl");
     const swirlIterations = uniform("u_swirlIterations");
 
-    if (color1) gl.uniform4fv(color1, new Float32Array(COLORS.color1));
-    if (color2) gl.uniform4fv(color2, new Float32Array(COLORS.color2));
-    if (color3) gl.uniform4fv(color3, new Float32Array(COLORS.color3));
+    const stops = colorKey.split(",").map(Number);
+    if (color1) gl.uniform4fv(color1, new Float32Array(stops.slice(0, 4)));
+    if (color2) gl.uniform4fv(color2, new Float32Array(stops.slice(4, 8)));
+    if (color3) gl.uniform4fv(color3, new Float32Array(stops.slice(8, 12)));
     if (scale) gl.uniform1f(scale, 0);
-    if (rotation) gl.uniform1f(rotation, (-114 * Math.PI) / 180);
-    if (proportion) gl.uniform1f(proportion, 0.42);
+    if (rotation) gl.uniform1f(rotation, (rotationDeg * Math.PI) / 180);
+    if (proportion) gl.uniform1f(proportion, proportionValue);
     if (softness) gl.uniform1f(softness, 0.56);
     if (shape) gl.uniform1f(shape, 2);
     if (shapeScale) gl.uniform1f(shapeScale, 0);
@@ -358,7 +375,7 @@ export function FooterGradient({ className }: FooterGradientProps) {
       gl.deleteShader(vertexShader);
       gl.deleteShader(fragmentShader);
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, colorKey, rotationDeg, proportionValue]);
 
   return (
     <canvas

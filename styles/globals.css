@@ -211,24 +211,227 @@
     padding-block: clamp(5rem, 9vw, 8rem);
   }
 
+  /* Page-load entrances, matching the reference: content rises 150px, labels drop from above. */
   .hero-enter {
     animation-name: hero-enter;
-    animation-duration: 0.75s;
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-duration: 1s;
+    animation-timing-function: cubic-bezier(0, -0.02, 0, 0.98);
     animation-fill-mode: both;
+  }
+
+  .hero-drop {
+    animation-name: hero-drop;
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.88, 0.77);
+    animation-fill-mode: both;
+  }
+}
+
+@layer components {
+  /*
+   * Shared button micro-interaction: a soft light sweep crosses the button on hover,
+   * it lifts 2px with a blue glow, and presses in on click.
+   */
+  .btn-fx {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .btn-fx::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.28) 48%,
+      rgba(154, 214, 255, 0.18) 54%,
+      transparent 70%
+    );
+    translate: -130% 0;
+    transition: translate 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .btn-fx:hover {
+      translate: 0 -2px;
+      box-shadow: 0 12px 24px -12px rgba(1, 140, 255, 0.55);
+    }
+
+    .btn-fx:hover::after {
+      translate: 130% 0;
+    }
+  }
+
+  .btn-fx:active {
+    translate: 0 0;
+    scale: 0.97;
+  }
+
+  .btn-fx:disabled,
+  .btn-fx[aria-busy="true"] {
+    translate: 0 0;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-fx,
+    .btn-fx::after {
+      transition: none;
+    }
+
+    .btn-fx:hover {
+      translate: 0 0;
+    }
+  }
+}
+
+/*
+ * Blue call-to-action glow: a halo that slowly breathes out around the button, and a thin
+ * point of light that travels round its edge. Both stay inside the site blue palette.
+ */
+@keyframes btn-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 18px -8px rgba(0, 136, 255, 0.5),
+      0 0 0 0 rgba(1, 156, 254, 0);
+  }
+  50% {
+    box-shadow:
+      0 12px 28px -8px rgba(0, 120, 255, 0.7),
+      0 0 26px 2px rgba(1, 156, 254, 0.45);
+  }
+}
+
+@layer components {
+  .btn-glow {
+    animation: btn-glow 3.2s ease-in-out infinite;
+  }
+
+  /* Edge light, masked to a 1px ring so it never covers the label. */
+  .btn-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--beam-angle),
+      transparent 0deg,
+      transparent 230deg,
+      rgba(154, 214, 255, 0.25) 290deg,
+      rgba(255, 255, 255, 0.95) 340deg,
+      transparent 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: border-beam-spin 4s linear infinite;
+  }
+
+  .btn-glow:hover,
+  .btn-glow:focus-visible {
+    animation-duration: 1.6s;
+  }
+
+  .btn-glow:disabled,
+  .btn-glow[aria-busy="true"] {
+    animation: none;
+  }
+
+  .btn-glow:disabled::before,
+  .btn-glow[aria-busy="true"]::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Status-dot blink: the dot dims briefly while a faint ring breathes out. */
+@keyframes dot-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes dot-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.dot-blink {
+  animation: dot-blink 2.4s ease-in-out infinite;
+}
+
+.dot-ping {
+  animation: dot-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Gentle idle float for the glass 3D objects. */
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(-2deg);
+  }
+}
+
+@layer components {
+  .float-soft {
+    animation: float-soft 6s ease-in-out infinite;
   }
 }
 
 @keyframes hero-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
-    filter: blur(6px);
+    transform: translate3d(0, 150px, 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0);
+  }
+}
+
+@keyframes hero-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -150px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -241,13 +444,13 @@
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(var(--marquee-shift, -50%), 0, 0);
   }
 }
 
 @keyframes marquee-right {
   from {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(var(--marquee-shift, -50%), 0, 0);
   }
   to {
     transform: translate3d(0, 0, 0);
@@ -328,8 +531,54 @@
   pointer-events: none;
 }
 
+/* Thin edge highlight that drifts slowly along a card edge. */
+@keyframes edge-drift {
+  from {
+    transform: translateX(-70px);
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(70px);
+    opacity: 0.55;
+  }
+}
+
+.edge-drift {
+  animation: edge-drift 7s ease-in-out infinite alternate;
+}
+
+.edge-drift-reverse {
+  animation: edge-drift 7s ease-in-out infinite alternate-reverse;
+}
+
+/* Quiet variant for large cards: a faint light travelling round the edge. */
+.border-beam.border-beam-soft {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 250deg,
+    rgba(1, 156, 254, 0.04) 280deg,
+    rgba(1, 156, 254, 0.4) 330deg,
+    rgba(154, 214, 255, 0.65) 346deg,
+    transparent 360deg
+  );
+  filter: drop-shadow(0 0 4px rgba(1, 156, 254, 0.45));
+  opacity: 0.75;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-enter,
+  .hero-drop,
+  .float-soft,
+  .btn-glow,
+  .btn-glow::before,
+  .dot-blink,
+  .dot-ping,
+  .edge-drift,
+  .edge-drift-reverse,
   .marquee-track,
   .eyebrow-pill-gradient,
   .border-beam {

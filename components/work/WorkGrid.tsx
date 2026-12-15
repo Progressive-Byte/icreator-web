@@ -2,12 +2,16 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { projectCaseTypes, projectCategories, projectSectors } from "@/lib/data/project-filters";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types";
+
+const subscribeToNothing = () => () => {};
+const readSearch = () => window.location.search;
+const readServerSearch = () => "";
 
 type WorkGridProps = {
   projects: Project[];
@@ -57,9 +61,18 @@ function FilterSelect({
 
 export function WorkGrid({ projects }: WorkGridProps) {
   const reduceMotion = useReducedMotion();
-  const [category, setCategory] = useState<string>(projectCategories[0]);
+  const [pickedCategory, setCategory] = useState<string | null>(null);
   const [sector, setSector] = useState<string>(projectSectors[0]);
   const [caseType, setCaseType] = useState<string>(projectCaseTypes[0]);
+
+  // Service pages link here with ?category=…; read it on the client so the page stays static.
+  const search = useSyncExternalStore(subscribeToNothing, readSearch, readServerSearch);
+  const requested = new URLSearchParams(search).get("category");
+  const category =
+    pickedCategory ??
+    (requested && (projectCategories as readonly string[]).includes(requested)
+      ? requested
+      : projectCategories[0]);
 
   const filtered = useMemo(
     () =>
@@ -83,7 +96,7 @@ export function WorkGrid({ projects }: WorkGridProps) {
   return (
     <section aria-label="Project list" className="bg-white pt-14 pb-4 lg:pt-16">
       <div className="mx-auto w-full max-w-[1298px] px-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="sticky top-[84px] z-30 -mx-6 flex flex-col gap-5 bg-white/85 px-6 py-4 backdrop-blur-xl sm:top-[116px] lg:flex-row lg:items-center lg:justify-between lg:rounded-[16px]">
           <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
             {projectCategories.map((option) => {
               const active = option === category;

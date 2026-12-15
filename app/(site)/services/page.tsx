@@ -3,7 +3,7 @@ import { FaqSection } from "@/components/sections/services/FaqSection";
 import { ServiceRow } from "@/components/sections/services/ServiceRow";
 import { ServicesHero } from "@/components/sections/services/ServicesHero";
 import { SituationsSection } from "@/components/sections/services/SituationsSection";
-import { TestimonialSection } from "@/components/sections/services/TestimonialSection";
+import { TestimonialPanel } from "@/components/sections/shared/PanelSections";
 import { WaysOfWorkingSection } from "@/components/sections/services/WaysOfWorkingSection";
 import { services } from "@/lib/content/services";
 import { createMetadata } from "@/lib/seo";
@@ -21,7 +21,7 @@ export default function ServicesPage() {
       <ServicesHero />
 
       <section aria-label="Service areas" className="bg-white pt-24 pb-24 sm:pt-28 sm:pb-28 lg:pt-32 lg:pb-32">
-        <div className="mx-auto flex w-[85%] max-w-[1200px] flex-col gap-20 sm:gap-24 lg:gap-28">
+        <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-20 px-5 sm:gap-24 sm:px-6 lg:gap-[120px]">
           {services.map((service, index) => (
             <ServiceRow
               key={service.id}
@@ -35,7 +35,15 @@ export default function ServicesPage() {
 
       <SituationsSection />
       <WaysOfWorkingSection />
-      <TestimonialSection />
+      <TestimonialPanel
+        quote={{
+          lead: "We started with one launch and stayed for the long run. They plan, write, design and run our events,",
+          highlight: "and keep the story consistent.",
+          name: "Mandy Chan",
+          role: "Head of Brand · AI hardware company",
+        }}
+        className="pb-6"
+      />
       <FaqSection />
     </>
   );

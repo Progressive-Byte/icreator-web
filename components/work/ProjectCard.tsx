@@ -8,6 +8,8 @@ type ProjectCardProps = {
   project: Project;
   featured?: boolean;
   priority?: boolean;
+  /** Overrides the image ratio (e.g. "aspect-[4/3]" in the service pages). */
+  aspectClassName?: string;
   className?: string;
 };
 
@@ -15,6 +17,7 @@ export function ProjectCard({
   project,
   featured = false,
   priority = false,
+  aspectClassName,
   className,
 }: ProjectCardProps) {
   return (
@@ -25,8 +28,8 @@ export function ProjectCard({
       >
         <div
           className={cn(
-            "relative overflow-hidden rounded-[18px] bg-surface",
-            featured ? "aspect-[16/10] lg:aspect-[2.4/1]" : "aspect-[16/9]",
+            "relative overflow-hidden rounded-[18px] bg-surface shadow-[0_20px_40px_-16px_rgba(3,13,20,0.12)]",
+            aspectClassName ?? (featured ? "aspect-[16/10] lg:aspect-[2.4/1]" : "aspect-[16/9]"),
           )}
         >
           {project.cover.src ? (
@@ -70,7 +73,7 @@ export function ProjectCard({
         </ul>
 
         <p className="mt-4 inline-flex items-center gap-2 text-[17px] font-medium leading-none text-[#0A8FE8]">
-          {project.resultLine}
+          {featured ? "Read the full case" : project.resultLine}
           {featured ? (
             <ArrowRight
               aria-hidden

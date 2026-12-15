@@ -13,7 +13,7 @@ export function WorkCta() {
 
         <Reveal offset={40} delay={0.08} className="mt-6">
           <Link
-            href="/#contact"
+            href="/contact"
             className="inline-flex h-[52px] items-center justify-center rounded-lg bg-ink px-7 text-[15px] font-semibold text-white transition-colors hover:bg-[#0B1A26]"
           >
             Talk to us about your project

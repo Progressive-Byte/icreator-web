@@ -1,6 +1,6 @@
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
-import { WhyComparisonCard } from "@/components/ui/WhyComparisonCard";
+import { WhyCards } from "@/components/sections/WhyCards";
 
 const obstacles = [
   "The product has real value, but the story, audiences and key messages are not aligned.",
@@ -19,7 +19,7 @@ const outcomes = [
 
 export function WhySection() {
   return (
-    <section id="about" aria-label="Why iCreator" className="relative isolate bg-white">
+    <section id="about" aria-label="Why iCreator" className="relative isolate overflow-x-clip bg-white">
       <div className="mx-auto w-[calc(100%-2rem)] pt-20 pb-24 sm:w-[97%] sm:pt-24 lg:pt-[120px] lg:pb-[128px]">
         <div className="mx-auto flex max-w-[1000px] flex-col items-center px-6 text-center">
           <Reveal offset={40}>
@@ -42,14 +42,7 @@ export function WhySection() {
           />
         </div>
 
-        <div className="mx-auto mt-12 grid w-full gap-6 px-6 sm:mt-14 lg:grid-cols-2 lg:px-[5.17%]">
-          <Reveal amount={0.2} className="h-full">
-            <WhyComparisonCard title="What usually gets in the way" items={obstacles} tone="light" className="lg:min-h-[572px]" />
-          </Reveal>
-          <Reveal delay={0.1} amount={0.2} className="h-full">
-            <WhyComparisonCard title="What changes" items={outcomes} tone="dark" className="lg:min-h-[572px]" />
-          </Reveal>
-        </div>
+        <WhyCards obstacles={obstacles} outcomes={outcomes} />
       </div>
     </section>
   );

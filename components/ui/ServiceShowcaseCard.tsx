@@ -1,12 +1,28 @@
+"use client";
+
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import Link from "next/link";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
+import { createPortal } from "react-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { BorderBeam } from "@/components/ui/BorderBeam";
+import { EASE_FOOTER } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export type ServiceTone = "blue" | "magenta" | "green" | "violet" | "orange" | "gold";
+const MotionLink = motion.create(Link);
 
-const surfaces: Record<ServiceTone, string> = {
-  blue:
-    "radial-gradient(42% 55% at 2% 0%, rgba(18,12,106,0.6) 0%, transparent 72%), radial-gradient(46% 62% at 12% 100%, rgba(31,91,255,0.55) 0%, transparent 70%), linear-gradient(90deg, #19C8FF 0%, #1F5BFF 16%, rgba(42,31,214,0.5) 42%, rgba(42,31,214,0) 68%)",
+export type ServiceTone =
+  "blue" | "magenta" | "green" | "violet" | "orange" | "gold";
+
+export const serviceSurfaces: Record<ServiceTone, string> = {
+  blue: "radial-gradient(42% 55% at 2% 0%, rgba(18,12,106,0.6) 0%, transparent 72%), radial-gradient(46% 62% at 12% 100%, rgba(31,91,255,0.55) 0%, transparent 70%), linear-gradient(90deg, #19C8FF 0%, #1F5BFF 16%, rgba(42,31,214,0.5) 42%, rgba(42,31,214,0) 68%)",
   magenta:
     "radial-gradient(42% 55% at 2% 0%, rgba(74,6,40,0.6) 0%, transparent 72%), radial-gradient(46% 62% at 12% 100%, rgba(232,33,111,0.55) 0%, transparent 70%), linear-gradient(90deg, #FF8A6B 0%, #E8216F 16%, rgba(138,11,69,0.5) 42%, rgba(138,11,69,0) 68%)",
   green:
@@ -15,9 +31,10 @@ const surfaces: Record<ServiceTone, string> = {
     "radial-gradient(42% 55% at 2% 0%, rgba(34,8,122,0.6) 0%, transparent 72%), radial-gradient(46% 62% at 12% 100%, rgba(122,53,255,0.55) 0%, transparent 70%), linear-gradient(90deg, #E07BFF 0%, #7A35FF 16%, rgba(58,15,168,0.5) 42%, rgba(58,15,168,0) 68%)",
   orange:
     "radial-gradient(42% 55% at 2% 0%, rgba(122,18,6,0.6) 0%, transparent 72%), radial-gradient(46% 62% at 12% 100%, rgba(255,106,26,0.55) 0%, transparent 70%), linear-gradient(90deg, #FFD23A 0%, #FF6A1A 16%, rgba(179,23,10,0.5) 42%, rgba(179,23,10,0) 68%)",
-  gold:
-    "radial-gradient(42% 55% at 2% 0%, rgba(122,50,0,0.6) 0%, transparent 72%), radial-gradient(46% 62% at 12% 100%, rgba(255,176,26,0.55) 0%, transparent 70%), linear-gradient(90deg, #FFF27A 0%, #FFB01A 16%, rgba(138,67,0,0.5) 42%, rgba(138,67,0,0) 68%)",
+  gold: "radial-gradient(42% 55% at 2% 0%, rgba(122,50,0,0.6) 0%, transparent 72%), radial-gradient(46% 62% at 12% 100%, rgba(255,176,26,0.55) 0%, transparent 70%), linear-gradient(90deg, #FFF27A 0%, #FFB01A 16%, rgba(138,67,0,0.5) 42%, rgba(138,67,0,0) 68%)",
 };
+
+const noopSubscribe = () => () => {};
 
 type ServiceShowcaseCardProps = {
   title: string;
@@ -36,8 +53,75 @@ export function ServiceShowcaseCard({
   index,
   className,
 }: ServiceShowcaseCardProps) {
+  // true on the client only, so the portal target (document.body) exists.
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+  const [hovering, setHovering] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+
+  const movePill = (x: number, y: number) => {
+    if (pillRef.current) {
+      pillRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    }
+  };
+
+  const positionPill = (event: PointerEvent<HTMLAnchorElement>) => {
+    if (event.pointerType === "touch") return;
+    pointer.current = { x: event.clientX, y: event.clientY };
+    movePill(event.clientX, event.clientY);
+    setHovering(true);
+  };
+
+  useEffect(() => {
+    // Scrolling moves the card under a still pointer without firing pointer events, so
+    // re-check what is under the pointer: the pill shows only while it is over this card
+    // (and not over a card stacked on top of it), like a custom cursor.
+    const sync = () => {
+      const card = cardRef.current;
+      const point = pointer.current;
+      if (!card || !point) return;
+      const target = document.elementFromPoint(point.x, point.y);
+      setHovering(!!target && card.contains(target));
+    };
+
+    const track = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      pointer.current = { x: event.clientX, y: event.clientY };
+    };
+
+    window.addEventListener("pointermove", track, { passive: true });
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", track);
+      window.removeEventListener("scroll", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (hovering && pointer.current)
+      movePill(pointer.current.x, pointer.current.y);
+  }, [hovering]);
+
   return (
-    <article
+    <MotionLink
+      ref={cardRef}
+      data-reveal
+      initial={{ opacity: 0, y: 150 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={
+        reduceMotion ? { duration: 0 } : { duration: 1, ease: EASE_FOOTER }
+      }
+      href="/contact"
+      onPointerEnter={positionPill}
+      onPointerMove={positionPill}
+      onPointerLeave={() => setHovering(false)}
       style={
         {
           "--card-top": `calc(var(--header-height) + 2.5rem + ${index * 24}px)`,
@@ -45,41 +129,45 @@ export function ServiceShowcaseCard({
         } as CSSProperties
       }
       className={cn(
-        "service-grain group relative isolate overflow-hidden rounded-[14px] bg-[#05070C] lg:sticky lg:top-[var(--card-top)] lg:h-[440px]",
+        "service-grain group relative isolate block overflow-hidden rounded-[14px] bg-[#05070C] lg:sticky lg:top-[var(--card-top)] lg:h-[549px] lg:rounded-[24px]",
         index > 0 && "mt-6 lg:mt-10 xl:mt-[47px]",
+        hovering && "cursor-none",
         className,
       )}
     >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: surfaces[tone] }}
+        style={{ backgroundImage: serviceSurfaces[tone] }}
       />
 
-      <div className="relative grid gap-7 p-6 sm:p-9 lg:h-full lg:grid-cols-[minmax(0,1fr)_450px] lg:gap-10 lg:py-0 lg:pl-10 lg:pr-[50px]">
-        <div className="max-w-[460px] lg:self-start lg:pt-10">
-          <h3 className="text-[26px] font-normal leading-[1.08] tracking-[-0.02em] text-white sm:text-[30px] lg:text-[32px]">
+      <div className="relative grid gap-7 p-6 sm:p-9 lg:h-full lg:grid-cols-[minmax(0,1fr)_450px] lg:grid-rows-[auto_1fr] lg:gap-10">
+        <div className="max-w-[460px] lg:col-start-1 lg:row-start-1 lg:max-w-none">
+          <h3 className="text-[26px] font-normal leading-[1.08] tracking-[-0.02em] text-white sm:text-[30px] lg:text-[48px] lg:leading-[1.2]">
             {title}
           </h3>
         </div>
 
-        <div className="flex flex-col items-center gap-4 lg:h-full lg:items-stretch lg:justify-between lg:pb-6">
-          <div className="relative size-[220px] sm:size-[280px] lg:mt-3 lg:size-[360px] lg:self-start">
+        <div className="flex flex-col items-center gap-4 lg:contents">
+          <div className="relative size-[220px] sm:size-[280px] lg:col-start-2 lg:row-start-1 lg:size-[360px] lg:justify-self-end">
             <Image
               src={image}
               alt=""
               width={900}
               height={900}
               sizes="(min-width: 1024px) 360px, (min-width: 640px) 280px, 220px"
-              className="h-full w-full object-contain mix-blend-screen transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none"
+              // Float sits on the blended image itself: a transform on a wrapper would isolate
+              // it and the black art background would show.
+              style={{ animationDelay: `${index * -1.3}s` }}
+              className="float-soft h-full w-full object-contain mix-blend-screen transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none"
             />
           </div>
 
-          <ul className="flex max-w-full flex-wrap justify-center gap-1.5 lg:self-end lg:justify-end">
+          <ul className="flex max-w-full flex-wrap justify-center gap-2.5 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:justify-end lg:self-end">
             {chips.map((chip) => (
               <li
                 key={chip}
-                className="inline-flex h-7 items-center whitespace-nowrap rounded-full border border-white/[0.85] bg-[#020C13]/40 px-3 text-[11px] font-medium leading-none text-white sm:h-[29px] sm:text-[12px]"
+                className="inline-flex items-center whitespace-nowrap rounded-full border border-white bg-black/30 px-4 py-2.5 text-[12px] font-normal leading-[1.2] tracking-[-0.02em] text-white backdrop-blur-[12px] lg:text-[16px]"
               >
                 {chip}
               </li>
@@ -87,6 +175,26 @@ export function ServiceShowcaseCard({
           </ul>
         </div>
       </div>
-    </article>
+
+      {mounted &&
+        createPortal(
+          <div
+            ref={pillRef}
+            aria-hidden
+            className="pointer-events-none fixed top-0 left-0 z-[100]"
+          >
+            <div
+              className={cn(
+                "relative flex h-[30px] items-center rounded-full border border-white/20 bg-[radial-gradient(110%_160%_at_6%_50%,rgba(16,122,128,0.72)_0%,rgba(3,42,56,0.94)_46%,rgba(2,12,19,0.96)_100%)] px-[18px] text-[11.5px] font-semibold leading-none tracking-[-0.01em] whitespace-nowrap text-white shadow-[0_10px_28px_-10px_rgba(0,0,0,0.7)] backdrop-blur-[12px] transition-[opacity,scale] duration-200 ease-out motion-reduce:transition-none",
+                hovering ? "scale-100 opacity-100" : "scale-50 opacity-0",
+              )}
+            >
+              <span className="relative z-10">Get Free Consultation</span>
+              {hovering && <BorderBeam duration={3} />}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </MotionLink>
   );
 }

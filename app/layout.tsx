@@ -1,14 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { createMetadata } from "@/lib/seo";
 import "../styles/globals.css";
 
-const interTight = Inter_Tight({
+// Self-hosted Inter Tight (variable, latin) so no request goes to Google Fonts,
+// which is unreliable in mainland China.
+const interTight = localFont({
   variable: "--font-inter-tight",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/inter-tight-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/inter-tight-latin-wght-italic.woff2", weight: "100 900", style: "italic" },
+  ],
   display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = createMetadata();

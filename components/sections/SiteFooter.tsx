@@ -8,18 +8,18 @@ import { EASE_FOOTER } from "@/lib/motion";
 import { siteConfig } from "@/lib/seo";
 
 const services = [
-  { label: "Brand strategy & narrative", href: "/services#brand-strategy-narrative" },
-  { label: "PR & reputation", href: "/services#pr-reputation" },
-  { label: "Event marketing", href: "/services#event-marketing" },
-  { label: "Content system", href: "/services#content-system" },
-  { label: "Visual & motion", href: "/services#visual-motion" },
-  { label: "Growth co-creation", href: "/services#growth-co-creation" },
+  { label: "Brand strategy & narrative", href: "/services/brand-strategy-narrative" },
+  { label: "PR & reputation", href: "/services/pr-reputation" },
+  { label: "Event marketing", href: "/services/event-marketing" },
+  { label: "Content system", href: "/services/content-system" },
+  { label: "Visual & motion", href: "/services/visual-motion" },
+  { label: "Growth co-creation", href: "/services/growth-co-creation" },
 ];
 
 const company = [
-  { label: "Work", href: "/#work" },
-  { label: "How we work", href: "/#how-we-work" },
-  { label: "About", href: "/#about" },
+  { label: "Work", href: "/work" },
+  { label: "How we work", href: "/how-we-work" },
+  { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 

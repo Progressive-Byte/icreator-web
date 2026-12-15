@@ -10,15 +10,7 @@ type CaseStudyHeroProps = {
 
 export function CaseStudyHero({ project }: CaseStudyHeroProps) {
   return (
-    <section className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] bg-navy pb-4 sm:mt-7 sm:w-[97%] lg:pb-6">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          backgroundImage:
-            "radial-gradient(720px 380px at 50% 120px, rgba(27, 77, 125, 0.38), transparent 100%)",
-        }}
-      />
+    <section className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] bg-hero-sweep pb-4 sm:mt-7 sm:w-[97%] lg:pb-6">
 
       <div className="mx-auto w-full max-w-[1298px] px-6 pt-36 sm:pt-40 lg:pt-[164px]">
         <Reveal offset={30}>

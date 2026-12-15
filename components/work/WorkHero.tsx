@@ -10,15 +10,7 @@ const stats = [
 
 export function WorkHero() {
   return (
-    <section className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] bg-navy sm:mt-7 sm:w-[97%]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          backgroundImage:
-            "radial-gradient(626.4px 347.55px at 50% 178.74px, rgba(27, 77, 125, 0.35), transparent 100%)",
-        }}
-      />
+    <section className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] bg-hero-sweep sm:mt-7 sm:w-[97%]">
 
       <div className="mx-auto flex max-w-[900px] flex-col items-center px-6 pt-40 pb-16 text-center sm:pt-44 lg:pt-[172px] lg:pb-20">
         <Reveal offset={60} trigger="mount">
@@ -58,7 +50,7 @@ export function WorkHero() {
                 <dd className="text-[1.75rem] leading-none tracking-[-0.02em] text-white">
                   {stat.value}
                 </dd>
-                <dd className="mt-2 text-[12px] leading-[1.3] text-mist/70">{stat.label}</dd>
+                <dd className="mt-2 text-[12px] leading-[1.3] text-[#dce3ea]">{stat.label}</dd>
               </div>
             ))}
           </dl>

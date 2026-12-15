@@ -1,60 +1,55 @@
-import { Chip } from "@/components/ui/Chip";
+import { GlowLine, SectionIntro, darkCardBackground, twoLine } from "@/components/sections/shared/primitives";
+import { BorderBeam } from "@/components/ui/BorderBeam";
 import { Reveal } from "@/components/ui/Reveal";
-import { TextReveal } from "@/components/ui/TextReveal";
 import { situations } from "@/lib/content/services";
 
 export function SituationsSection() {
   return (
     <section id="situations" aria-label="Where we come in" className="relative isolate">
-      <div className="mx-auto w-[97%] overflow-hidden rounded-[24px] bg-[linear-gradient(180deg,#020C13_0%,#020C13_72%,#1F5E92_100%)] px-5 py-20 sm:px-10 sm:py-24 lg:px-16 lg:py-[104px]">
-        <div className="mx-auto flex max-w-[900px] flex-col items-center text-center">
-          <Reveal offset={40}>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-mist/60">
-              Where we come in
-            </p>
-          </Reveal>
+      <div className="bg-sweep mx-auto flex w-[calc(100%-2rem)] flex-col gap-12 overflow-hidden rounded-[24px] px-4 py-20 sm:w-[97%] sm:px-8 sm:py-24 lg:gap-[72px] lg:py-32">
+        <SectionIntro
+          eyebrow="Where we come in"
+          title={twoLine("Not sure what you need?", "Start with your situation.")}
+          tone="dark"
+          align="center"
+        />
 
-          <TextReveal
-            as="h2"
-            delay={0.1}
-            stagger={0.012}
-            segments={[
-              { text: "Not sure what you need?" },
-              { text: "", break: true },
-              { text: "Start with your situation.", accent: true },
-            ]}
-            className="mt-4 max-w-[760px] text-balance text-[2.25rem] font-normal leading-[1.05] tracking-[-0.03em] text-white sm:text-[2.75rem] lg:text-[3.5rem]"
-          />
-        </div>
-
-        <div className="mx-auto mt-12 grid max-w-[1000px] gap-4 sm:grid-cols-2 lg:mt-14">
+        <ul className="mx-auto grid w-full max-w-[1144px] gap-4 md:grid-cols-2 lg:gap-6">
           {situations.map((situation, index) => (
-            <Reveal key={situation.title} offset={40} delay={0.04 * index}>
-              <article className="flex h-full flex-col rounded-[14px] border border-white/[0.08] bg-white/[0.035] p-6 sm:p-7">
-                <h3 className="text-[19px] font-medium leading-snug text-white sm:text-[21px]">
-                  {situation.title}
-                </h3>
-                <p className="mt-2 max-w-[420px] text-[13px] font-light leading-relaxed text-mist/70">
-                  {situation.description}
-                </p>
-                <div className="mt-auto pt-7">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-mist/45">
-                    We&apos;d suggest
+            <li key={situation.title}>
+              <Reveal offset={40} delay={0.04 * index} className="h-full">
+                <article
+                  className="group relative flex h-full flex-col gap-5 rounded-[14px] border border-white/[0.12] bg-clip-padding p-6 shadow-[0_20px_40px_rgba(0,0,0,0.3)] transition-[translate,border-color,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:border-white/[0.2] hover:shadow-[0_30px_60px_-24px_rgba(1,156,254,0.35)] motion-reduce:transition-none sm:p-9"
+                  style={{ backgroundImage: darkCardBackground(0.3) }}
+                >
+                  <BorderBeam soft duration={11} delay={index * 2.9} />
+                  <GlowLine className="edge-drift left-[calc(50%-85px)] w-[170px]" />
+                  <h3 className="text-[22px] font-normal leading-[1.2] tracking-[-0.01em] text-white sm:text-[28px]">
+                    {situation.title}
+                  </h3>
+                  <p className="max-w-[486px] text-[15px] font-light leading-[1.5] text-[#b5bbbf] sm:text-[16px]">
+                    {situation.description}
                   </p>
-                  <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                    {situation.suggest.map((item) => (
-                      <li key={item}>
-                        <Chip tone="dark" className="h-[26px] px-2.5 text-[11px]">
+                  <div className="mt-auto flex flex-col gap-3 border-t border-white/10 pt-5">
+                    <p className="text-[12px] font-medium uppercase leading-none tracking-[0.16em] text-[#eaeaea]">
+                      We&apos;d suggest
+                    </p>
+                    <ul className="flex flex-wrap gap-2">
+                      {situation.suggest.map((item) => (
+                        <li
+                          key={item}
+                          className="rounded-full border border-white/70 px-3 py-1.5 text-[13px] leading-none text-white"
+                        >
                           {item}
-                        </Chip>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            </Reveal>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

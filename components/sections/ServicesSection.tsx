@@ -77,7 +77,7 @@ export function ServicesSection() {
           </Reveal>
         </div>
 
-        <div className="mx-auto mt-8 w-full max-w-[1000px] px-4 sm:px-0 lg:mt-12">
+        <div className="mx-auto mt-8 w-full max-w-[1262px] px-4 sm:px-0 lg:mt-12 lg:px-10">
           {services.map((service, index) => (
             <ServiceShowcaseCard key={service.title} {...service} index={index} />
           ))}

@@ -12,14 +12,14 @@ type StyleOptions = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50";
+  "btn-fx inline-flex items-center justify-center gap-2 rounded-full font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-button-gradient text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:shadow-[0_8px_12px_rgba(0,136,255,0.6)] hover:brightness-110 active:scale-[0.98]",
+    "btn-glow bg-button-gradient text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:brightness-110",
   secondary: "border border-line-dark bg-white/[0.04] text-mist hover:border-accent/60 hover:text-white",
   ghost: "text-body hover:text-white",
-  cta: "bg-cta-gradient rounded-lg text-white shadow-[0_8px_12px_-6px_rgba(0,148,255,0.35)] hover:brightness-110 active:scale-[0.98]",
+  cta: "btn-glow bg-cta-gradient rounded-lg text-white shadow-[0_8px_12px_-6px_rgba(0,148,255,0.35)] hover:brightness-110",
 };
 
 const sizes: Record<Size, string> = {

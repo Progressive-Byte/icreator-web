@@ -8,6 +8,8 @@ export type ServiceEntry = {
   exploreLabel: string;
   description: string;
   image: string;
+  /** Glass 3D object (1024², black background, rendered with mix-blend-screen). */
+  art: string;
   tone: ServiceTone;
   chips: string[];
   recent: {
@@ -25,14 +27,15 @@ export const services: ServiceEntry[] = [
     shortTitle: "Brand strategy & narrative",
     exploreLabel: "brand strategy & narrative",
     description:
-      "Who your brand is, what it matters to, and how to explain it clearly. We turn complex technology into one story your team can tell.",
-    image: "/images/services/brand-strategy.png",
+      "Who your brand is, who it matters to, and how to explain it clearly. We turn complex technology into one story your team can tell.",
+    image: "/images/services/cards/brand-strategy-narrative.jpg",
+    art: "/images/services/brand-strategy-art.png",
     tone: "blue",
     chips: ["Positioning", "Value proposition", "Audiences", "Messaging house"],
     recent: {
       project: "New positioning",
       company: "AI infrastructure startup",
-      thumb: "/images/hero/01.png",
+      thumb: "/images/services/recent/brand-strategy-narrative.jpg",
     },
   },
   {
@@ -43,13 +46,14 @@ export const services: ServiceEntry[] = [
     exploreLabel: "PR & reputation",
     description:
       "Build credibility and a steady, expert voice. Media relations, viewpoints and interviews, planned around your business milestones.",
-    image: "/images/services/pr-reputation.png",
+    image: "/images/services/cards/pr-reputation.jpg",
+    art: "/images/services/pr-reputation-art.png",
     tone: "magenta",
     chips: ["Media relations", "Expert viewpoints", "Interview materials", "Issues & risk"],
     recent: {
       project: "Launch press",
       company: "SaaS platform",
-      thumb: "/images/hero/02.png",
+      thumb: "/images/services/recent/pr-reputation.jpg",
     },
   },
   {
@@ -60,13 +64,14 @@ export const services: ServiceEntry[] = [
     exploreLabel: "event marketing",
     description:
       "Turn key moments into events with reach. Launches, summits, roadshows and online events, planned and run as one plan.",
-    image: "/images/services/event-marketing.png",
+    image: "/images/services/cards/event-marketing.jpg",
+    art: "/images/services/event-marketing-art.png",
     tone: "green",
     chips: ["Launches", "Summits", "Roadshows", "Online events"],
     recent: {
       project: "Product launch",
       company: "Robotics company",
-      thumb: "/images/hero/03.png",
+      thumb: "/images/services/recent/event-marketing.jpg",
     },
   },
   {
@@ -77,13 +82,14 @@ export const services: ServiceEntry[] = [
     exploreLabel: "content system",
     description:
       "Keep publishing expert, credible and reusable content. From content pillars to whitepapers, executive articles and social.",
-    image: "/images/services/content-system.png",
+    image: "/images/services/cards/content-system.jpg",
+    art: "/images/services/content-system-art.png",
     tone: "violet",
     chips: ["Content pillars", "Editorial plan", "Whitepapers", "Executive content"],
     recent: {
       project: "Whitepaper series",
       company: "Hard-tech company",
-      thumb: "/images/hero/04.png",
+      thumb: "/images/services/recent/content-system.jpg",
     },
   },
   {
@@ -94,13 +100,14 @@ export const services: ServiceEntry[] = [
     exploreLabel: "visual & motion",
     description:
       "Make complex technology easy to see. Brand identity, decks, product demos, animation, brand films and stage visuals.",
-    image: "/images/services/visual-motion.png",
+    image: "/images/services/cards/visual-motion.jpg",
+    art: "/images/services/visual-motion-art.png",
     tone: "orange",
     chips: ["VI", "Pitch decks", "Product demos", "Brand films"],
     recent: {
       project: "Brand film",
       company: "AI Agent platform",
-      thumb: "/images/hero/05.png",
+      thumb: "/images/services/recent/visual-motion.jpg",
     },
   },
   {
@@ -111,13 +118,14 @@ export const services: ServiceEntry[] = [
     exploreLabel: "growth co-creation",
     description:
       "For several goals, projects or a major change at once. We diagnose, choose the right modules, pilot and review together.",
-    image: "/images/services/growth-co-creation.png",
+    image: "/images/services/cards/growth-co-creation.jpg",
+    art: "/images/services/growth-co-creation-art.png",
     tone: "gold",
     chips: ["Diagnosis", "Module mix", "Pilot execution", "Stage reviews"],
     recent: {
       project: "Multi-stage programme",
       company: "Large-model company",
-      thumb: "/images/hero/06.png",
+      thumb: "/images/services/recent/growth-co-creation.jpg",
     },
   },
 ];
@@ -135,7 +143,7 @@ export const situations: Situation[] = [
     suggest: ["Brand strategy", "Event marketing", "PR"],
   },
   {
-    title: "Preparing a fundraiser",
+    title: "Preparing a fundraise",
     description: "A clear story, sharp deck and credible voice before you meet investors.",
     suggest: ["Brand strategy", "Visual & motion", "PR"],
   },

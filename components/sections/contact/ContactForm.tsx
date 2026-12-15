@@ -3,7 +3,15 @@
 import { AlertCircle, Check, Loader2, Mail, Send } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { buttonStyles } from "@/components/ui/Button";
 import { ApiError, sendContactMessage } from "@/lib/api";
 import {
@@ -74,33 +82,179 @@ function SelectField({
   onChange: (value: string) => void;
   required?: boolean;
 }) {
+  const reduceMotion = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const items = required ? options : ["", ...options];
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    document
+      .getElementById(`${id}-option-${activeIndex}`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [open, activeIndex, id]);
+
+  function openList() {
+    const selected = items.indexOf(value);
+    setActiveIndex(selected < 0 ? 0 : selected);
+    setOpen(true);
+  }
+
+  function choose(next: string) {
+    onChange(next);
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) {
+        openList();
+        return;
+      }
+      setActiveIndex((index) => {
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        return (index + step + items.length) % items.length;
+      });
+      return;
+    }
+
+    if (event.key === "Home" || event.key === "End") {
+      if (!open) return;
+      event.preventDefault();
+      setActiveIndex(event.key === "Home" ? 0 : items.length - 1);
+      return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!open) {
+        openList();
+      } else {
+        choose(items[activeIndex] ?? "");
+      }
+      return;
+    }
+
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      setOpen(false);
+    }
+  }
+
   return (
-    <div className="group relative">
-      <select
+    <div
+      ref={rootRef}
+      className="group relative"
+      onBlur={(event) => {
+        if (!rootRef.current?.contains(event.relatedTarget as Node)) {
+          setOpen(false);
+        }
+      }}
+    >
+      <input type="hidden" name={name} value={value} />
+
+      <button
+        ref={triggerRef}
         id={id}
-        name={name}
-        value={value}
-        required={required}
-        onChange={(event) => onChange(event.target.value)}
-        className={cn(fieldBase, "cursor-pointer appearance-none pr-10", !value && "text-white/50")}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={`${id}-listbox`}
+        aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined}
+        onClick={() => (open ? setOpen(false) : openList())}
+        onKeyDown={handleKeyDown}
+        className={cn(
+          fieldBase,
+          "flex cursor-pointer items-center pr-10 text-left",
+          !value && "text-white/50",
+          open && "border-accent/70 bg-white/[0.06] ring-2 ring-accent/15",
+        )}
       >
-        <option value="" disabled className="bg-navy text-white/50">
-          {placeholder}
-        </option>
-        {options.map((option) => (
-          <option key={option} value={option} className="bg-navy text-white">
-            {option}
-          </option>
-        ))}
-      </select>
+        <span className="truncate">{value || placeholder}</span>
+      </button>
+
       <span
         aria-hidden
-        className="pointer-events-none absolute right-4 top-1/2 h-[5px] w-[10px] -translate-y-1/2 transition-transform duration-200 group-focus-within:rotate-180"
+        className={cn(
+          "pointer-events-none absolute right-4 top-1/2 h-[5px] w-[10px] -translate-y-1/2 transition-transform duration-200",
+          open && "rotate-180",
+        )}
       >
         <span className="absolute inset-[-16%_-8%]">
           <Image src="/images/contact/chevron.svg" alt="" fill />
         </span>
       </span>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.ul
+            id={`${id}-listbox`}
+            role="listbox"
+            data-lenis-prevent
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.16, ease: EASE_OUT_EXPO }}
+            onWheel={(event) => event.stopPropagation()}
+            className="absolute top-[calc(100%+8px)] right-0 left-0 z-30 max-h-[240px] origin-top overflow-y-auto overscroll-contain rounded-[12px] border border-white/[0.16] bg-[linear-gradient(180deg,rgba(12,42,84,0.96)_0%,rgba(5,17,34,0.98)_100%)] p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] backdrop-blur-[20px] [scrollbar-color:rgba(255,255,255,0.22)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb:hover]:bg-white/35 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5"
+          >
+            {items.map((item, index) => {
+              const selected = item === value;
+              const active = index === activeIndex;
+
+              return (
+                <li
+                  key={item || placeholder}
+                  id={`${id}-option-${index}`}
+                  role="option"
+                  aria-selected={selected}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(item)}
+                  className={cn(
+                    "flex cursor-pointer items-center gap-2 rounded-[8px] px-3 py-2.5 text-left text-[15px] leading-[1.35] transition-colors duration-150",
+                    active ? "bg-white/[0.08] text-white" : "text-mist/85",
+                    selected &&
+                      "bg-[linear-gradient(90deg,rgba(25,200,255,0.2)_0%,rgba(31,91,255,0.16)_100%)] text-white ring-1 ring-accent/25 ring-inset",
+                    !item && !selected && "text-white/50",
+                  )}
+                >
+                  <Check
+                    size={15}
+                    strokeWidth={2.2}
+                    aria-hidden
+                    className={cn("shrink-0 text-accent", selected ? "opacity-100" : "opacity-0")}
+                  />
+                  <span className="truncate">{item || placeholder}</span>
+                </li>
+              );
+            })}
+          </motion.ul>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
@@ -124,12 +278,30 @@ function SummaryRow({
   );
 }
 
-export function ContactForm() {
+type ContactFormProps = {
+  /** "full" is the contact page form; "consult" is the shorter Book-a-consult form. */
+  variant?: "full" | "consult";
+  defaultService?: string;
+  submitLabel?: string;
+  /** Sent as the enquiry type when the intent picker is hidden. */
+  consultIntent?: string;
+  className?: string;
+};
+
+export function ContactForm({
+  variant = "full",
+  defaultService = "",
+  submitLabel = "Send enquiry",
+  consultIntent = "Consultation",
+  className,
+}: ContactFormProps = {}) {
   const id = useId();
+  const isConsult = variant === "consult";
   const reduceMotion = useReducedMotion();
   const nameRef = useRef<HTMLInputElement>(null);
-  const [intent, setIntent] = useState<ContactIntent>("New project");
-  const [service, setService] = useState("");
+  const [pickedIntent, setIntent] = useState<ContactIntent>("New project");
+  const intent: string = isConsult ? consultIntent : pickedIntent;
+  const [service, setService] = useState(defaultService);
   const [timeframe, setTimeframe] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [submission, setSubmission] = useState<Submission | null>(null);
@@ -152,6 +324,12 @@ export function ContactForm() {
     const name = text("name");
     const email = text("email");
     const message = text("message");
+
+    if (!service) {
+      document.getElementById(`${id}-service`)?.focus();
+      setStatus({ state: "error", message: "Please choose a service." });
+      return;
+    }
 
     setStatus({ state: "sending" });
 
@@ -176,7 +354,7 @@ export function ContactForm() {
         reference: result.id.slice(-6).toUpperCase(),
       });
       form.reset();
-      setService("");
+      setService(defaultService);
       setTimeframe("");
       setStatus({ state: "sent" });
     } catch (error) {
@@ -204,7 +382,10 @@ export function ContactForm() {
       onSubmit={handleSubmit}
       aria-labelledby={`${id}-title`}
       transition={reduceMotion ? { layout: { duration: 0 } } : { layout: { duration: 0.4, ease: EASE_OUT_EXPO } }}
-      className="relative flex min-w-0 flex-1 flex-col gap-5 overflow-hidden rounded-[24px] border border-white/[0.12] bg-white/[0.04] p-6 backdrop-blur-[12px] transition-colors duration-300 hover:border-white/[0.18] sm:p-10"
+      className={cn(
+        "relative flex min-w-0 flex-1 flex-col gap-5 overflow-hidden rounded-[24px] border border-white/[0.12] bg-white/[0.04] p-6 backdrop-blur-[12px] transition-colors duration-300 hover:border-white/[0.18] sm:p-10",
+        className,
+      )}
     >
       <span
         aria-hidden
@@ -299,11 +480,15 @@ export function ContactForm() {
           >
             <h2
               id={`${id}-title`}
-              className="text-[24px] font-normal leading-[1.2] tracking-[-0.01em] text-white sm:text-[28px]"
+              className={cn(
+                "text-[24px] font-normal leading-[1.2] tracking-[-0.01em] text-white sm:text-[28px]",
+                isConsult && "sr-only",
+              )}
             >
-              Tell us about your project
+              {isConsult ? "Book a consultation" : "Tell us about your project"}
             </h2>
 
+            {isConsult ? null : (
             <fieldset className="flex flex-col gap-3">
               <legend className={cn(labelClass, "mb-3")}>What is this about?</legend>
               <div className="flex flex-wrap gap-2">
@@ -334,6 +519,7 @@ export function ContactForm() {
                 })}
               </div>
             </fieldset>
+            )}
 
             <div className="flex flex-col gap-5 sm:flex-row sm:gap-4">
               <Field label="Your name" htmlFor={`${id}-name`}>
@@ -372,6 +558,9 @@ export function ContactForm() {
                   maxLength={254}
                   placeholder="name@company.com"
                   className={fieldBase}
+                  // Email-helper extensions (e.g. Temp Mail) inject a style and data attribute
+                  // into email fields before React hydrates; ignore that attribute mismatch.
+                  suppressHydrationWarning
                 />
               </Field>
               <Field label="Phone or WhatsApp (optional)" htmlFor={`${id}-phone`}>
@@ -393,22 +582,29 @@ export function ContactForm() {
                   id={`${id}-service`}
                   name="service"
                   value={service}
-                  onChange={setService}
+                  onChange={(value) => {
+                    setService(value);
+                    if (status.state === "error") {
+                      setStatus({ state: "idle" });
+                    }
+                  }}
                   placeholder="Choose a service"
                   options={contactServiceOptions}
                   required
                 />
               </Field>
-              <Field label="When do you want to start? (optional)" htmlFor={`${id}-timeframe`}>
-                <SelectField
-                  id={`${id}-timeframe`}
-                  name="timeframe"
-                  value={timeframe}
-                  onChange={setTimeframe}
-                  placeholder="Choose a timeframe"
-                  options={contactTimeframes}
-                />
-              </Field>
+              {isConsult ? null : (
+                <Field label="When do you want to start? (optional)" htmlFor={`${id}-timeframe`}>
+                  <SelectField
+                    id={`${id}-timeframe`}
+                    name="timeframe"
+                    value={timeframe}
+                    onChange={setTimeframe}
+                    placeholder="Choose a timeframe"
+                    options={contactTimeframes}
+                  />
+                </Field>
+              )}
             </div>
 
             <Field label="What do you need?" htmlFor={`${id}-message`} className="flex-none">
@@ -469,7 +665,7 @@ export function ContactForm() {
                     className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   />
                 )}
-                {sending ? "Sending…" : "Send enquiry"}
+                {sending ? "Sending…" : submitLabel}
               </button>
             </div>
           </motion.div>

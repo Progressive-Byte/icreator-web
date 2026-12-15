@@ -46,8 +46,8 @@ export const projects: Project[] = [
     summary:
       "A hardware team had deep specs and no shared story. We turned the product into a positioning, a messaging house and a sales narrative the whole company could use.",
     cover: {
-      src: "/images/projects/robot-arm.png",
-      alt: "Industrial robot arm on a studio set",
+      src: "/images/projects/brand-identity.png",
+      alt: "Brand identity guidelines and stationery on a desk",
     },
     heroTags: ["Positioning", "Messaging", "Sales enablement"],
     facts: [
@@ -87,7 +87,7 @@ export const projects: Project[] = [
         "The core story flexes for plant managers, procurement and investors, with the same proof points arranged for each conversation.",
       media: [
         {
-          src: "/images/projects/whitepaper.png",
+          src: "/images/projects/whitepaper-print.png",
           alt: "Whitepaper and brand guidelines on a desk",
         },
         {
@@ -103,11 +103,11 @@ export const projects: Project[] = [
         "We packaged the narrative into a launch kit: a product page, a sales deck, a technical one-pager and a short product film.",
       media: [
         {
-          src: "/images/projects/brand-film.png",
+          src: "/images/projects/founder-interview.png",
           alt: "Brand film shoot in a studio",
         },
         {
-          src: "/images/projects/exhibition-booth.png",
+          src: "/images/projects/exhibition-stand.png",
           alt: "Product demonstration at an exhibition booth",
         },
       ],
@@ -152,8 +152,8 @@ export const projects: Project[] = [
     summary:
       "A new model needed a moment. We designed the keynote, stage visuals and live stream as one story so the room and the remote audience heard the same message.",
     cover: {
-      src: "/images/projects/ai-keynote.png",
-      alt: "Speaker on stage in front of a neural network visual",
+      src: "/images/projects/model-keynote.png",
+      alt: "Speaker on stage presenting the new model",
     },
     heroTags: ["Events", "Live stream", "Stage visuals"],
     facts: [
@@ -197,8 +197,8 @@ export const projects: Project[] = [
           alt: "Keynote stage with a neural network backdrop",
         },
         {
-          src: "/images/projects/saas-dashboard.png",
-          alt: "Live product dashboard used during the demo",
+          src: "/images/projects/product-demo.png",
+          alt: "Team walking through the live product demo",
         },
       ],
     },
@@ -213,7 +213,7 @@ export const projects: Project[] = [
           alt: "Audience at the model launch event",
         },
         {
-          src: "/images/projects/exhibition-booth.png",
+          src: "/images/projects/launch-booth.png",
           alt: "Product stand at the launch event",
         },
       ],
@@ -258,7 +258,7 @@ export const projects: Project[] = [
     summary:
       "The research deserved to be read. We rebuilt the whitepaper around buyer questions, then supported it with media relations and executive content.",
     cover: {
-      src: "/images/projects/whitepaper.png",
+      src: "/images/projects/whitepaper-print.png",
       alt: "Printed whitepaper and brand guidelines on a desk",
     },
     heroTags: ["Whitepaper", "Media relations", "Executive content"],
@@ -299,11 +299,11 @@ export const projects: Project[] = [
         "Charts, callouts and source notes were designed so a reader could understand the argument in one pass and forward it with confidence.",
       media: [
         {
-          src: "/images/projects/whitepaper.png",
+          src: "/images/projects/whitepaper-print.png",
           alt: "Whitepaper spread with charts and diagrams",
         },
         {
-          src: "/images/projects/brand-film.png",
+          src: "/images/projects/founder-interview.png",
           alt: "Executive interview being filmed in a studio",
         },
       ],
@@ -319,8 +319,8 @@ export const projects: Project[] = [
           alt: "Executive presenting research on stage",
         },
         {
-          src: "/images/projects/property-website.png",
-          alt: "Digital version of the whitepaper on screen",
+          src: "/images/projects/social-content.png",
+          alt: "Whitepaper highlights shared on social",
         },
       ],
     },
@@ -364,7 +364,7 @@ export const projects: Project[] = [
     summary:
       "A new category needs a film that explains it before the product does. We wrote, directed and animated a brand film that works on the site, at events and in sales.",
     cover: {
-      src: "/images/projects/brand-film.png",
+      src: "/images/projects/founder-interview.png",
       alt: "Camera crew filming a founder in a studio",
     },
     heroTags: ["Brand film", "Animation", "Sound"],
@@ -405,7 +405,7 @@ export const projects: Project[] = [
         "A 90-second hero cut, a 30-second launch cut and a silent loop for events, all from the same shoot and the same argument.",
       media: [
         {
-          src: "/images/projects/brand-film.png",
+          src: "/images/projects/founder-interview.png",
           alt: "Founder interview during the brand film shoot",
         },
         {
@@ -470,8 +470,8 @@ export const projects: Project[] = [
     summary:
       "A new model, a funding round and a new market landed in the same year. We built one plan to connect brand, launch and content.",
     cover: {
-      src: "/images/projects/launch-event.png",
-      alt: "Speaker on stage at a large-model company launch",
+      src: "/images/projects/launch-crowd.jpg",
+      alt: "Crowd gathered at a large-model company launch",
     },
     heroTags: ["Co-creation", "Events", "Content"],
     facts: [
@@ -510,11 +510,11 @@ export const projects: Project[] = [
         "Positioning, key messages and a glossary, then a whitepaper and executive content built on the same story.",
       media: [
         {
-          src: "/images/projects/whitepaper.png",
+          src: "/images/projects/whitepaper-print.png",
           alt: "Whitepaper and visual identity applied across print",
         },
         {
-          src: "/images/projects/brand-film.png",
+          src: "/images/projects/founder-interview.png",
           alt: "Executive content being filmed in a studio",
         },
       ],
@@ -526,11 +526,11 @@ export const projects: Project[] = [
         "Warm-up, event day and follow-up planned as one schedule, with a product demo and stage visuals that match the story.",
       media: [
         {
-          src: "/images/projects/saas-dashboard.png",
+          src: "/images/projects/product-demo.png",
           alt: "Product demo dashboard on a laptop",
         },
         {
-          src: "/images/projects/exhibition-booth.png",
+          src: "/images/projects/exhibition-stand.png",
           alt: "Exhibition booth at the launch event",
         },
       ],

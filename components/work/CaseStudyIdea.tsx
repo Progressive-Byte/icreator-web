@@ -14,7 +14,7 @@ export function CaseStudyIdea({ project, className }: CaseStudyIdeaProps) {
   return (
     <section
       className={cn(
-        "mx-auto w-[calc(100%-2rem)] rounded-[24px] bg-[linear-gradient(180deg,#020C13_0%,#1B4D7D_100%)] sm:w-[97%]",
+        "mx-auto w-[calc(100%-2rem)] rounded-[24px] bg-sweep sm:w-[97%]",
         className,
       )}
     >

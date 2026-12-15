@@ -10,7 +10,7 @@ export function CaseStudyTestimonial({ testimonial }: CaseStudyTestimonialProps)
   const { quote, name, role, rating, avatar } = testimonial;
 
   return (
-    <section className="mx-auto mt-24 w-[calc(100%-2rem)] rounded-[24px] bg-[linear-gradient(180deg,#020C13_0%,#0B2A44_62%,#1B4D7D_100%)] sm:w-[97%] lg:mt-[120px]">
+    <section className="mx-auto mt-24 w-[calc(100%-2rem)] rounded-[24px] bg-sweep sm:w-[97%] lg:mt-[120px]">
       <div className="mx-auto flex max-w-[1000px] flex-col items-center px-6 py-20 text-center lg:py-24">
         <Reveal offset={30}>
           <div className="flex gap-1" aria-label={`${rating} out of 5 stars`}>
