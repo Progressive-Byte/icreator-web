@@ -58,6 +58,7 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
         <MediaReveal className={cn("w-full", reversed && "lg:order-2")}>
           <ServiceVisual
             service={service}
+            bordered={false}
             className="aspect-[33/23] w-full"
             artStyle={artStyle}
             artClassName=""
