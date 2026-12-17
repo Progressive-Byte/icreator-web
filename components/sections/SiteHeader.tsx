@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 type NavLink = { href: string; label: string; external?: boolean };
 
 const links: NavLink[] = [
+  { href: "https://www.animationhk.com/", label: "Video", external: true },
   { href: "/work", label: "Work" },
   { href: "/services", label: "Services" },
   { href: "/how-we-work", label: "How we work" },

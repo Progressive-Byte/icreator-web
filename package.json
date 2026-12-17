@@ -13,6 +13,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:projects": "tsx scripts/seed-projects.ts",
     "snapshot:projects": "tsx --env-file-if-exists=.env scripts/snapshot-projects.ts",
+    "db:copy": "tsx --env-file-if-exists=.env scripts/copy-db.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit && tsc -p server/tsconfig.json --noEmit",
