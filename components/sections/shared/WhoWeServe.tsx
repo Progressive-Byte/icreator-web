@@ -95,21 +95,27 @@ export function WhoWeServe({
           </Reveal>
         ) : null}
 
-        {/* Logo ticker, sized like the reference: 85% wide on large screens, 160px tall,
-            58px gaps, edges faded, keeps moving under the pointer. Phones get two rows. */}
+        {/* Logo ticker, sized like the reference: 85% wide on large screens, 58px gaps, edges
+            faded, keeps moving under the pointer. Two rows so the full logo set reads easily. */}
         <Reveal offset={40} delay={0.15} className="w-full">
           <div
             aria-label="Teams we have worked with"
-            className="mx-auto hidden h-[160px] w-full items-center md:flex [--logo-scale:1] 2xl:w-[85%]"
+            className="mx-auto hidden w-full flex-col gap-4 [--logo-scale:1] md:flex 2xl:w-[85%]"
           >
+            <Marquee speed={30} gap={58} fade={28} pauseOnHover={false} className="py-2">
+              {firstHalf.map((logo) => (
+                <ClientLogoMark key={logo.src} {...logo} />
+              ))}
+            </Marquee>
             <Marquee
               speed={30}
               gap={58}
               fade={28}
               pauseOnHover={false}
-              className="w-full"
+              direction="right"
+              className="py-2"
             >
-              {logos.map((logo) => (
+              {secondHalf.map((logo) => (
                 <ClientLogoMark key={logo.src} {...logo} />
               ))}
             </Marquee>
