@@ -1,30 +1,33 @@
 import { BorderBeam } from "@/components/ui/BorderBeam";
 import { HeroGallery } from "@/components/sections/HeroGallery";
-import { buttonStyles } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { EASE_APPEAR, EASE_OVERLAY } from "@/lib/motion";
 
+// Tile order follows the Home hero in the Figma "Client" file.
 const rowOne = [
-  "01.png",
-  "02.png",
-  "03.png",
-  "04.png",
-  "05.png",
-  "06.png",
-  "07.png",
-  "08.png",
-  "09.jpg",
+  "perfume",
+  "conference",
+  "tablet",
+  "model-launch",
+  "serum",
+  "sneaker",
+  "monitor",
+  "keynote",
+  "camera",
+  "arch",
 ];
 const rowTwo = [
-  "06.png",
-  "07.png",
-  "08.png",
-  "09.jpg",
-  "10.png",
-  "01.png",
-  "02.png",
-  "03.png",
+  "laptop",
+  "keynote",
+  "monitor",
+  "book-ring",
+  "red-book",
+  "tech-fest",
+  "dashboard",
+  "conference",
+  "bottle",
+  "stationery",
 ];
 
 export function Hero() {
@@ -63,7 +66,9 @@ export function Hero() {
             as="h1"
             trigger="mount"
             delay={0.15}
-            stagger={0.018}
+            // One character every ~48ms, so the line types itself in.
+            stagger={0.048}
+            maxDelay={3}
             segments={[
               { text: "Co-creating brand value" },
               { text: "", break: true },
@@ -83,11 +88,7 @@ export function Hero() {
           <Reveal trigger="mount" offset={150} delay={0.45} ease={EASE_APPEAR}>
             <a
               href="/contact"
-              className={buttonStyles({
-                variant: "cta",
-                size: "lg",
-                className: "mt-6 h-[46px] w-[222px] px-0",
-              })}
+              className="hero-cta mt-6 inline-flex h-[46px] w-[222px] items-center justify-center rounded-lg text-nav font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Book a free consultation
             </a>

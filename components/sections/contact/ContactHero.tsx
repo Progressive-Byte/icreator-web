@@ -49,15 +49,16 @@ export function ContactHero() {
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-[14px]">
               <Image
-                src="/images/contact/avatar.png"
-                alt=""
+                src="/images/project-lead.jpeg"
+                alt="Winnie Yi"
                 width={56}
                 height={56}
-                className="size-14 shrink-0"
+                sizes="56px"
+                className="size-14 shrink-0 rounded-full object-cover ring-1 ring-white/[0.16]"
               />
               <div className="flex flex-col gap-0.5">
-                <p className="text-[16px] font-medium leading-[1.5] text-white">Your project lead</p>
-                <p className="text-[14px] leading-[1.45] text-body">iCreator · New business</p>
+                <p className="text-[16px] font-medium leading-[1.5] text-white">Winnie Yi</p>
+                <p className="text-[14px] leading-[1.45] text-body">Project Lead - iCreator</p>
               </div>
             </div>
 

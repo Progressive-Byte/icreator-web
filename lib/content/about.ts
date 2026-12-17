@@ -6,7 +6,7 @@ export const whoWeAreStats = [
   { value: "5+1", label: "service areas, one partner team" },
   { value: "1", label: "project lead for every client" },
   { value: "8", label: "clear delivery stages" },
-  { value: "9", label: "working languages" },
+  { value: "3", label: "working languages" },
 ];
 
 export const beliefs = [

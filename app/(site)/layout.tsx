@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { FooterMask } from "@/components/sections/FooterMask";
 import { SiteFooter } from "@/components/sections/SiteFooter";
 import { SiteHeader } from "@/components/sections/SiteHeader";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
@@ -12,6 +13,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <SiteHeader />
       <main className="flex-1">{children}</main>
+      <FooterMask />
       <SiteFooter />
     </div>
   );

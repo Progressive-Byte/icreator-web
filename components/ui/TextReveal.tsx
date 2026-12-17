@@ -17,6 +17,8 @@ type TextRevealProps = {
   amount?: number;
   blur?: boolean;
   accentClassName?: string;
+  /** Longest stagger delay a character can get, in seconds. */
+  maxDelay?: number;
 };
 
 export function TextReveal({
@@ -30,6 +32,7 @@ export function TextReveal({
   amount = 0.5,
   blur = true,
   accentClassName = "italic text-accent",
+  maxDelay = 1.2,
 }: TextRevealProps) {
   const reduceMotion = useReducedMotion();
   const text = textFromSegments(segments);
@@ -57,7 +60,7 @@ export function TextReveal({
             <span key={`word-${group.startIndex}`} className="inline-block whitespace-nowrap">
               {Array.from(group.text).map((character) => {
                 charIndex += 1;
-                const tokenDelay = delay + Math.min(charIndex * stagger, 1.2);
+                const tokenDelay = delay + Math.min(charIndex * stagger, maxDelay);
 
                 return (
                   <motion.span
