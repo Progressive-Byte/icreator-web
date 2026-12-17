@@ -25,7 +25,7 @@ export type Plan = {
 
 export const plans: Plan[] = [
   {
-    name: "Lite",
+    name: "Alliance Lite",
     price: "RMB 30,000",
     priceNote: "per month · reference fee",
     description:
@@ -34,7 +34,7 @@ export const plans: Plan[] = [
     cta: "Start with Lite",
   },
   {
-    name: "Standard",
+    name: "Alliance Standard",
     price: "RMB 50,000",
     priceNote: "per month · reference fee",
     description: "About 5 people for 2–3 work streams: strategy, content and visuals in parallel.",
@@ -42,7 +42,7 @@ export const plans: Plan[] = [
     cta: "Choose Standard",
   },
   {
-    name: "Elite",
+    name: "Alliance Elite",
     price: "RMB 100,000",
     priceNote: "per month · reference fee",
     description: "About 10 people for parallel streams, funding news and major launches.",
@@ -54,7 +54,11 @@ export const plans: Plan[] = [
     price: "RMB 100,000+",
     priceNote: "custom budget, set by scope",
     description: "Set by your goals and scope, for complex or long-term growth.",
-    includes: ["Growth lead and project lead", "Roles set by your goals", "Budget agreed by milestone"],
+    includes: [
+      "Growth lead and project lead",
+      "Roles set by your goals",
+      "Budget agreed by milestone",
+    ],
     cta: "Start with a diagnosis",
     core: true,
     badge: "Core engagement",
@@ -65,6 +69,10 @@ export const allianceSides = [
   {
     title: "Your project lead",
     caption: "Sets objectives, brings in experts and approves key work",
+    image: {
+      src: "/images/how-we-work/alliance-your-side.jpg",
+      alt: "A client team working together in a high-rise office",
+    },
     tags: [
       "Business objectives",
       "Priorities",
@@ -77,6 +85,10 @@ export const allianceSides = [
   {
     title: "Alliance Team",
     caption: "One overall lead, plus specialists who stay with you",
+    image: {
+      src: "/images/how-we-work/alliance-icreator-side.png",
+      alt: "Printed technical reports on a meeting table during a working session",
+    },
     tags: [
       "Overall project lead",
       "Strategy adviser",
@@ -91,7 +103,10 @@ export const allianceSides = [
 export const allianceStats = [
   { value: "One contact", label: "your lead receives every request" },
   { value: "Fixed team", label: "stays with you and learns your product" },
-  { value: "Lead-checked", label: "every output reviewed before it reaches you" },
+  {
+    value: "Lead-checked",
+    label: "every output reviewed before it reaches you",
+  },
 ];
 
 export const stages = [
@@ -136,12 +151,30 @@ export const growCareStats = [
 ];
 
 export const growCareSteps = [
-  { title: "Objective alignment", description: "Stage goals, audiences, milestones and limits." },
-  { title: "Strategy & creative", description: "A brief and creative plan for the agreed direction." },
-  { title: "Delivery & acceptance", description: "Work reviewed together, approvals recorded." },
-  { title: "Issue review", description: "Quality, facts, timing and dependencies checked." },
-  { title: "Brand baseline update", description: "Messages, terms and visuals kept current." },
-  { title: "Next-stage planning", description: "Content, resources and priorities adjusted." },
+  {
+    title: "Objective alignment",
+    description: "Stage goals, audiences, milestones and limits.",
+  },
+  {
+    title: "Strategy & creative",
+    description: "A brief and creative plan for the agreed direction.",
+  },
+  {
+    title: "Delivery & acceptance",
+    description: "Work reviewed together, approvals recorded.",
+  },
+  {
+    title: "Issue review",
+    description: "Quality, facts, timing and dependencies checked.",
+  },
+  {
+    title: "Brand baseline update",
+    description: "Messages, terms and visuals kept current.",
+  },
+  {
+    title: "Next-stage planning",
+    description: "Content, resources and priorities adjusted.",
+  },
 ];
 
 export const responseLevels = [
@@ -149,18 +182,40 @@ export const responseLevels = [
     label: "L1",
     title: "Routine",
     description: "Revisions and questions, logged and scheduled by priority.",
+    image: {
+      src: "/images/how-we-work/response-routine.jpg",
+      alt: "A calm desk setup with a monitor and warm lighting",
+    },
   },
   {
     label: "L2",
     title: "Key milestone",
     description: "Before a launch or roadshow, the lead proposes an expedited plan.",
+    image: {
+      src: "/images/how-we-work/response-milestone.png",
+      alt: "Visitors walking through a launch venue lobby",
+    },
   },
   {
     label: "L3",
     title: "Major incident",
     description: "Facts and risk checked first, then key roles mobilised.",
+    image: {
+      src: "/images/how-we-work/response-incident.jpg",
+      alt: "A team meeting late in a glass-walled conference room",
+    },
   },
 ];
+
+export const growCareImage = {
+  src: "/images/how-we-work/grow-care.png",
+  alt: "A brand guideline book and business cards on a desk",
+};
+
+export const languagesImage = {
+  src: "/images/how-we-work/languages.png",
+  alt: "Visitors reading an AI assistant demo on a large screen at an event",
+};
 
 export const languages = [
   "Chinese",

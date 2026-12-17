@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 import { ProcessSteps } from "./ProcessSteps";
@@ -220,7 +221,13 @@ export function ChecklistPanel({
 /* Statement + three points (light)                                    */
 /* ------------------------------------------------------------------ */
 
-export type Point = { label?: string; title: string; description: string };
+export type Point = {
+  label?: string;
+  title: string;
+  description: string;
+  /** Optional photo shown above the point. */
+  image?: { src: string; alt: string };
+};
 
 type StatementPointsProps = {
   id?: string;
@@ -261,15 +268,28 @@ export function StatementPoints({
               <Reveal
                 offset={40}
                 delay={0.06 * index}
-                className="flex flex-col gap-3 border-t border-navy/[0.12] pt-6"
+                className="flex flex-col gap-6"
               >
-                <p className="text-[14px] font-medium leading-[1.45] text-[#0071d6]">
-                  {point.label ?? String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="text-[24px] font-normal leading-[1.2] tracking-[-0.01em] text-navy">
-                  {point.title}
-                </h3>
-                <p className="text-copy text-ink-soft">{point.description}</p>
+                {point.image ? (
+                  <div className="relative h-[240px] overflow-hidden rounded-[14px] bg-[#f3f6f9]">
+                    <Image
+                      src={point.image.src}
+                      alt={point.image.alt}
+                      fill
+                      sizes="(min-width: 1440px) 384px, (min-width: 768px) 30vw, 94vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null}
+                <div className="flex flex-col gap-3 border-t border-navy/[0.12] pt-6">
+                  <p className="text-[14px] font-medium leading-[1.45] text-[#0071d6]">
+                    {point.label ?? String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="text-[24px] font-normal leading-[1.2] tracking-[-0.01em] text-navy">
+                    {point.title}
+                  </h3>
+                  <p className="text-copy text-ink-soft">{point.description}</p>
+                </div>
               </Reveal>
             </li>
           ))}
