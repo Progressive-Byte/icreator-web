@@ -6,7 +6,8 @@
 
 import type { ImageCrop } from "@/lib/image-crop";
 
-export type DetailPoint = { title: string; description: string };
+/** `image` is optional: pages whose design shows a photo above the point or card set it. */
+export type DetailPoint = { title: string; description: string; image?: string };
 export type DetailFaq = { question: string; answer: string };
 
 type ColumnCards = {
@@ -28,7 +29,7 @@ export type ServiceFeature =
       kind: "channels";
       eyebrow: string;
       title: [string, string];
-      groups: { title: string; caption: string; tags: string[] }[];
+      groups: { title: string; caption: string; tags: string[]; image?: string }[];
       stats: { value: string; label: string }[];
     }
   | ColumnCards
@@ -300,14 +301,17 @@ export const serviceDetails: ServiceDetail[] = [
         {
           title: "Stories with news value",
           description: "Angles chosen for your industry, backed by verified facts.",
+          image: "/images/services/pr-reputation/why-news-value.jpg",
         },
         {
           title: "Ready spokespeople",
           description: "Interview outlines, Q&A and expert material before every moment.",
+          image: "/images/services/pr-reputation/why-spokespeople.jpg",
         },
         {
           title: "Prepared for risk",
           description: "Sensitive topics, escalation path and response process mapped early.",
+          image: "/images/services/pr-reputation/why-risk.jpg",
         },
       ],
     },
@@ -333,6 +337,7 @@ export const serviceDetails: ServiceDetail[] = [
         {
           title: "Media & press",
           caption: "Chosen by industry, subject and audience",
+          image: "/images/services/pr-reputation/channel-media-press.jpg",
           tags: [
             "Tech media",
             "AI & industry titles",
@@ -345,6 +350,7 @@ export const serviceDetails: ServiceDetail[] = [
         {
           title: "Owned & expert channels",
           caption: "Where your experts speak directly",
+          image: "/images/services/pr-reputation/channel-owned-expert.jpg",
           tags: [
             "Website newsroom",
             "LinkedIn",
@@ -487,14 +493,17 @@ export const serviceDetails: ServiceDetail[] = [
         {
           title: "A clear goal",
           description: "Each event starts with the problem it must solve and who must act.",
+          image: "/images/services/event-marketing/why-clear-goal.jpg",
         },
         {
           title: "Runs to plan",
           description: "Production milestones, vendor interfaces and a contingency plan.",
+          image: "/images/services/event-marketing/why-runs-to-plan.jpg",
         },
         {
           title: "Lives on after",
           description: "Footage, content and coverage that keep working for weeks.",
+          image: "/images/services/event-marketing/why-lives-on.jpg",
         },
       ],
     },
@@ -522,12 +531,36 @@ export const serviceDetails: ServiceDetail[] = [
         { value: "On site", label: "run-sheet, vendors and a contingency plan" },
       ],
       items: [
-        { title: "Product launches", description: "Reveal moments, press and live streams." },
-        { title: "Industry summits", description: "Keynotes, panels and forum agendas." },
-        { title: "Exhibitions", description: "Booths and screens that explain your product." },
-        { title: "Roadshows", description: "One story, told city by city." },
-        { title: "Online events", description: "Webinars, live streams and virtual launches." },
-        { title: "Developer days", description: "Demos, workshops and community meetups." },
+        {
+          title: "Product launches",
+          description: "Reveal moments, press and live streams.",
+          image: "/images/services/event-marketing/type-product-launches.jpg",
+        },
+        {
+          title: "Industry summits",
+          description: "Keynotes, panels and forum agendas.",
+          image: "/images/services/event-marketing/type-industry-summits.jpg",
+        },
+        {
+          title: "Exhibitions",
+          description: "Booths and screens that explain your product.",
+          image: "/images/services/event-marketing/type-exhibitions.jpg",
+        },
+        {
+          title: "Roadshows",
+          description: "One story, told city by city.",
+          image: "/images/services/event-marketing/type-roadshows.jpg",
+        },
+        {
+          title: "Online events",
+          description: "Webinars, live streams and virtual launches.",
+          image: "/images/services/event-marketing/type-online-events.jpg",
+        },
+        {
+          title: "Developer days",
+          description: "Demos, workshops and community meetups.",
+          image: "/images/services/event-marketing/type-developer-days.jpg",
+        },
       ],
     },
     process: {
@@ -678,14 +711,17 @@ export const serviceDetails: ServiceDetail[] = [
         {
           title: "Expert, not generic",
           description: "We interview your engineers and keep the facts right.",
+          image: "/images/services/content-system/why-expert.jpg",
         },
         {
           title: "Planned, not random",
           description: "Content pillars, a topic bank and a steady rhythm.",
+          image: "/images/services/content-system/why-planned.jpg",
         },
         {
           title: "Built to reuse",
           description: "One interview becomes an article, a talk and a series of posts.",
+          image: "/images/services/content-system/why-reuse.jpg",
         },
       ],
     },
@@ -713,12 +749,36 @@ export const serviceDetails: ServiceDetail[] = [
         { value: "On rhythm", label: "planned monthly, reviewed by stage" },
       ],
       items: [
-        { title: "Content planning", description: "Pillars, calendar and a topic bank." },
-        { title: "Technical articles", description: "Specialist knowledge, written clearly." },
-        { title: "Whitepapers", description: "Deep research buyers keep and share." },
-        { title: "Executive viewpoints", description: "Speeches, bylines and interview Q&A." },
-        { title: "Case stories", description: "Customer proof, approved for use." },
-        { title: "Channel posts", description: "Website, LinkedIn, newsletters and more." },
+        {
+          title: "Content planning",
+          description: "Pillars, calendar and a topic bank.",
+          image: "/images/services/content-system/type-content-planning.jpg",
+        },
+        {
+          title: "Technical articles",
+          description: "Specialist knowledge, written clearly.",
+          image: "/images/services/content-system/type-technical-articles.jpg",
+        },
+        {
+          title: "Whitepapers",
+          description: "Deep research buyers keep and share.",
+          image: "/images/services/content-system/type-whitepapers.jpg",
+        },
+        {
+          title: "Executive viewpoints",
+          description: "Speeches, bylines and interview Q&A.",
+          image: "/images/services/content-system/type-executive-viewpoints.jpg",
+        },
+        {
+          title: "Case stories",
+          description: "Customer proof, approved for use.",
+          image: "/images/services/content-system/type-case-stories.jpg",
+        },
+        {
+          title: "Channel posts",
+          description: "Website, LinkedIn, newsletters and more.",
+          image: "/images/services/content-system/type-channel-posts.jpg",
+        },
       ],
     },
     process: {

@@ -1,3 +1,4 @@
+import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 import { ProcessSteps } from "./ProcessSteps";
@@ -220,7 +221,8 @@ export function ChecklistPanel({
 /* Statement + three points (light)                                    */
 /* ------------------------------------------------------------------ */
 
-export type Point = { label?: string; title: string; description: string };
+/** `image` adds the 240px photo the service pages show above each point. */
+export type Point = { label?: string; title: string; description: string; image?: string };
 
 type StatementPointsProps = {
   id?: string;
@@ -258,18 +260,26 @@ export function StatementPoints({
         <ul className="grid gap-10 md:grid-cols-3 md:gap-12">
           {points.map((point, index) => (
             <li key={point.title}>
-              <Reveal
-                offset={40}
-                delay={0.06 * index}
-                className="flex flex-col gap-3 border-t border-navy/[0.12] pt-6"
-              >
-                <p className="text-[14px] font-medium leading-[1.45] text-[#0071d6]">
-                  {point.label ?? String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="text-[24px] font-normal leading-[1.2] tracking-[-0.01em] text-navy">
-                  {point.title}
-                </h3>
-                <p className="text-copy text-ink-soft">{point.description}</p>
+              <Reveal offset={40} delay={0.06 * index} className="flex flex-col gap-6">
+                {point.image ? (
+                  <div className="group relative h-[240px] overflow-hidden rounded-[14px] bg-[#f3f6f9]">
+                    <FigmaImage
+                      src={point.image}
+                      alt=""
+                      sizes="(min-width: 1440px) 400px, (min-width: 768px) 30vw, 92vw"
+                      className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                    />
+                  </div>
+                ) : null}
+                <div className="flex flex-col gap-3 border-t border-navy/[0.12] pt-6">
+                  <p className="text-[14px] font-medium leading-[1.45] text-[#0071d6]">
+                    {point.label ?? String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="text-[24px] font-normal leading-[1.2] tracking-[-0.01em] text-navy">
+                    {point.title}
+                  </h3>
+                  <p className="text-copy text-ink-soft">{point.description}</p>
+                </div>
               </Reveal>
             </li>
           ))}
