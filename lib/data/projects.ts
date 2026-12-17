@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
-import { ApiError, getProject, getProjects } from "@/lib/api";
+import { ApiError, getProject, getProjects, isApiUnavailable } from "@/lib/api";
 import type { Project, ProjectMedia } from "@/types";
 import { fallbackProjects } from "./project-fallback";
 
@@ -90,7 +90,11 @@ async function loadProjects(): Promise<{ projects: Project[]; source: ProjectSou
 
     console.error("The API returned no usable projects; using the bundled fallback.");
   } catch (error) {
-    console.error("Failed to load projects from the API; using the bundled fallback.", error);
+    if (isApiUnavailable(error)) {
+      console.warn("The API is unavailable; using the bundled project fallback.");
+    } else {
+      console.error("Failed to load projects from the API; using the bundled fallback.", error);
+    }
   }
 
   return { projects: sortProjects(fallbackProjects), source: "fallback" };
@@ -124,7 +128,11 @@ export async function getProjectBySlug(slug: string): Promise<Project | undefine
       if (source === "api") return undefined;
     }
 
-    console.error(`Failed to load project "${slug}" from the API; using the bundled fallback.`, error);
+    if (isApiUnavailable(error)) {
+      console.warn(`The API is unavailable; using the bundled fallback for project "${slug}".`);
+    } else {
+      console.error(`Failed to load project "${slug}" from the API; using the bundled fallback.`, error);
+    }
   }
 
   return findFallback(slug);
