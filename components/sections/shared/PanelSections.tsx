@@ -1,5 +1,6 @@
 import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
+import type { ImageCrop } from "@/lib/image-crop";
 import { cn } from "@/lib/utils";
 import { ProcessSteps } from "./ProcessSteps";
 import { SectionIntro, shellClass, twoLine } from "./primitives";
@@ -221,7 +222,7 @@ export function ChecklistPanel({
 /* Statement + three points (light)                                    */
 /* ------------------------------------------------------------------ */
 
-export type PointImage = string | { src: string; alt: string };
+export type PointImage = string | { src: string; alt: string; crop?: ImageCrop };
 
 /** `image` adds the 240px photo the service pages show above each point. */
 export type Point = {
@@ -273,6 +274,7 @@ export function StatementPoints({
                     <FigmaImage
                       src={typeof point.image === "string" ? point.image : point.image.src}
                       alt={typeof point.image === "string" ? "" : point.image.alt}
+                      crop={typeof point.image === "string" ? undefined : point.image.crop}
                       sizes="(min-width: 1440px) 400px, (min-width: 768px) 30vw, 92vw"
                       className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                     />

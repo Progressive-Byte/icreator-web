@@ -184,7 +184,7 @@ export const responseLevels = [
     description: "Revisions and questions, logged and scheduled by priority.",
     image: {
       src: "/images/how-we-work/response-routine.jpg",
-      alt: "A calm desk setup with a monitor and warm lighting",
+      alt: "A hand pointing at a printed schedule pinned to a glass wall",
     },
   },
   {
@@ -193,7 +193,7 @@ export const responseLevels = [
     description: "Before a launch or roadshow, the lead proposes an expedited plan.",
     image: {
       src: "/images/how-we-work/response-milestone.png",
-      alt: "Visitors walking through a launch venue lobby",
+      alt: "Two speakers on a dark stage under a Beyond Intelligence keynote screen",
     },
   },
   {
@@ -202,7 +202,8 @@ export const responseLevels = [
     description: "Facts and risk checked first, then key roles mobilised.",
     image: {
       src: "/images/how-we-work/response-incident.jpg",
-      alt: "A team meeting late in a glass-walled conference room",
+      alt: "A team leaning over a desk to mark up printed plans together",
+      crop: { m00: 1, m11: 0.4167, m02: 0, m12: 0.5 },
     },
   },
 ];
@@ -213,8 +214,8 @@ export const growCareImage = {
 };
 
 export const languagesImage = {
-  src: "/images/how-we-work/languages.png",
-  alt: "Visitors reading an AI assistant demo on a large screen at an event",
+  src: "/images/how-we-work/languages.jpg",
+  alt: "A team working on laptops around a shared table",
 };
 
 export const languages = [

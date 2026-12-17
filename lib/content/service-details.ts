@@ -7,7 +7,7 @@
 import type { ImageCrop } from "@/lib/image-crop";
 
 /** `image` is optional: pages whose design shows a photo above the point or card set it. */
-export type DetailPoint = { title: string; description: string; image?: string };
+export type DetailPoint = { title: string; description: string; image?: string; crop?: ImageCrop };
 export type DetailFaq = { question: string; answer: string };
 
 type ColumnCards = {
@@ -544,12 +544,13 @@ export const serviceDetails: ServiceDetail[] = [
         {
           title: "Exhibitions",
           description: "Booths and screens that explain your product.",
-          image: "/images/services/event-marketing/type-exhibitions.jpg",
+          image: "/images/services/event-marketing/type-exhibitions.png",
         },
         {
           title: "Roadshows",
           description: "One story, told city by city.",
-          image: "/images/services/event-marketing/type-roadshows.jpg",
+          image: "/images/services/event-marketing/type-roadshows.png",
+          crop: { m00: 1, m11: 0.4071, m02: 0, m12: 0.5317 },
         },
         {
           title: "Online events",
@@ -758,6 +759,7 @@ export const serviceDetails: ServiceDetail[] = [
           title: "Technical articles",
           description: "Specialist knowledge, written clearly.",
           image: "/images/services/content-system/type-technical-articles.jpg",
+          crop: { m00: 1, m11: 0.3618, m02: 0, m12: 0.4602 },
         },
         {
           title: "Whitepapers",

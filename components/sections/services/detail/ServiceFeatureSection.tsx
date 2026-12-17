@@ -158,6 +158,7 @@ function Types({ feature }: { feature: Extract<ServiceFeature, { kind: "types" }
                     <FigmaImage
                       src={item.image}
                       alt=""
+                      crop={item.crop}
                       sizes="(min-width: 1440px) 416px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
                       className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                     />
