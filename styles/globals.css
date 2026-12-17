@@ -393,6 +393,51 @@
   }
 }
 
+/*
+ * Hero CTA: a still gradient button. On hover the gradient deepens to 80% and a blue
+ * glow drops beneath it; no lift, no shine sweep.
+ */
+@layer components {
+  .hero-cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-image: var(--gradient-cta);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    box-shadow: 0 8px 12px 0 rgb(0 136 255 / 0);
+    transition: box-shadow 0.25s ease;
+  }
+
+  /* Darkens the gradient only, so the label stays pure white. */
+  .hero-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  @media (hover: hover) {
+    .hero-cta:hover {
+      box-shadow: 0 8px 12px 0 rgb(0 136 255 / 0.6);
+    }
+
+    .hero-cta:hover::before {
+      opacity: 0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-cta,
+    .hero-cta::before {
+      transition: none;
+    }
+  }
+}
+
 /* Status-dot blink: the dot dims briefly while a faint ring breathes out. */
 @keyframes dot-blink {
   0%,

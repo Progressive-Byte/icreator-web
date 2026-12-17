@@ -40,7 +40,8 @@ if (destUri.replace(/\/$/, "") === sourceUri.replace(/\/$/, "")) {
 }
 
 function indexOptions(index: IndexDescription) {
-  const { key, name, v, ...options } = index;
+  // listIndexes() also returns the index format version `v`, which createIndex must not receive.
+  const { key, name, v: _version, ...options } = index as IndexDescription & { v?: number };
   return { key, name: name ?? `${Object.keys(key).join("_")}_1`, options };
 }
 

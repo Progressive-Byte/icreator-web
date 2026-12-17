@@ -39,7 +39,7 @@ export function SiteHeader() {
         initial={{ y: -150, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={reduceMotion ? { duration: 0 } : { duration: DURATION.entrance, ease: EASE_APPEAR }}
-        className="relative mx-auto flex h-[60px] w-shell items-center justify-between gap-4 rounded-[16px] border border-white/[0.07] bg-[#020C13]/60 pl-5 pr-3 backdrop-blur-xl sm:h-[68px] sm:pl-[20px] sm:pr-[10px]"
+        className="relative mx-auto flex h-[60px] w-shell items-center justify-between gap-3 rounded-[16px] border border-white/[0.07] bg-[#020C13]/60 pl-5 pr-3 backdrop-blur-xl sm:h-[68px] sm:pl-[20px] sm:pr-[10px]"
       >
         <Link href="/" aria-label={siteConfig.name} className="shrink-0">
           <Image
@@ -48,7 +48,7 @@ export function SiteHeader() {
             width={163}
             height={20}
             priority
-            className="h-[18px] w-auto sm:h-5"
+            className="h-[15px] w-auto min-[400px]:h-[18px] sm:h-5"
           />
         </Link>
 
@@ -90,7 +90,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-7">
+        <div className="flex items-center gap-1 sm:gap-7">
           <LanguageSwitch />
           <Link
             href="/contact"
@@ -98,7 +98,7 @@ export function SiteHeader() {
               variant: "cta",
               size: "md",
               className:
-                "h-10 w-auto whitespace-nowrap px-4 text-sm font-semibold sm:h-[46px] sm:w-[150px] sm:px-0 sm:text-[15px]",
+                "h-10 w-auto whitespace-nowrap px-3 text-[13px] font-semibold min-[400px]:px-4 min-[400px]:text-sm sm:h-[46px] sm:w-[150px] sm:px-0 sm:text-[15px]",
             })}
           >
             Start a project
@@ -109,7 +109,7 @@ export function SiteHeader() {
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((open) => !open)}
-            className="-ml-4 flex size-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 xl:hidden"
+            className="flex size-10 items-center sm:-ml-4 justify-center rounded-full text-white transition-colors hover:bg-white/10 xl:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
