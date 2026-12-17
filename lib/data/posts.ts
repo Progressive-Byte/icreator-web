@@ -1,10 +1,14 @@
-import { getPost, getPosts } from "@/lib/api";
+import { getPost, getPosts, isApiUnavailable } from "@/lib/api";
 
 export async function getLatestPosts(limit = 3) {
   try {
     return await getPosts(limit);
   } catch (error) {
-    console.error("Failed to load posts", error);
+    if (isApiUnavailable(error)) {
+      console.warn("The API is unavailable; showing no posts.");
+    } else {
+      console.error("Failed to load posts", error);
+    }
     return [];
   }
 }

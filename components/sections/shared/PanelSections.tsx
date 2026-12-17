@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 import { ProcessSteps } from "./ProcessSteps";
@@ -221,12 +221,14 @@ export function ChecklistPanel({
 /* Statement + three points (light)                                    */
 /* ------------------------------------------------------------------ */
 
+export type PointImage = string | { src: string; alt: string };
+
+/** `image` adds the 240px photo the service pages show above each point. */
 export type Point = {
   label?: string;
   title: string;
   description: string;
-  /** Optional photo shown above the point. */
-  image?: { src: string; alt: string };
+  image?: PointImage;
 };
 
 type StatementPointsProps = {
@@ -265,19 +267,14 @@ export function StatementPoints({
         <ul className="grid gap-10 md:grid-cols-3 md:gap-12">
           {points.map((point, index) => (
             <li key={point.title}>
-              <Reveal
-                offset={40}
-                delay={0.06 * index}
-                className="flex flex-col gap-6"
-              >
+              <Reveal offset={40} delay={0.06 * index} className="flex flex-col gap-6">
                 {point.image ? (
-                  <div className="relative h-[240px] overflow-hidden rounded-[14px] bg-[#f3f6f9]">
-                    <Image
-                      src={point.image.src}
-                      alt={point.image.alt}
-                      fill
-                      sizes="(min-width: 1440px) 384px, (min-width: 768px) 30vw, 94vw"
-                      className="object-cover"
+                  <div className="group relative h-[240px] overflow-hidden rounded-[14px] bg-[#f3f6f9]">
+                    <FigmaImage
+                      src={typeof point.image === "string" ? point.image : point.image.src}
+                      alt={typeof point.image === "string" ? "" : point.image.alt}
+                      sizes="(min-width: 1440px) 400px, (min-width: 768px) 30vw, 92vw"
+                      className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                     />
                   </div>
                 ) : null}

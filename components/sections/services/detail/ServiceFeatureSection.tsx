@@ -100,20 +100,32 @@ function Channels({ feature }: { feature: Extract<ServiceFeature, { kind: "chann
       <div className="grid gap-4 md:grid-cols-2">
         {feature.groups.map((group, index) => (
           <Reveal key={group.title} offset={50} delay={0.06 * index} className="h-full">
-            <article className="flex h-full flex-col gap-6 rounded-[14px] bg-[#f3f6f9] p-7 sm:p-10">
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-[28px] leading-[1.1] tracking-[-0.015em] text-navy sm:text-[36px]">
-                  {group.title}
-                </h3>
-                <p className="text-[14px] leading-[1.45] text-ink-soft">{group.caption}</p>
+            <article className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-[#f3f6f9]">
+              {group.image ? (
+                <div className="relative h-[220px] overflow-hidden sm:h-[280px]">
+                  <FigmaImage
+                    src={group.image}
+                    alt=""
+                    sizes="(min-width: 1440px) 640px, (min-width: 768px) 46vw, 92vw"
+                    className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                  />
+                </div>
+              ) : null}
+              <div className="flex flex-col gap-6 p-7 sm:p-10">
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="text-[28px] leading-[1.1] tracking-[-0.015em] text-navy sm:text-[36px]">
+                    {group.title}
+                  </h3>
+                  <p className="text-[14px] leading-[1.45] text-ink-soft">{group.caption}</p>
+                </div>
+                <ul className="flex flex-wrap gap-2">
+                  {group.tags.map((tag) => (
+                    <li key={tag}>
+                      <Tag>{tag}</Tag>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="flex flex-wrap gap-2">
-                {group.tags.map((tag) => (
-                  <li key={tag}>
-                    <Tag>{tag}</Tag>
-                  </li>
-                ))}
-              </ul>
             </article>
           </Reveal>
         ))}
@@ -140,10 +152,22 @@ function Types({ feature }: { feature: Extract<ServiceFeature, { kind: "types" }
         {feature.items.map((item, index) => (
           <li key={item.title}>
             <Reveal offset={40} delay={0.04 * index} className="h-full">
-              <article className="flex h-full flex-col gap-3 rounded-[14px] bg-[#f3f6f9] p-8 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none">
-                <p className="text-[14px] font-medium leading-[1.45] text-[#0071d6]">{num(index)}</p>
-                <h3 className="text-[24px] leading-[1.2] tracking-[-0.01em] text-navy">{item.title}</h3>
-                <p className="text-copy text-ink-soft">{item.description}</p>
+              <article className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-[#f3f6f9] transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none">
+                {item.image ? (
+                  <div className="relative h-[220px] overflow-hidden">
+                    <FigmaImage
+                      src={item.image}
+                      alt=""
+                      sizes="(min-width: 1440px) 416px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
+                      className="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                    />
+                  </div>
+                ) : null}
+                <div className="flex flex-col gap-3 p-8">
+                  <p className="text-[14px] font-medium leading-[1.45] text-[#0071d6]">{num(index)}</p>
+                  <h3 className="text-[24px] leading-[1.2] tracking-[-0.01em] text-navy">{item.title}</h3>
+                  <p className="text-copy text-ink-soft">{item.description}</p>
+                </div>
               </article>
             </Reveal>
           </li>

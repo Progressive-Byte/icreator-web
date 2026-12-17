@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, type Variants } from "motion/react";
-import { EASE_OUT_QUINT } from "@/lib/motion";
+import { EASE_OUT_QUINT, instantVariants } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type Step = { title: string; description: string };
@@ -59,6 +59,14 @@ const text: Variants = {
   },
 };
 
+const still = {
+  list: instantVariants(list),
+  dot: instantVariants(dot),
+  ring: instantVariants(ring),
+  line: instantVariants(line),
+  text: instantVariants(text),
+};
+
 export function ProcessSteps({
   steps,
   columns,
@@ -66,6 +74,7 @@ export function ProcessSteps({
   colsClass,
 }: ProcessStepsProps) {
   const reduceMotion = useReducedMotion();
+  const v = reduceMotion ? still : { list, dot, ring, line, text };
 
   return (
     <motion.ol
@@ -73,8 +82,8 @@ export function ProcessSteps({
         "grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:gap-y-14",
         colsClass,
       )}
-      variants={reduceMotion ? undefined : list}
-      initial={reduceMotion ? false : "hidden"}
+      variants={v.list}
+      initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.3 }}
     >
@@ -88,11 +97,11 @@ export function ProcessSteps({
             <div className="flex items-center gap-3">
               <motion.span
                 aria-hidden
-                variants={dot}
+                variants={v.dot}
                 className="relative size-3 shrink-0"
               >
                 <motion.span
-                  variants={ring}
+                  variants={v.ring}
                   className="absolute inset-0 rounded-full bg-[#019cfe]"
                 />
                 <span
@@ -104,7 +113,7 @@ export function ProcessSteps({
               </motion.span>
               <motion.span
                 aria-hidden
-                variants={line}
+                variants={v.line}
                 className={cn(
                   "h-px flex-1 origin-left",
                   endOfRow
@@ -113,7 +122,7 @@ export function ProcessSteps({
                 )}
               />
             </div>
-            <motion.div variants={text} className="flex flex-col gap-2.5 pt-3">
+            <motion.div variants={v.text} className="flex flex-col gap-2.5 pt-3">
               <p
                 className={cn(
                   "text-[14px] font-medium leading-[1.45] tabular-nums",

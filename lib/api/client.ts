@@ -17,6 +17,17 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * True when the API could not be reached or reported itself unavailable (503, e.g. no database
+ * configured locally), as opposed to answering with an error. Callers that have a fallback treat
+ * this as expected and warn instead of logging an error.
+ */
+export function isApiUnavailable(error: unknown): boolean {
+  if (error instanceof ApiError) return error.status === 503;
+  // fetch() rejects with a TypeError when the server cannot be reached at all.
+  return error instanceof TypeError;
+}
+
 export async function apiRequest<T>(path: string, init?: NextRequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
