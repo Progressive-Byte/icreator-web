@@ -124,12 +124,12 @@ export function ServiceShowcaseCard({
       onPointerLeave={() => setHovering(false)}
       style={
         {
-          "--card-top": `calc(var(--header-height) + 2.5rem + ${index * 24}px)`,
+          "--card-index": index,
           zIndex: index + 1,
         } as CSSProperties
       }
       className={cn(
-        "service-grain group relative isolate block overflow-hidden rounded-[14px] bg-[#05070C] lg:sticky lg:top-[var(--card-top)] lg:h-[549px] lg:rounded-[24px]",
+        "service-grain group isolate block overflow-hidden rounded-[14px] bg-[#05070C] sticky top-[calc(var(--header-height)_+_0.5rem_+_var(--card-index)_*_12px)] lg:top-[calc(var(--header-height)_+_2.5rem_+_var(--card-index)_*_24px)] lg:h-[549px] lg:rounded-[24px]",
         index > 0 && "mt-6 lg:mt-10 xl:mt-[47px]",
         hovering && "cursor-none",
         className,

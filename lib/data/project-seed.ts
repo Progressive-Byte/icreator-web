@@ -470,8 +470,14 @@ export const projects: Project[] = [
     summary:
       "A new model, a funding round and a new market landed in the same year. We built one plan to connect brand, launch and content.",
     cover: {
-      src: "/images/projects/launch-crowd.jpg",
-      alt: "Crowd gathered at a large-model company launch",
+      src: "/images/hero/marquee-01.png",
+      alt: "Metro campaign for a large-model company launch",
+      crop: { m00: 1, m11: 0.6707, m02: 0, m12: 0.1591 },
+    },
+    workLead: {
+      src: "/images/projects/one-plan-launch-keynote.png",
+      alt: "Launch keynote stage and speaker",
+      crop: { m00: 1, m11: 0.7479, m02: 0, m12: 0.1001 },
     },
     heroTags: ["Co-creation", "Events", "Content"],
     facts: [
@@ -494,7 +500,7 @@ export const projects: Project[] = [
     },
     idea: {
       eyebrow: "02 · Idea",
-      quote: "“One story, every milestone.”",
+      quote: "“One story,\nevery milestone.”",
       description:
         "We started with a business diagnosis, set priorities, then mixed modules from strategy, events, content and visuals into one roadmap, reviewed stage by stage.",
       steps: [
@@ -510,12 +516,14 @@ export const projects: Project[] = [
         "Positioning, key messages and a glossary, then a whitepaper and executive content built on the same story.",
       media: [
         {
-          src: "/images/projects/whitepaper-print.png",
-          alt: "Whitepaper and visual identity applied across print",
+          src: "/images/projects/one-plan-whitepaper.jpg",
+          alt: "Whitepaper and brand book on a studio table",
+          crop: { m00: 1, m11: 0.5015, m02: 0, m12: 0.2493 },
         },
         {
-          src: "/images/projects/founder-interview.png",
-          alt: "Executive content being filmed in a studio",
+          src: "/images/projects/one-plan-founder-interview.jpg",
+          alt: "Founder interview viewed through a camera monitor",
+          crop: { m00: 0.887, m11: 0.8889, m02: 0.0565, m12: 0.0556 },
         },
       ],
     },
@@ -528,10 +536,12 @@ export const projects: Project[] = [
         {
           src: "/images/projects/product-demo.png",
           alt: "Product demo dashboard on a laptop",
+          crop: { m00: 0.8442, m11: 0.7721, m02: 0.0779, m12: 0.114 },
         },
         {
           src: "/images/projects/exhibition-stand.png",
           alt: "Exhibition booth at the launch event",
+          crop: { m00: 0.5051, m11: 0.52, m02: 0.1374, m12: 0.2 },
         },
       ],
     },
@@ -553,7 +563,7 @@ export const projects: Project[] = [
       name: "Grace Lam",
       role: "Founder & CEO · Large-model company",
       rating: 5,
-      avatar: ["#8A6F57", "#C9B29B"],
+      avatar: ["#5E4B3A", "#C8B49D"],
     },
     nextProjectSlug: "from-specs-to-a-clear-value-story",
   },

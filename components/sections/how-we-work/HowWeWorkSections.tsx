@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const inner =
-  "mx-auto flex w-[calc(100%-2rem)] flex-col gap-12 px-2 py-24 sm:w-[97%] sm:px-8 lg:gap-16 lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-32";
+  "mx-auto flex w-shell flex-col gap-12 px-2 py-24 sm:px-8 lg:gap-16 lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-32";
 
 export function PlansSection() {
   return (

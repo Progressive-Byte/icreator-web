@@ -4,6 +4,8 @@
  * other answers are drafts that still need sign-off from the iCreator team.
  */
 
+import type { ImageCrop } from "@/lib/image-crop";
+
 export type DetailPoint = { title: string; description: string };
 export type DetailFaq = { question: string; answer: string };
 
@@ -16,11 +18,11 @@ type ColumnCards = {
 };
 
 export type ServiceFeature =
-  | {
+    | {
       kind: "moments";
       eyebrow: string;
       title: [string, string];
-      items: (DetailPoint & { image: string })[];
+      items: (DetailPoint & { image: string; crop?: ImageCrop })[];
     }
   | {
       kind: "channels";
@@ -43,6 +45,19 @@ export type ServiceFeature =
       items: { title: string; description: string; includes: string[]; badge?: string; featured?: boolean }[];
     };
 
+/** A case card on a service page: copy and cropped image taken from the design. */
+export type ServiceCase = {
+  company: string;
+  title: string;
+  tags: string[];
+  result: string;
+  image: string;
+  crop?: ImageCrop;
+  alt: string;
+};
+
+const caseImage = (name: string, ext = "jpg") => `/images/services/cases/${name}.${ext}`;
+
 export type ServiceDetail = {
   /** Matches `services[].id` in lib/content/services.ts. */
   id: string;
@@ -58,15 +73,29 @@ export type ServiceDetail = {
     /** Optional larger art (event art is drawn at 450px in Figma). */
     artSize?: number;
   };
-  why: { statement: string; muted: string; points: DetailPoint[] };
+  why: { statement: string; muted: string; points: DetailPoint[]; maxWidth?: number };
   included: { copy: string; items: string[] };
   feature: ServiceFeature;
   process: { title: [string, string]; pill: string; steps: DetailPoint[] };
-  selectedWork: { title: [string, string]; linkLabel: string; limit?: number };
+  selectedWork: {
+    title: [string, string];
+    linkLabel: string;
+    limit?: number;
+    /** The case cards shown in the design for this service. */
+    cases?: ServiceCase[];
+  };
   testimonial: { lead: string; highlight: string; name: string; role: string };
   faqs: DetailFaq[];
   pairs: { note: string; items: { id: string; description: string }[] };
-  consult: { title: [string, string]; copy: string; service: string; button: string };
+  consult: {
+    title: [string, string];
+    copy: string;
+    service: string;
+    button: string;
+    /** Desktop width of the intro column and gap before the form (Figma layout). */
+    introWidth: number;
+    gap: number;
+  };
 };
 
 export const serviceDetails: ServiceDetail[] = [
@@ -81,7 +110,7 @@ export const serviceDetails: ServiceDetail[] = [
       secondary: "See strategy work",
       facts: [
         { value: "Messaging house", label: "Core deliverable" },
-        { value: "EN · 繁", label: "One story, two languages" },
+        { value: "One core message", label: "Multi-faceted reach" },
       ],
     },
     why: {
@@ -122,21 +151,25 @@ export const serviceDetails: ServiceDetail[] = [
           title: "New product",
           description: "Launching something new? Set the name, story and position first.",
           image: "/images/services/brand-strategy/new-product.jpg",
+          crop: { m00: 1, m11: 0.85, m02: 0, m12: 0.08 },
         },
         {
           title: "Fundraising",
           description: "Investors need one clear story about your technology and its value.",
           image: "/images/services/brand-strategy/fundraising.jpg",
+          crop: { m00: 1, m11: 0.85, m02: 0, m12: 0.07 },
         },
         {
           title: "New audiences",
           description: "New buyers or markets? Adapt the story, keep the facts.",
           image: "/images/services/brand-strategy/new-audiences.jpg",
+          crop: { m00: 1, m11: 0.85, m02: 0, m12: 0.08 },
         },
         {
           title: "After a change",
           description: "Product or strategy shifted? Move the story with it.",
           image: "/images/services/brand-strategy/after-a-change.jpg",
+          crop: { m00: 1, m11: 0.85, m02: 0, m12: 0.04 },
         },
       ],
     },
@@ -163,7 +196,29 @@ export const serviceDetails: ServiceDetail[] = [
         },
       ],
     },
-    selectedWork: { title: ["Strategy", "in practice."], linkLabel: "See all strategy work" },
+    selectedWork: {
+      title: ["Strategy", "in practice."],
+      linkLabel: "See all strategy work",
+      cases: [
+      {
+        company: "AI infrastructure startup",
+        title: "One story for a complex model",
+        tags: ["Positioning","Messaging"],
+        result: "Same message across deck, site and press",
+        image: caseImage("brand-strategy-1"),
+        crop: { m00: 0.89, m11: 0.89, m02: 0.06, m12: 0.08 },
+        alt: "Visitors crossing a lobby in front of a dark wall reading Compute, made simple",
+      },
+      {
+        company: "Hard-tech company",
+        title: "From specs to a clear value story",
+        tags: ["Value proposition","Brand story"],
+        result: "Sales use one deck for every buyer",
+        image: caseImage("brand-strategy-2", "png"),
+        alt: "An open brand book showing a teal cover, colour palette and logo grid",
+      },
+      ],
+    },
     testimonial: {
       lead: "Before, every team told our story differently.",
       highlight: "Now we have one clear position, and every brief starts from it.",
@@ -219,6 +274,8 @@ export const serviceDetails: ServiceDetail[] = [
       copy: "Tell us about your product and market. A strategist replies within one working day.",
       service: "Brand strategy & narrative",
       button: "Book a strategy call",
+      introWidth: 440,
+      gap: 96,
     },
   },
   {
@@ -238,6 +295,7 @@ export const serviceDetails: ServiceDetail[] = [
     why: {
       statement: "Trust takes a steady voice.",
       muted: "One release is news for a day. A clear, expert voice builds credibility for years.",
+      maxWidth: 940,
       points: [
         {
           title: "Stories with news value",
@@ -329,7 +387,28 @@ export const serviceDetails: ServiceDetail[] = [
         },
       ],
     },
-    selectedWork: { title: ["PR", "in practice."], linkLabel: "See all PR work" },
+    selectedWork: {
+      title: ["PR", "in practice."],
+      linkLabel: "See all PR work",
+      cases: [
+      {
+        company: "SaaS platform",
+        title: "A launch developers noticed",
+        tags: ["Media relations","Launch press"],
+        result: "Coverage in the right trade titles",
+        image: caseImage("pr-reputation-1", "png"),
+        alt: "A launch press kit: branded box, T-shirt, tote bag and illustrated cards",
+      },
+      {
+        company: "AI Agent platform",
+        title: "A founder voice for a new category",
+        tags: ["Executive content","Interviews"],
+        result: "A steady, trusted expert presence",
+        image: caseImage("pr-reputation-2", "png"),
+        alt: "A phone showing a social post that reads Agents should earn trust, one task at a time",
+      },
+      ],
+    },
     testimonial: {
       lead: "They stopped us chasing headlines.",
       highlight: "Our story is clearer, our spokespeople are ready, and the right editors call us now.",
@@ -382,6 +461,8 @@ export const serviceDetails: ServiceDetail[] = [
       copy: "Share your next milestone. A PR lead replies within one working day.",
       service: "PR & reputation",
       button: "Plan my PR",
+      introWidth: 496,
+      gap: 72,
     },
   },
   {
@@ -480,6 +561,42 @@ export const serviceDetails: ServiceDetail[] = [
       title: ["Events", "we have run."],
       linkLabel: "See all event work",
       limit: 4,
+      cases: [
+      {
+        company: "AI company",
+        title: "A model launch, live on stage",
+        tags: ["Launch","Live stream"],
+        result: "One message from stage to stream",
+        image: caseImage("event-marketing-1"),
+        crop: { m00: 0.75, m11: 1, m02: 0.12, m12: 0 },
+        alt: "A presenter on stage under a Meet Model 4 screen, filmed for the live stream",
+      },
+      {
+        company: "Robotics company",
+        title: "A multi-city roadshow",
+        tags: ["Roadshow","Stage visuals"],
+        result: "Same story in every city",
+        image: caseImage("event-marketing-2"),
+        crop: { m00: 0.89, m11: 0.5, m02: 0.06, m12: 0.4 },
+        alt: "A crowd around a robotics demo stage in a shopping mall",
+      },
+      {
+        company: "Large-model company",
+        title: "An industry summit keynote",
+        tags: ["Summit","Speech content"],
+        result: "Keynote reused as a content series",
+        image: caseImage("event-marketing-3", "png"),
+        alt: "A speaker on stage in front of a Built to reason screen",
+      },
+      {
+        company: "Hard-tech company",
+        title: "A trade show for a new brand",
+        tags: ["Exhibition","Booth design"],
+        result: "New brand launched on the show floor",
+        image: caseImage("event-marketing-4", "png"),
+        alt: "Visitors at a teal trade show booth reading Precision at the edge",
+      },
+      ],
     },
     testimonial: {
       lead: "Launch, stage, live stream and press ran as one plan.",
@@ -536,6 +653,8 @@ export const serviceDetails: ServiceDetail[] = [
       copy: "Share the date, size and goal. An event lead replies within one working day.",
       service: "Event marketing",
       button: "Plan my event",
+      introWidth: 550,
+      gap: 72,
     },
   },
   {
@@ -626,7 +745,30 @@ export const serviceDetails: ServiceDetail[] = [
         },
       ],
     },
-    selectedWork: { title: ["Content", "in practice."], linkLabel: "See all content work" },
+    selectedWork: {
+      title: ["Content", "in practice."],
+      linkLabel: "See all content work",
+      cases: [
+      {
+        company: "Hard-tech company",
+        title: "A whitepaper buyers actually read",
+        tags: ["Whitepaper","Case stories"],
+        result: "Now part of every sales conversation",
+        image: caseImage("content-system-1"),
+        crop: { m00: 0.89, m11: 0.89, m02: 0.06, m12: 0.06 },
+        alt: "Printed whitepapers on silicon photonics and edge inference on a meeting table",
+      },
+      {
+        company: "AI Agent platform",
+        title: "A founder viewpoint series",
+        tags: ["Executive content","Social"],
+        result: "A steady, recognisable expert voice",
+        image: caseImage("content-system-2"),
+        crop: { m00: 0.89, m11: 0.89, m02: 0.06, m12: 0.11 },
+        alt: "A phone showing a social post that reads Agents should earn trust, one task at a time",
+      },
+      ],
+    },
     testimonial: {
       lead: "Our engineers finally have a voice outside the lab.",
       highlight: "The content reads clearly and nothing goes out unchecked.",
@@ -679,6 +821,8 @@ export const serviceDetails: ServiceDetail[] = [
       copy: "Tell us your audiences and channels. An editor replies within one working day.",
       service: "Content system",
       button: "Plan my content",
+      introWidth: 550,
+      gap: 72,
     },
   },
   {
@@ -748,7 +892,30 @@ export const serviceDetails: ServiceDetail[] = [
         },
       ],
     },
-    selectedWork: { title: ["Visual work", "in practice."], linkLabel: "See all visual work" },
+    selectedWork: {
+      title: ["Visual work", "in practice."],
+      linkLabel: "See all visual work",
+      cases: [
+      {
+        company: "AI Agent platform",
+        title: "A brand film for a new category",
+        tags: ["Brand film","Animation"],
+        result: "One film used at launch, on site and in sales",
+        image: caseImage("visual-motion-1", "png"),
+        crop: { m00: 0.48, m11: 1, m02: 0.51, m12: 0 },
+        alt: "A smiling woman in a softly lit room, a still from a brand film",
+      },
+      {
+        company: "SaaS platform",
+        title: "A product demo that sells itself",
+        tags: ["Product demo","UI motion"],
+        result: "Clearer demos for every sales call",
+        image: caseImage("visual-motion-2", "png"),
+        crop: { m00: 0.48, m11: 1, m02: 0.28, m12: 0 },
+        alt: "A designer walking through a product dashboard on a laptop and phone",
+      },
+      ],
+    },
     testimonial: {
       lead: "Our product finally looks as clear as it works.",
       highlight: "The demo video does half of our sales pitch now.",
@@ -804,6 +971,8 @@ export const serviceDetails: ServiceDetail[] = [
       copy: "Tell us what you need made. A visual lead replies within one working day.",
       service: "Visual & motion",
       button: "Start a visual project",
+      introWidth: 560,
+      gap: 72,
     },
   },
   {
@@ -865,7 +1034,6 @@ export const serviceDetails: ServiceDetail[] = [
           description:
             "Launch, industry event, fundraising and market entry need one coordinated plan.",
           includes: ["Launch and event plan", "PR and content", "Fundraising story"],
-          badge: "Most common",
           featured: true,
         },
         {
@@ -893,6 +1061,26 @@ export const serviceDetails: ServiceDetail[] = [
     selectedWork: {
       title: ["Co-creation", "in practice."],
       linkLabel: "See all co-creation work",
+      cases: [
+      {
+        company: "Large-model company",
+        title: "A multi-stage growth programme",
+        tags: ["Co-creation","Multi-module"],
+        result: "Brand, launch and content in one plan",
+        image: caseImage("growth-co-creation-1", "png"),
+        crop: { m00: 0.89, m11: 0.89, m02: 0.06, m12: 0.05 },
+        alt: "Commuters passing a long brand wall in a metro station",
+      },
+      {
+        company: "Robotics company",
+        title: "A brand rebuilt after a pivot",
+        tags: ["Repositioning","Launch"],
+        result: "New story live across every touchpoint",
+        image: caseImage("growth-co-creation-2"),
+        crop: { m00: 0.89, m11: 0.89, m02: 0.06, m12: 0.02 },
+        alt: "A team installing new orange signage outside a robotics facility",
+      },
+      ],
     },
     testimonial: {
       lead: "Product, funding and a new market all landed in the same year.",
@@ -946,6 +1134,8 @@ export const serviceDetails: ServiceDetail[] = [
       copy: "Tell us your goals and timeline. A growth lead replies within one working day.",
       service: "Growth co-creation",
       button: "Start with a diagnosis",
+      introWidth: 588,
+      gap: 72,
     },
   },
 ];

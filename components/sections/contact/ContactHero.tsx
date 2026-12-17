@@ -4,14 +4,14 @@ import { buttonStyles } from "@/components/ui/Button";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { directChannels, wechatId, whatsappHref } from "@/lib/content/contact";
 import { ContactForm } from "./ContactForm";
-import { WeChatQr } from "./WeChatQr";
+import { WeChatQr, WhatsAppQr } from "./WeChatQr";
 
 export function ContactHero() {
   return (
     <section
       id="top"
       aria-label="Contact"
-      className="relative isolate mx-auto mt-4 flex w-[calc(100%-2rem)] flex-col gap-12 overflow-hidden rounded-[24px] bg-hero-sweep px-4 pt-32 pb-4 sm:mt-7 sm:w-[97%] sm:px-8 sm:pb-8 sm:pt-40 lg:gap-[72px] lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:pt-[168px] lg:pb-[72px]"
+      className="relative isolate mx-auto mt-4 flex w-shell flex-col gap-12 overflow-hidden rounded-[24px] bg-hero-sweep px-4 pt-32 pb-4 sm:mt-7 sm:px-8 sm:pb-8 sm:pt-40 lg:gap-[72px] lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:pt-[168px] lg:pb-[72px]"
     >
 
       <div className="flex flex-col items-center gap-7 px-2 text-center">
@@ -76,13 +76,18 @@ export function ContactHero() {
                       : "flex justify-between gap-4 border-b border-white/[0.12] py-[14px]"
                   }
                 >
-                  <span className="text-white">{channel.label}</span>
-                  <a
-                    href={channel.href}
-                    className="text-white decoration-accent/60 underline-offset-4 transition-colors hover:text-accent hover:underline"
-                  >
-                    {channel.value}
-                  </a>
+                  <span className="shrink-0 text-white">{channel.label}</span>
+                  <div className="flex flex-col items-end gap-0.5 text-right">
+                    {channel.links.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        className="text-white decoration-accent/60 underline-offset-4 transition-colors hover:text-accent hover:underline"
+                      >
+                        {link.value}
+                      </a>
+                    ))}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -106,6 +111,14 @@ export function ContactHero() {
               <div className="flex flex-col gap-1">
                 <p className="text-[16px] font-medium leading-[1.5] text-white">WeChat</p>
                 <p className="text-[14px] leading-[1.45] text-body">ID: {wechatId}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <WhatsAppQr />
+              <div className="flex flex-col gap-1">
+                <p className="text-[16px] font-medium leading-[1.5] text-white">WhatsApp</p>
+                <p className="text-[14px] leading-[1.45] text-body">Scan to start a chat</p>
               </div>
             </div>
           </div>

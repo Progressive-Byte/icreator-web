@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function WaysOfWorkingSection() {
   return (
     <section id="ways-of-working" aria-label="Ways of working" className="bg-white">
-      <div className="mx-auto flex w-full max-w-[1298px] flex-col items-center gap-12 px-5 py-24 sm:px-6 lg:gap-16 lg:py-32">
+      <div className="mx-auto flex w-shell flex-col items-center gap-12 px-5 py-24 sm:px-8 lg:gap-16 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:py-32">
         <SectionIntro
           eyebrow="Ways of working"
           title={twoLine("Three ways", "to work with us.")}
@@ -43,11 +43,11 @@ export function WaysOfWorkingSection() {
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-[16px] leading-[1.5]">{model.description}</p>
+                  <p className="text-[16px] font-normal leading-[1.5]">{model.description}</p>
                   <p
                     className={cn(
-                      "mt-auto border-t pt-4 text-[14px] leading-[1.45]",
-                      model.core ? "border-white/15 text-[#dce3ea]" : "border-navy/10 text-[#4d555b]",
+                      "mt-auto border-t pt-4 text-[14px] font-normal leading-[1.45]",
+                      model.core ? "border-white/[0.12] text-[#dce3ea]" : "border-navy/10 text-[#4d555b]",
                     )}
                   >
                     {model.note}

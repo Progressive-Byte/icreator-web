@@ -5,6 +5,7 @@ import { cloudinary, cloudinaryConfigured } from "../config/cloudinary";
 import { env } from "../config/env";
 import { HttpError, sendSuccess } from "../utils/http";
 import { logger } from "../utils/logger";
+import { trimTransparentMargin } from "../utils/trimImage";
 import type { UploadedImage } from "../../types";
 
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
@@ -65,7 +66,18 @@ export const uploadImages: RequestHandler = async (req, res) => {
     throw new HttpError(422, 'No files provided under the "files" field', "NO_FILES");
   }
 
-  const images = await Promise.all(files.map((file) => uploadBuffer(file.buffer))).catch(
+  // Strip transparent margins (e.g. design-tool exports with padding and rounded corners) so
+  // covers fill their frames instead of showing a strip along the edges.
+  const buffers = await Promise.all(
+    files.map((file) =>
+      trimTransparentMargin(file.buffer).catch((error: unknown) => {
+        logger.error("Could not trim the uploaded image; uploading it unchanged", error);
+        return file.buffer;
+      }),
+    ),
+  );
+
+  const images = await Promise.all(buffers.map((buffer) => uploadBuffer(buffer))).catch(
     (error: unknown) => {
       logger.error("Cloudinary upload failed", error);
       throw new HttpError(

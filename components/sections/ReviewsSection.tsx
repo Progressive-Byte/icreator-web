@@ -3,7 +3,88 @@ import { ReviewCard, type Review } from "@/components/ui/ReviewCard";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { EASE_FOOTER } from "@/lib/motion";
 
+/**
+ * Client feedback. Quotes from named clients carry their name and title; feedback shared without
+ * a name is labelled by the project it is about, and no name is invented for it.
+ */
 const reviews: Review[] = [
+  {
+    quote: (
+      <>
+        They&apos;re <strong>very cooperative</strong> and <strong>deliver on time</strong>.
+      </>
+    ),
+    name: "Shang CC.",
+    role: "Senior Lead of AI Content Creation, Lenovo",
+    avatar: ["#3A5E7E", "#9DB4C8"],
+  },
+  {
+    quote: (
+      <>
+        We love it! Our manager couldn&apos;t stop praising it, saying it&apos;s{" "}
+        <strong>exactly the video he pictured</strong>!
+      </>
+    ),
+    name: "Product video",
+    role: "Client",
+    avatar: ["#2E5A52", "#9DC8BC"],
+  },
+  {
+    quote: (
+      <>
+        Lots of people said the video looks awesome. The house modeling is gorgeous,{" "}
+        <strong>way nicer than we expected</strong>.
+      </>
+    ),
+    name: "3D property film",
+    role: "Client",
+    avatar: ["#5E4B3A", "#C8B49D"],
+  },
+  {
+    quote: (
+      <>
+        Your team is fantastic, thanks so much for all your hard work! We had 8 videos in total,
+        and this one got started last. You <strong>got it done on time</strong>, the video is{" "}
+        <strong>well-rounded and polished</strong>, and our manager is really happy with it.
+      </>
+    ),
+    name: "Video series",
+    role: "Client",
+    avatar: ["#6E3A55", "#C89DB4"],
+  },
+  {
+    quote: (
+      <>
+        It was drizzling at the event, but many parents brought their kids to see the light
+        sculpture. <strong>The kids absolutely loved it</strong>!
+      </>
+    ),
+    name: "Light sculpture event",
+    role: "Client",
+    avatar: ["#3A3E7E", "#A59DC8"],
+  },
+  {
+    quote: (
+      <>
+        Final version approved. We all think it turned out really well. You&apos;re{" "}
+        <strong>super professional</strong> and have <strong>great taste</strong>.
+      </>
+    ),
+    name: "Creative project",
+    role: "Client",
+    avatar: ["#4A4A4A", "#BDBDBD"],
+  },
+  {
+    quote: (
+      <>
+        Our business team thinks the video is great,{" "}
+        <strong>better than work from our past partners</strong>. They loved it!!
+      </>
+    ),
+    name: "Brand video",
+    role: "Client",
+    avatar: ["#1F4E6E", "#8FC1E0"],
+  },
   {
     quote: (
       <>
@@ -13,62 +94,7 @@ const reviews: Review[] = [
     ),
     name: "Grace Lam",
     role: "Founder & CEO, AI infrastructure startup",
-    avatar: ["#3A5E7E", "#9DB4C8"],
-  },
-  {
-    quote: (
-      <>
-        Clear strategy, sharp visuals and an honest monthly review. It feels like{" "}
-        <strong>our own in-house team</strong>.
-      </>
-    ),
-    name: "Daniel Cheung",
-    role: "COO, AI Agent platform",
-    avatar: ["#2E5A52", "#9DC8BC"],
-  },
-  {
-    quote: (
-      <>
-        Launch, press and content ran as one plan. Our release{" "}
-        <strong>reached the right developers</strong>, not just more people.
-      </>
-    ),
-    name: "Kevin Wong",
-    role: "Head of Marketing, SaaS platform",
-    avatar: ["#5E4B3A", "#C8B49D"],
-  },
-  {
-    quote: (
-      <>
-        Our whitepaper finally reads like it was <strong>written for buyers</strong>, not
-        engineers. <strong>Sales use it every week</strong>.
-      </>
-    ),
-    name: "Vivian Ho",
-    role: "VP Marketing, Hard-tech company",
-    avatar: ["#6E3A55", "#C89DB4"],
-  },
-  {
-    quote: (
-      <>
-        They ran our roadshow across five cities. Stage, booth, content and press,{" "}
-        <strong>all on time</strong>.
-      </>
-    ),
-    name: "Li Na",
-    role: "Brand Manager, Robotics company",
-    avatar: ["#3A3E7E", "#A59DC8"],
-  },
-  {
-    quote: (
-      <>
-        As a one-person company, I got <strong>a whole brand team without hiring one</strong>.
-        Fast, calm and honest.
-      </>
-    ),
-    name: "Marcus Tsang",
-    role: "Independent AI developer",
-    avatar: ["#4A4A4A", "#BDBDBD"],
+    avatar: ["#5A3A7E", "#B49DC8"],
   },
 ];
 
@@ -101,7 +127,7 @@ function CardReveal({ review, index = 0 }: { review: Review; index?: number }) {
 export function ReviewsSection() {
   return (
     <section id="reviews" aria-label="Client reviews" className="relative isolate">
-      <div className="mx-auto w-[calc(100%-2rem)] rounded-[24px] bg-[linear-gradient(180deg,#020c13_31%,#1b4d7d_133%)] sm:w-[97%]">
+      <div className="mx-auto w-shell rounded-[24px] bg-hero-sweep">
         {/* Wide screens: pinned heading between two scrolling columns. */}
         <div className="hidden items-start justify-center gap-12 px-8 pt-[140px] pb-[200px] xl:flex 2xl:gap-[72px]">
           <div className="flex w-full max-w-[396px] flex-col pt-[200px]">

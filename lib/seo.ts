@@ -7,7 +7,7 @@ export const siteConfig = {
     "Brand strategy, identity, PR, events, content and growth for sci-tech companies in Hong Kong and Mainland China.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "en_US",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@icreator.com",
+  email: "iCreatorBrand@gmail.com",
 };
 
 type MetadataOptions = {

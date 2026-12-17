@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { cn } from "@/lib/utils";
 
 type BorderBeamProps = {
   duration?: number;
@@ -14,7 +13,7 @@ export function BorderBeam({ duration = 6, delay = 0, soft = false, className }:
   return (
     <span
       aria-hidden
-      className={cn("border-beam", soft && "border-beam-soft", className)}
+      className={["border-beam", soft ? "border-beam-soft" : "", className ?? ""].filter(Boolean).join(" ")}
       style={
         {
           "--beam-duration": `${duration}s`,

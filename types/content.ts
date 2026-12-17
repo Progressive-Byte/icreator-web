@@ -1,3 +1,4 @@
+import type { ImageCrop } from "../lib/image-crop";
 export type PostStatus = "draft" | "published";
 
 export type MessageStatus = "new" | "read" | "archived";
@@ -7,6 +8,7 @@ export type UserRole = "admin" | "editor";
 export type ProjectMedia = {
   src: string;
   alt: string;
+  crop?: ImageCrop;
 };
 
 export type ProjectFact = {
@@ -56,6 +58,7 @@ export type Project = {
   resultLine: string;
   summary: string;
   cover: ProjectMedia;
+  workLead?: ProjectMedia;
 
   heroTags: string[];
   facts: ProjectFact[];

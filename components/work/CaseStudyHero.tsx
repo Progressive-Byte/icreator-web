@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
 import type { Project } from "@/types";
@@ -10,62 +10,63 @@ type CaseStudyHeroProps = {
 
 export function CaseStudyHero({ project }: CaseStudyHeroProps) {
   return (
-    <section className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] bg-hero-sweep pb-4 sm:mt-7 sm:w-[97%] lg:pb-6">
+    <section className="relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] bg-hero-sweep px-4 pt-32 pb-4 sm:mt-7 sm:px-8 sm:pt-40 sm:pb-8 lg:mt-6 lg:px-10 lg:pt-[168px] lg:pb-10">
+      <div className="mx-auto flex w-full max-w-[1312px] flex-col gap-10 lg:gap-16">
+        <div className="px-2 sm:px-4 lg:px-8">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(0,400px)] lg:items-end lg:justify-between">
+            <div>
+              <Reveal offset={30}>
+                <nav aria-label="Breadcrumb" className="text-[14px] leading-[1.45] text-[#b5bbbf]">
+                  <ol className="flex flex-wrap items-center gap-2">
+                    <li>
+                      <Link href="/" className="transition-colors hover:text-white">
+                        Home
+                      </Link>
+                    </li>
+                    <li aria-hidden className="text-[#6b7378]">
+                      /
+                    </li>
+                    <li>
+                      <Link href="/work" className="transition-colors hover:text-white">
+                        Work
+                      </Link>
+                    </li>
+                    <li aria-hidden className="text-[#6b7378]">
+                      /
+                    </li>
+                    <li aria-current="page" className="text-white">
+                      {project.caseType}
+                    </li>
+                  </ol>
+                </nav>
+              </Reveal>
 
-      <div className="mx-auto w-full max-w-[1298px] px-6 pt-36 sm:pt-40 lg:pt-[164px]">
-        <Reveal offset={30}>
-          <nav aria-label="Breadcrumb" className="text-[15px] text-body">
-            <ol className="flex flex-wrap items-center gap-2">
-              <li>
-                <Link href="/" className="transition-colors hover:text-white">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden className="text-mist/40">
-                /
-              </li>
-              <li>
-                <Link href="/work" className="transition-colors hover:text-white">
-                  Work
-                </Link>
-              </li>
-              <li aria-hidden className="text-mist/40">
-                /
-              </li>
-              <li aria-current="page" className="text-mist/80">
-                {project.caseType}
-              </li>
-            </ol>
-          </nav>
-        </Reveal>
+              <TextReveal
+                as="h1"
+                delay={0.1}
+                stagger={0.01}
+                segments={[
+                  { text: project.heroTitle },
+                  { text: "", break: true },
+                  { text: project.heroAccent, accent: true },
+                ]}
+                className="mt-6 text-[2.75rem] font-normal leading-none tracking-[-0.04em] text-white sm:text-[3.75rem] lg:text-[4.5rem]"
+              />
+            </div>
 
-        <div className="mt-7 grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.72fr)] lg:gap-16">
-          <TextReveal
-            as="h1"
-            delay={0.1}
-            stagger={0.01}
-            segments={[
-              { text: project.heroTitle },
-              { text: "", break: true },
-              { text: project.heroAccent, accent: true },
-            ]}
-            className="text-balance text-[2.75rem] font-normal leading-[1.0] tracking-[-0.035em] text-white sm:text-[3.75rem] lg:text-[5rem]"
-          />
-
-          <div className="lg:pt-1">
-            <Reveal offset={40} delay={0.2}>
-              <p className="text-[16px] text-body">
+            <Reveal offset={40} delay={0.2} className="flex flex-col gap-5">
+              <p className="text-[14px] leading-[1.45] text-white">
                 {project.sector} · {project.caseType}
               </p>
-              <p className="mt-4 max-w-[420px] text-[18px] font-light leading-[1.4] text-body sm:text-[20px]">
+              <p className="max-w-[400px] text-[18px] font-light leading-[1.4] text-body">
                 {project.summary}
               </p>
 
-              <ul className="mt-6 flex flex-wrap gap-2">
+              <ul className="flex flex-wrap gap-2">
                 {project.heroTags.map((tag) => (
                   <li
                     key={tag}
-                    className="inline-flex h-[34px] items-center rounded-full border border-white/20 px-4 text-[13px] font-medium leading-none text-white/85"
+                    className="inline-flex h-[27px] items-center rounded-full border border-white/90 bg-[#020c13]/40 px-3 text-[13px] font-normal leading-none text-white"
                   >
                     {tag}
                   </li>
@@ -75,22 +76,15 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
           </div>
         </div>
 
-        <Reveal
-          offset={80}
-          blur
-          delay={0.15}
-          amount={0.15}
-          className="mt-12 lg:mt-[140px]"
-        >
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-navy-deep sm:aspect-[2.3/1]">
+        <Reveal offset={80} blur delay={0.15} amount={0.15}>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] bg-navy-deep sm:aspect-[16/9] lg:aspect-[1312/660]">
             {project.cover.src ? (
-              <Image
+              <FigmaImage
                 src={project.cover.src}
                 alt={project.cover.alt}
-                fill
+                crop={project.cover.crop}
                 priority
-                sizes="(min-width: 1280px) 1250px, 96vw"
-                className="object-cover"
+                sizes="(min-width: 1440px) 1312px, 92vw"
               />
             ) : (
               <div

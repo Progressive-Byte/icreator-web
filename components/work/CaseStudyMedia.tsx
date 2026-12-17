@@ -1,19 +1,26 @@
-import Image from "next/image";
+import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 import type { ProjectMedia } from "@/types";
 
 type CaseStudyMediaProps = {
   media: ProjectMedia[];
+  variant?: "narrative" | "launch";
   className?: string;
 };
 
-export function CaseStudyMedia({ media, className }: CaseStudyMediaProps) {
+export function CaseStudyMedia({ media, variant = "narrative", className }: CaseStudyMediaProps) {
   const single = media.length === 1;
+  const launch = variant === "launch";
 
   return (
-    <div className={cn("mx-auto mt-10 w-full max-w-[1298px] px-6", className)}>
-      <div className={cn("grid gap-6", !single && "md:grid-cols-2")}>
+    <div className={cn("w-full", className)}>
+      <div
+        className={cn(
+          "grid gap-6",
+          !single && (launch ? "md:grid-cols-[2fr_1fr]" : "md:grid-cols-2"),
+        )}
+      >
         {media.map((item, index) => (
           <Reveal
             key={`${item.src}-${index}`}
@@ -21,18 +28,25 @@ export function CaseStudyMedia({ media, className }: CaseStudyMediaProps) {
             delay={index * 0.06}
             amount={0.15}
             className={cn(
-              "relative overflow-hidden rounded-[18px] bg-surface",
-              single ? "aspect-[16/9]" : "aspect-[4/3]",
+              "relative overflow-hidden rounded-[14px] bg-surface",
+              single
+                ? "aspect-[16/9]"
+                : launch
+                  ? "aspect-[16/10] lg:aspect-auto lg:h-[420px]"
+                  : "aspect-[612/460]",
             )}
           >
-            <Image
+            <FigmaImage
               src={item.src}
               alt={item.alt}
-              fill
+              crop={item.crop}
               sizes={
-                single ? "(min-width: 1280px) 1250px, 94vw" : "(min-width: 768px) 50vw, 94vw"
+                single
+                  ? "(min-width: 1280px) 1248px, 94vw"
+                  : launch
+                    ? "(min-width: 1024px) 816px, 94vw"
+                    : "(min-width: 768px) 50vw, 94vw"
               }
-              className="object-cover"
             />
           </Reveal>
         ))}

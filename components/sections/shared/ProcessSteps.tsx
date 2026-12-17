@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { EASE_OUT_QUINT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -96,17 +95,12 @@ export function ProcessSteps({
                   variants={ring}
                   className="absolute inset-0 rounded-full bg-[#019cfe]"
                 />
-                <span className="absolute inset-[-100%]">
-                  <Image
-                    src={
-                      accent
-                        ? "/images/process/dot-accent.svg"
-                        : "/images/process/dot-soft.svg"
-                    }
-                    alt=""
-                    fill
-                  />
-                </span>
+                <span
+                  className={cn(
+                    "absolute inset-0 rounded-full shadow-[0_0_12px_rgba(1,153,255,0.8)]",
+                    accent ? "bg-accent" : "bg-[#9ad6ff]",
+                  )}
+                />
               </motion.span>
               <motion.span
                 aria-hidden

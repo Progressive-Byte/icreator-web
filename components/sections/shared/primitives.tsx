@@ -7,10 +7,10 @@ import type { TextSegment } from "@/lib/split-text";
 import { cn } from "@/lib/utils";
 
 /** Outer width of every full-bleed panel: 24px gutters on desktop, as in the 1440 Figma frame. */
-export const shellClass = "mx-auto w-[calc(100%-2rem)] sm:w-[97%]";
+export const shellClass = "mx-auto w-shell";
 
 /** Horizontal padding that matches the 72px Figma section inset. */
-export const insetClass = "px-5 sm:px-8 lg:px-[max(72px,calc((100%_-_1250px)/2))]";
+export const insetClass = "px-5 sm:px-8 lg:px-[max(72px,calc((100%_-_1296px)/2))]";
 
 export const eyebrowClass = "text-[12px] font-medium uppercase leading-none tracking-[0.16em]";
 
@@ -43,6 +43,10 @@ type SectionIntroProps = {
   as?: "h1" | "h2";
   className?: string;
   copyClassName?: string;
+  /** Vertical gap between children (eyebrow, title, copy). */
+  gapClassName?: string;
+  /** Vertical gap between the eyebrow and the title. */
+  headingGapClassName?: string;
   /** Accent class override, e.g. when a dark heading should not be italic blue. */
   accentClassName?: string;
 };
@@ -57,13 +61,15 @@ export function SectionIntro({
   as = "h2",
   className,
   copyClassName,
+  gapClassName = "gap-5",
+  headingGapClassName = "gap-4",
   accentClassName,
 }: SectionIntroProps) {
   const dark = tone === "dark";
   const centered = align === "center";
 
   const heading = (
-    <div className={cn("flex flex-col gap-4 lg:gap-5", centered && "items-center text-center")}>
+    <div className={cn("flex flex-col", headingGapClassName, centered && "items-center text-center")}>
       {eyebrow ? (
         <Reveal offset={40}>
           <p className={cn(eyebrowClass, dark ? "text-mist" : "text-ink-muted")}>{eyebrow}</p>
@@ -111,7 +117,7 @@ export function SectionIntro({
   }
 
   return (
-    <div className={cn("flex flex-col gap-5", centered && "items-center text-center", className)}>
+    <div className={cn("flex flex-col", gapClassName, centered && "items-center text-center", className)}>
       {heading}
       {copyNode}
     </div>
@@ -162,6 +168,14 @@ export function HeroPill({ children, className }: { children: ReactNode; classNa
       <span className="text-[11px] font-medium uppercase leading-none tracking-[0.16em] text-mist">
         {children}
       </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-1/2 h-px w-[96px] -translate-x-1/2 bg-glow-line"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-[2px] left-1/2 h-[10px] w-[60px] -translate-x-1/2 rounded-full bg-[#019cfe]/55 blur-[10px]"
+      />
       <BorderBeam duration={6} />
     </span>
   );
@@ -201,7 +215,7 @@ export const greyButtonClass =
 
 /** Glass secondary button used on dark heroes. */
 export const glassButtonClass =
-  "btn-fx inline-flex h-[46px] items-center justify-center whitespace-nowrap rounded-lg border border-white/[0.16] bg-white/[0.07] px-[22px] text-[15px] font-semibold leading-none text-white backdrop-blur-[12px] hover:bg-white/[0.12]";
+  "btn-fx inline-flex h-[46px] items-center justify-center whitespace-nowrap rounded-lg border border-white/[0.16] bg-white/[0.07] px-[22px] text-[15px] font-semibold leading-none text-white backdrop-blur-[24px] hover:bg-white/[0.12]";
 
 /** Background of dark gradient cards (beliefs, custom plan, consult form). */
 export function darkCardBackground(strength = 0.19) {

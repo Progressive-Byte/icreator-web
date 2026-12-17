@@ -1,5 +1,4 @@
 import { services } from "@/lib/content/services";
-import { siteConfig } from "@/lib/seo";
 
 export const contactIntents = [
   "New project",
@@ -21,15 +20,29 @@ export const contactTimeframes = [
   "Just exploring",
 ];
 
-export const whatsappHref = "https://wa.me/85200000000";
+export const whatsappHref = "https://wa.me/85259991089";
 
-export const directChannels = [
-  { label: "Email", value: siteConfig.email, href: `mailto:${siteConfig.email}` },
-  { label: "Hong Kong", value: "+852 0000 0000", href: "tel:+85200000000" },
-  { label: "Shenzhen", value: "+86 000 0000 0000", href: "tel:+8600000000000" },
+export type ContactLink = { value: string; href: string };
+
+export const directChannels: { label: string; links: ContactLink[] }[] = [
+  {
+    label: "Email",
+    links: [
+      { value: "iCreatorBrand@gmail.com", href: "mailto:iCreatorBrand@gmail.com" },
+      { value: "Winnie@dhmaster.com", href: "mailto:Winnie@dhmaster.com" },
+    ],
+  },
+  {
+    label: "Hong Kong",
+    links: [{ value: "+852 5999 1089", href: "tel:+85259991089" }],
+  },
+  {
+    label: "Shenzhen",
+    links: [{ value: "+86 15817271964", href: "tel:+8615817271964" }],
+  },
 ];
 
-export const wechatId = "icreator_hk";
+export const wechatId = "iCreatorCS";
 
 export type Office = {
   id: "hong-kong" | "shenzhen";
@@ -43,16 +56,18 @@ export const offices: Office[] = [
   {
     id: "hong-kong",
     city: "Hong Kong",
-    address: "Unit 00, 00/F, Building name, Central, Hong Kong",
-    phone: "+852 0000 0000",
-    phoneHref: "tel:+85200000000",
+    address:
+      "Flat B3, 10/F Loyong Court Commercial Building, 212-220 Lockhart Road, Wan Chai, HK",
+    phone: "+852 5999 1089",
+    phoneHref: "tel:+85259991089",
   },
   {
     id: "shenzhen",
     city: "Shenzhen",
-    address: "Room 000, Building name, Nanshan, Shenzhen",
-    phone: "+86 000 0000 0000",
-    phoneHref: "tel:+8600000000000",
+    address:
+      "20E, Huaduyuan Building, #3002 Dongmen South Road, Nanhu Street, Luohu District, Shenzhen PRC",
+    phone: "+86 15817271964",
+    phoneHref: "tel:+8615817271964",
   },
 ];
 

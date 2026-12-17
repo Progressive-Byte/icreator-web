@@ -75,7 +75,7 @@ export async function SiteFooter() {
                 Start a project
               </Link>
               <a
-                href="https://wa.me/85200000000"
+                href="https://wa.me/85259991089"
                 target="_blank"
                 rel="noreferrer"
                 className={buttonStyles({
@@ -135,18 +135,18 @@ export async function SiteFooter() {
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+85200000000" className="transition-colors hover:text-white">
-                    +852 0000 0000
+                  <a href="tel:+85259991089" className="transition-colors hover:text-white">
+                    +852 5999 1089
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+8600000000" className="transition-colors hover:text-white">
-                    +86 0000 0000
+                  <a href="tel:+8615817271964" className="transition-colors hover:text-white">
+                    +86 15817271964
                   </a>
                 </li>
                 <li>
                   <a
-                    href="https://wa.me/85200000000"
+                    href="https://wa.me/85259991089"
                     target="_blank"
                     rel="noreferrer"
                     className="transition-colors hover:text-white"
@@ -166,17 +166,21 @@ export async function SiteFooter() {
                 <div>
                   <p className="text-[15px] text-mist/90">Hong Kong</p>
                   <p className="mt-1">
-                    Unit 00, 00/F, Building
+                    Flat B3, 10/F Loyong Court
                     <br />
-                    name, Central
+                    Commercial Building, 212-220 Lockhart Road,
+                    <br />
+                    Wan Chai, HK
                   </p>
                 </div>
                 <div>
                   <p className="text-[15px] text-mist/90">Shenzhen</p>
                   <p className="mt-1">
-                    Room 000, Building name,
+                    20E, Huaduyuan Building, #3002
                     <br />
-                    Nanshan
+                    Dongmen South Road, Nanhu Street,
+                    <br />
+                    Luohu District, Shenzhen PRC
                   </p>
                 </div>
               </div>

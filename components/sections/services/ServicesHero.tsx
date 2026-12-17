@@ -13,10 +13,20 @@ export function ServicesHero() {
         label: service.title,
         href: `/services/${service.id}`,
       }))}
-      link={{ label: "Not sure where to start?", href: "#situations", tone: "white" }}
+      link={{ label: "Not sure where to start?", href: "#situations", tone: "soft" }}
       art={{
-        left: { src: "/images/services/brand-strategy-art.png", size: 180, rotate: -14 },
-        right: { src: "/images/services/pr-reputation-art.png", size: 160, rotate: 19 },
+        left: {
+          src: "/images/services/brand-strategy-art.png",
+          size: 180,
+          rotate: 10,
+          className: "left-[65px] top-[385.74px]",
+        },
+        right: {
+          src: "/images/services/pr-reputation-art.png",
+          size: 160,
+          rotate: -12,
+          className: "right-[50.88px] top-[410.38px]",
+        },
       }}
     />
   );

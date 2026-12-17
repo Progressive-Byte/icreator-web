@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
-import { buttonStyles } from "@/components/ui/Button";
+import { FIGMA_CTA_CLASS, buttonStyles } from "@/components/ui/Button";
 import { Marquee } from "@/components/ui/Marquee";
 import { Reveal } from "@/components/ui/Reveal";
+import { clientLogos, type ClientLogo } from "@/lib/content/client-logos";
 import { cn } from "@/lib/utils";
 import { SectionIntro, twoLine } from "./primitives";
 
@@ -15,50 +17,44 @@ const segments = [
 ];
 
 /**
- * Each logo is cut out of the shared 1192×31 logo-row SVG by its horizontal extent, so one
- * asset feeds the tickers. Rendered size follows --logo-scale (set per breakpoint below).
+ * Logos are sized to a common visual area rather than a common height, so wide wordmarks and
+ * square marks carry similar weight: height = sqrt(area / aspect), capped for tall marks.
+ * Rendered size follows --logo-scale (set per breakpoint below).
  */
-const LOGO_ROW = {
-  src: "/images/clients/logo-row.svg",
-  width: 1192,
-  height: 31,
-};
+const LOGO_AREA = 3400;
+const LOGO_MAX_HEIGHT = 56;
 
-const logos = [
-  { name: "Harbourline", x: 0, w: 147 },
-  { name: "Lumen Labs", x: 199, w: 157 },
-  { name: "Northpeak", x: 410, w: 133 },
-  { name: "Meridian", x: 596, w: 119 },
-  { name: "Quantica", x: 768, w: 122 },
-  { name: "Kernelworks", x: 942, w: 131 },
-  { name: "Vista", x: 1124, w: 67 },
-];
+function ClientLogoMark({ name, src, aspect }: ClientLogo) {
+  const height = Math.min(Math.sqrt(LOGO_AREA / aspect), LOGO_MAX_HEIGHT);
+  const width = height * aspect;
 
-function ClientLogo({ name, x, w }: (typeof logos)[number]) {
   return (
-    <span
-      role="img"
-      aria-label={name}
-      className="block shrink-0 bg-no-repeat"
+    <Image
+      src={src}
+      alt={name === "Client" ? "Client logo" : name}
+      width={Math.round(width)}
+      height={Math.round(height)}
+      unoptimized
+      draggable={false}
+      className="block shrink-0 select-none object-contain grayscale opacity-70 transition duration-300 hover:opacity-100 hover:grayscale-0"
       style={{
-        width: `calc(${w}px * var(--logo-scale))`,
-        height: `calc(${LOGO_ROW.height}px * var(--logo-scale))`,
-        backgroundImage: `url("${LOGO_ROW.src}")`,
-        backgroundSize: `calc(${LOGO_ROW.width}px * var(--logo-scale)) auto`,
-        backgroundPosition: `calc(${-x}px * var(--logo-scale)) 0`,
+        width: `calc(${width.toFixed(1)}px * var(--logo-scale))`,
+        height: `calc(${height.toFixed(1)}px * var(--logo-scale))`,
       }}
     />
   );
 }
 
-const firstHalf = logos.slice(0, 4);
-const secondHalf = logos.slice(4);
+const logos = clientLogos;
+const firstHalf = logos.slice(0, Math.ceil(logos.length / 2));
+const secondHalf = logos.slice(Math.ceil(logos.length / 2));
 
 type WhoWeServeProps = {
   title?: [string, string];
   showSegments?: boolean;
   ctaLabel: string;
   ctaHref?: string;
+  variant?: "default" | "about";
   className?: string;
 };
 
@@ -67,11 +63,19 @@ export function WhoWeServe({
   showSegments = true,
   ctaLabel,
   ctaHref = "/contact",
+  variant = "default",
   className,
 }: WhoWeServeProps) {
+  const about = variant === "about";
+
   return (
     <section aria-label="Who we serve" className={cn("bg-white", className)}>
-      <div className="flex flex-col items-center gap-12 py-16 sm:py-24 lg:gap-14 lg:py-[160px]">
+      <div
+        className={cn(
+          "flex flex-col items-center",
+          about ? "gap-14 py-32" : "gap-12 py-16 sm:py-24 lg:gap-14 lg:py-[160px]",
+        )}
+      >
         <div className="px-5 sm:px-8">
           <SectionIntro title={twoLine(...title)} align="center" />
         </div>
@@ -96,7 +100,7 @@ export function WhoWeServe({
         <Reveal offset={40} delay={0.15} className="w-full">
           <div
             aria-label="Teams we have worked with"
-            className="mx-auto hidden h-[160px] w-full items-center [--logo-scale:1.2] md:flex 2xl:w-[85%]"
+            className="mx-auto hidden h-[160px] w-full items-center md:flex [--logo-scale:1] 2xl:w-[85%]"
           >
             <Marquee
               speed={30}
@@ -106,14 +110,14 @@ export function WhoWeServe({
               className="w-full"
             >
               {logos.map((logo) => (
-                <ClientLogo key={logo.name} {...logo} />
+                <ClientLogoMark key={logo.src} {...logo} />
               ))}
             </Marquee>
           </div>
 
           <div
             aria-label="Teams we have worked with"
-            className="flex flex-col gap-2 [--logo-scale:0.8] md:hidden"
+            className="flex flex-col gap-2 [--logo-scale:0.72] md:hidden"
           >
             <Marquee
               speed={30}
@@ -123,7 +127,7 @@ export function WhoWeServe({
               className="py-1.5"
             >
               {firstHalf.map((logo) => (
-                <ClientLogo key={logo.name} {...logo} />
+                <ClientLogoMark key={logo.src} {...logo} />
               ))}
             </Marquee>
             <Marquee
@@ -135,7 +139,7 @@ export function WhoWeServe({
               className="py-1.5"
             >
               {secondHalf.map((logo) => (
-                <ClientLogo key={logo.name} {...logo} />
+                <ClientLogoMark key={logo.src} {...logo} />
               ))}
             </Marquee>
           </div>
@@ -146,7 +150,10 @@ export function WhoWeServe({
             href={ctaHref}
             className={buttonStyles({
               variant: "cta",
-              className: "h-[46px] px-[22px] text-[15px] font-semibold",
+              className: cn(
+                "h-[46px] px-[22px] text-[15px] font-semibold",
+                about && FIGMA_CTA_CLASS,
+              ),
             })}
           >
             {ctaLabel}

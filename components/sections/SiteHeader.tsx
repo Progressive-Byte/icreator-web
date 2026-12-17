@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils";
 type NavLink = { href: string; label: string; external?: boolean };
 
 const links: NavLink[] = [
-  { href: "https://www.animationhk.com/", label: "Video", external: true },
   { href: "/work", label: "Work" },
   { href: "/services", label: "Services" },
   { href: "/how-we-work", label: "How we work" },
@@ -33,28 +32,28 @@ export function SiteHeader() {
     (link.href === pathname || (link.href !== "/" && pathname.startsWith(`${link.href}/`)));
 
   return (
-    <header className="fixed inset-x-0 top-4 z-50 sm:top-6">
+    <header className="font-inter fixed inset-x-0 top-4 z-50 sm:top-6">
       <motion.div
         data-reveal
         initial={{ y: -150, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={reduceMotion ? { duration: 0 } : { duration: DURATION.entrance, ease: EASE_APPEAR }}
-        className="mx-auto flex h-[60px] w-[97%] items-center justify-between gap-4 rounded-[16px] border border-white/[0.07] bg-[#020C13]/60 pl-5 pr-3 backdrop-blur-xl sm:h-[82px] sm:rounded-[24px] sm:pl-6 sm:pr-4"
+        className="relative mx-auto flex h-[60px] w-shell items-center justify-between gap-4 rounded-[16px] border border-white/[0.07] bg-[#020C13]/60 pl-5 pr-3 backdrop-blur-xl sm:h-[68px] sm:pl-[20px] sm:pr-[10px]"
       >
         <Link href="/" aria-label={siteConfig.name} className="shrink-0">
           <Image
-            src="/footer-logo.svg"
+            src="/logo.svg"
             alt={siteConfig.name}
-            width={1200}
-            height={148}
+            width={163}
+            height={20}
             priority
-            className="h-[18px] w-auto sm:h-[19px]"
+            className="h-[18px] w-auto sm:h-5"
           />
         </Link>
 
         <nav
           aria-label="Primary"
-          className="relative hidden items-center gap-7 text-nav font-medium text-white xl:left-[68px] xl:flex xl:gap-10"
+          className="hidden items-center gap-[36.8px] text-[15px] font-medium leading-[1.4] text-[#eaeaea] xl:absolute xl:left-1/2 xl:ml-[4.7px] xl:flex xl:-translate-x-1/2"
         >
           {links.map((link) => {
             const active = isActive(link);
@@ -98,7 +97,7 @@ export function SiteHeader() {
               variant: "cta",
               size: "md",
               className:
-                "h-10 w-auto px-4 text-sm sm:h-[46px] sm:w-[150px] sm:px-0 sm:text-nav",
+                "h-10 w-auto whitespace-nowrap px-4 text-sm font-semibold sm:h-[46px] sm:w-[150px] sm:px-0 sm:text-[15px]",
             })}
           >
             Start a project
@@ -125,7 +124,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.3, ease: EASE_OUT_EXPO }}
-            className="mx-auto mt-2 w-[97%] rounded-[16px] border border-white/[0.07] bg-[#020C13]/90 p-3 backdrop-blur-xl xl:hidden"
+            className="mx-auto mt-2 w-shell rounded-[16px] border border-white/[0.07] bg-[#020C13]/90 p-3 backdrop-blur-xl xl:hidden"
           >
             <ul className="flex flex-col">
               {links.map((link) => {

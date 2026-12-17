@@ -10,7 +10,7 @@ const stats = [
 
 export function WorkHero() {
   return (
-    <section className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] bg-hero-sweep sm:mt-7 sm:w-[97%]">
+    <section className="relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] bg-hero-sweep sm:mt-7">
 
       <div className="mx-auto flex max-w-[900px] flex-col items-center px-6 pt-40 pb-16 text-center sm:pt-44 lg:pt-[172px] lg:pb-20">
         <Reveal offset={60} trigger="mount">

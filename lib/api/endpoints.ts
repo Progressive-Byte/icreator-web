@@ -1,6 +1,9 @@
 import type { ContactInput, Post, Project, UploadedImage } from "@/types";
 import { apiRequest } from "./client";
 
+/** Project reads give up after this long, so a hung backend falls back instead of stalling pages. */
+const PROJECT_TIMEOUT_MS = 8_000;
+
 export function getProjects(options: { featured?: boolean; limit?: number } = {}) {
   const params = new URLSearchParams();
   if (options.featured) {
@@ -12,11 +15,15 @@ export function getProjects(options: { featured?: boolean; limit?: number } = {}
   const query = params.toString();
   return apiRequest<Project[]>(`/projects${query ? `?${query}` : ""}`, {
     next: { revalidate: 60 },
+    signal: AbortSignal.timeout(PROJECT_TIMEOUT_MS),
   });
 }
 
 export function getProject(slug: string) {
-  return apiRequest<Project>(`/projects/${slug}`, { next: { revalidate: 60 } });
+  return apiRequest<Project>(`/projects/${slug}`, {
+    next: { revalidate: 60 },
+    signal: AbortSignal.timeout(PROJECT_TIMEOUT_MS),
+  });
 }
 
 export function getPosts(limit?: number) {

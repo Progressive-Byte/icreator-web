@@ -12,7 +12,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { buttonStyles } from "@/components/ui/Button";
+import { FIGMA_CTA_CLASS, buttonStyles } from "@/components/ui/Button";
 import { ApiError, sendContactMessage } from "@/lib/api";
 import {
   contactIntents,
@@ -42,7 +42,7 @@ type Submission = {
 const fieldBase =
   "h-[52px] w-full rounded-[10px] border border-white/[0.12] bg-white/[0.04] px-4 text-[16px] leading-[1.5] text-white transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-white/50 hover:border-white/25 hover:bg-white/[0.05] focus:border-accent/70 focus:bg-white/[0.06] focus:ring-2 focus:ring-accent/15 focus:outline-none";
 
-const labelClass = "text-[14px] font-medium leading-[1.45] text-mist";
+const labelClass = "text-[14px] font-medium leading-[20px] text-mist";
 
 function Field({
   label,
@@ -389,7 +389,7 @@ export function ContactForm({
     >
       <span
         aria-hidden
-        className="absolute left-[39px] top-[-1px] h-px w-[240px] bg-[linear-gradient(90deg,rgba(1,156,254,0)_0%,#019cfe_50%,rgba(1,156,254,0)_100%)]"
+        className="absolute left-[40px] top-[-1px] h-px w-[220px] bg-[linear-gradient(90deg,rgba(1,156,254,0)_0%,#019cfe_50%,rgba(1,156,254,0)_100%)]"
       />
 
       <AnimatePresence mode="wait" initial={false}>
@@ -637,7 +637,7 @@ export function ContactForm({
             </AnimatePresence>
 
             <div className="flex flex-col-reverse gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-2 text-[14px] leading-[1.45] text-white/70">
+              <p className="flex items-center gap-2 text-[14px] leading-[1.45] text-white">
                 {sending ? (
                   <span className="inline-block size-1.5 animate-pulse rounded-full bg-accent" />
                 ) : null}
@@ -650,7 +650,10 @@ export function ContactForm({
                 className={buttonStyles({
                   variant: "cta",
                   size: "md",
-                  className: "group h-[46px] shrink-0 gap-2 px-[22px] text-nav disabled:cursor-wait",
+                  className: cn(
+                    "group h-[46px] shrink-0 gap-2 px-[22px] text-nav disabled:cursor-wait",
+                    isConsult && FIGMA_CTA_CLASS,
+                  ),
                 })}
               >
                 {sending ? (
@@ -658,7 +661,7 @@ export function ContactForm({
                     size={17}
                     className={reduceMotion ? undefined : "animate-spin"}
                   />
-                ) : (
+                ) : isConsult ? null : (
                   <Send
                     size={16}
                     strokeWidth={1.9}

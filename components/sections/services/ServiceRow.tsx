@@ -1,7 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Tag } from "@/components/sections/shared/primitives";
+import { ServiceVisual } from "@/components/sections/shared/ServiceBlocks";
+import { FigmaImage } from "@/components/ui/FigmaImage";
 import { MediaReveal } from "@/components/ui/MediaReveal";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ServiceEntry, ServiceTone } from "@/lib/content/services";
@@ -28,6 +29,14 @@ type ServiceRowProps = {
  * hover only zooms the visual slightly and nudges the arrow, so the click target reads clearly.
  */
 export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
+  const isEvent = service.tone === "green";
+  const artWidth = isEvent ? 450 : 360;
+  const artStyle: CSSProperties = {
+    width: `${((artWidth / 660) * 100).toFixed(3)}%`,
+    left: `${(((isEvent ? 285 : 330) / 660) * 100).toFixed(3)}%`,
+    top: `${(((isEvent ? -41 : 22) / 460) * 100).toFixed(3)}%`,
+  };
+
   return (
     <article id={service.id} className="scroll-mt-32">
       <Link
@@ -37,33 +46,31 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
         className={cn(
           "group grid items-center gap-8 rounded-[24px] outline-none sm:gap-10 lg:gap-14 xl:gap-[96px]",
           // Negative margin offsets the padding so the row stays aligned with the page grid.
-          "-m-3 border border-transparent p-3 sm:-m-4 sm:p-4 lg:-m-5 lg:p-5",
-          "transition-[border-color,box-shadow] duration-500 ease-out motion-reduce:transition-none",
-          "hover:border-[rgb(var(--tone)/0.3)] hover:shadow-[0_24px_60px_-28px_rgb(var(--tone)/0.5)]",
-          "focus-visible:border-[rgb(var(--tone)/0.6)] focus-visible:shadow-[0_24px_60px_-28px_rgb(var(--tone)/0.5)]",
+          "-m-3 ring-1 ring-transparent p-3 sm:-m-4 sm:p-4 lg:-m-5 lg:p-5",
+          "transition-[box-shadow,filter] duration-500 ease-out motion-reduce:transition-none",
+          "hover:ring-[rgb(var(--tone)/0.3)] hover:shadow-[0_24px_60px_-28px_rgb(var(--tone)/0.5)]",
+          "focus-visible:ring-[rgb(var(--tone)/0.6)] focus-visible:shadow-[0_24px_60px_-28px_rgb(var(--tone)/0.5)]",
           reversed
             ? "lg:grid-cols-[minmax(0,540fr)_minmax(0,660fr)]"
             : "lg:grid-cols-[minmax(0,660fr)_minmax(0,540fr)]",
         )}
       >
         <MediaReveal className={cn("w-full", reversed && "lg:order-2")}>
-          <div className="relative aspect-[33/23] overflow-hidden rounded-[14px]">
-            <Image
-              src={service.image}
-              alt=""
-              fill
-              sizes="(min-width: 1280px) 660px, (min-width: 1024px) 50vw, 92vw"
-              className="scale-[1.012] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
-            />
-
-            <div className="absolute bottom-3 left-3 flex items-center gap-3 rounded-[14px] border border-white/[0.12] bg-[#020c13]/60 py-1.5 pr-4 pl-1.5 shadow-[0_16px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl sm:bottom-6 sm:left-6 sm:py-2 sm:pr-[18px] sm:pl-2">
-              <Image
-                src={service.recent.thumb}
-                alt=""
-                width={56}
-                height={56}
-                className="size-11 rounded-[8px] object-cover sm:size-14"
-              />
+          <ServiceVisual
+            service={service}
+            className="aspect-[33/23] w-full"
+            artStyle={artStyle}
+            artClassName=""
+          >
+            <div className="absolute bottom-3 left-3 flex items-center gap-3 rounded-[14px] border border-white/[0.12] bg-[#020c13]/60 p-1.5 pr-4 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.3)] backdrop-blur-[24px] sm:bottom-[22px] sm:left-6 sm:p-2 sm:pr-[18px]">
+              <div className="relative size-11 shrink-0 overflow-hidden rounded-[8px] sm:size-14">
+                <FigmaImage
+                  src={service.recent.thumb}
+                  alt=""
+                  crop={service.recent.thumbCrop}
+                  sizes="56px"
+                />
+              </div>
               <div className="flex flex-col gap-0.5">
                 <p className="text-[11px] leading-[1.4] text-[#b5bbbf] sm:text-[12px]">
                   Recent · {service.recent.project}
@@ -73,7 +80,7 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
                 </p>
               </div>
             </div>
-          </div>
+          </ServiceVisual>
         </MediaReveal>
 
         <Reveal

@@ -12,6 +12,7 @@
     "start:server": "node dist/server/index.js",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:projects": "tsx scripts/seed-projects.ts",
+    "snapshot:projects": "tsx --env-file-if-exists=.env scripts/snapshot-projects.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit && tsc -p server/tsconfig.json --noEmit",
@@ -37,6 +38,7 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },

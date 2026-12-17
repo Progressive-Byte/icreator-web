@@ -19,7 +19,7 @@ export const metadata: Metadata = createMetadata({
 
 export default function AboutPage() {
   return (
-    <>
+    <div className="font-inter">
       <AboutHero />
       <WhoWeAreSection />
       <BeliefsSection />
@@ -30,7 +30,8 @@ export default function AboutPage() {
         title={["From one-person AI companies", "to hard-tech teams."]}
         showSegments={false}
         ctaLabel="Start a conversation"
+        variant="about"
       />
-    </>
+    </div>
   );
 }

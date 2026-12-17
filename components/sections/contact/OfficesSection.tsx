@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { offices } from "@/lib/content/contact";
@@ -11,8 +11,8 @@ function directionsHref(address: string) {
 export function OfficesSection({ className }: { className?: string }) {
   return (
     <section id="offices" aria-label="Where we work" className={cn("relative isolate mt-6", className)}>
-      <div className="bg-sweep mx-auto flex w-[calc(100%-2rem)] flex-col gap-12 rounded-[24px] px-4 py-20 sm:w-[97%] sm:px-8 sm:py-24 lg:gap-16 lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-[112px]">
-        <div className="flex flex-col gap-6 px-2 lg:flex-row lg:items-end lg:justify-between">
+      <div className="bg-sweep mx-auto flex w-shell flex-col gap-12 rounded-[24px] px-4 py-20 sm:px-8 sm:py-24 lg:gap-16 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:py-[112px]">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-5">
             <Reveal offset={40}>
               <p className="text-[12px] font-medium uppercase leading-none tracking-[0.16em] text-mist">
@@ -32,7 +32,7 @@ export function OfficesSection({ className }: { className?: string }) {
             />
           </div>
           <Reveal offset={40} delay={0.15}>
-            <p className="max-w-[400px] text-copy-lg font-light text-[#dce3ea]">
+            <p className="max-w-[400px] text-copy-lg font-light text-body">
               We work with teams wherever they are. Visits by appointment, meetings online by
               default.
             </p>
@@ -42,14 +42,13 @@ export function OfficesSection({ className }: { className?: string }) {
         <div className="grid gap-6 md:grid-cols-2">
           {offices.map((office, index) => (
             <Reveal key={office.id} offset={60} delay={0.06 * index}>
-              <article className="group flex h-full flex-col gap-6 rounded-[18px] border border-white/[0.12] bg-white/[0.04] px-3 pt-3 pb-8 backdrop-blur-[12px] transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06] hover:shadow-[0_28px_70px_-50px_rgba(1,162,255,0.7)]">
+              <article className="group flex h-full flex-col gap-6 rounded-[18px] border border-white/[0.12] bg-white/[0.04] px-3 pt-3 pb-8 backdrop-blur-[24px] transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06] hover:shadow-[0_28px_70px_-50px_rgba(1,162,255,0.7)]">
                 <div className="relative h-[220px] overflow-hidden rounded-[10px] sm:h-[300px]">
-                  <Image
-                    src={`/images/offices/${office.id}.png`}
+                  <FigmaImage
+                    src={`/images/offices/${office.id}.jpg`}
                     alt={`${office.city} skyline`}
-                    fill
                     sizes="(min-width: 768px) 46vw, 92vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+                    className="transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                 </div>
                 <div className="flex flex-col gap-4 px-3 sm:flex-row sm:items-end sm:justify-between sm:px-5">

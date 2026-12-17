@@ -16,15 +16,6 @@ export type Quote = {
   role: string;
 };
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 export function TestimonialPanel({
   quote,
   className,
@@ -57,7 +48,7 @@ export function TestimonialPanel({
         </Reveal>
 
         <Reveal offset={40} delay={0.08}>
-          <blockquote className="max-w-[920px] text-balance text-[1.625rem] font-light leading-[1.25] tracking-[-0.015em] text-body sm:text-[2rem] lg:text-[2.5rem]">
+          <blockquote className="max-w-[860px] text-balance text-[1.625rem] font-light leading-[1.25] tracking-[-0.015em] text-body sm:text-[2rem] lg:text-[2.5rem]">
             &ldquo;{quote.lead}{" "}
             <span className="font-normal text-white">{quote.highlight}</span>
             &rdquo;
@@ -68,10 +59,8 @@ export function TestimonialPanel({
           <div className="flex items-center gap-[14px] pt-2 text-left">
             <span
               aria-hidden
-              className="flex size-[52px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#2A6BA8_0%,#7A3CFF_100%)] text-[13px] font-semibold tracking-wide text-white"
-            >
-              {initials(quote.name)}
-            </span>
+              className="size-[52px] shrink-0 rounded-full border-[1.5px] border-white/30 bg-[linear-gradient(135deg,#3b5e7d_0%,#9eb5c7_100%)]"
+            />
             <div className="flex flex-col gap-0.5">
               <p className="text-[16px] font-medium leading-[1.5] text-white">
                 {quote.name}
@@ -131,7 +120,7 @@ export function ProcessPanel({
       <div
         className={cn(
           shellClass,
-          "bg-sweep flex flex-col gap-14 overflow-hidden rounded-[24px] px-5 py-20 sm:px-8 sm:py-24 lg:gap-[72px] lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-[112px]",
+          "bg-sweep flex flex-col gap-14 overflow-hidden rounded-[24px] px-5 py-20 sm:px-8 sm:py-24 lg:gap-[72px] lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:py-[112px]",
         )}
       >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -139,6 +128,7 @@ export function ProcessPanel({
             eyebrow={eyebrow}
             title={twoLine(...title)}
             tone="dark"
+            headingGapClassName="gap-5"
           />
           {pill ? (
             <Reveal offset={30} delay={0.15}>
@@ -184,7 +174,7 @@ export function ChecklistPanel({
       <div
         className={cn(
           shellClass,
-          "bg-sweep flex flex-col gap-12 overflow-hidden rounded-[24px] px-5 py-20 sm:px-8 sm:py-24 lg:flex-row lg:gap-24 lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-[112px]",
+          "bg-sweep flex flex-col gap-12 overflow-hidden rounded-[24px] px-5 py-20 sm:px-8 sm:py-24 lg:flex-row lg:gap-24 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:py-[112px]",
         )}
       >
         <SectionIntro
@@ -192,6 +182,8 @@ export function ChecklistPanel({
           title={twoLine(...title)}
           copy={copy}
           tone="dark"
+          gapClassName="gap-6"
+          headingGapClassName="gap-6"
           className="lg:w-[440px] lg:shrink-0"
         />
 
@@ -212,7 +204,9 @@ export function ChecklistPanel({
                 >
                   ✓
                 </span>
-                <span className="text-copy text-white">{item}</span>
+                <span className="max-w-[190px] text-copy text-white xl:max-w-[190px]">
+                  {item}
+                </span>
               </Reveal>
             </li>
           ))}
@@ -233,6 +227,7 @@ type StatementPointsProps = {
   statement: string;
   muted: string;
   points: Point[];
+  statementMaxWidth?: number;
   className?: string;
 };
 
@@ -241,6 +236,7 @@ export function StatementPoints({
   statement,
   muted,
   points,
+  statementMaxWidth,
   className,
 }: StatementPointsProps) {
   return (
@@ -249,9 +245,12 @@ export function StatementPoints({
       aria-label={statement}
       className={cn("bg-white", className)}
     >
-      <div className="mx-auto flex w-[calc(100%-2rem)] flex-col gap-14 px-2 py-24 sm:w-[97%] sm:px-8 lg:gap-[72px] lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-32">
+      <div className="mx-auto flex w-shell flex-col gap-14 px-2 pt-24 pb-24 sm:px-8 lg:gap-[72px] lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:pt-32 lg:pb-24">
         <Reveal offset={40}>
-          <p className="max-w-[1000px] text-[1.75rem] font-normal leading-[1.2] tracking-[-0.02em] text-navy sm:text-[2.25rem] lg:text-[2.75rem]">
+          <p
+            className="max-w-[1000px] text-[1.75rem] font-normal leading-[1.18] tracking-[-0.015em] text-navy sm:text-[2.25rem] lg:text-[2.75rem]"
+            style={statementMaxWidth ? { maxWidth: statementMaxWidth } : undefined}
+          >
             {statement} <span className="text-navy/45">{muted}</span>
           </p>
         </Reveal>

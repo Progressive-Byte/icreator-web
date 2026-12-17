@@ -36,7 +36,8 @@ function initials(name: string) {
     .split(" ")
     .map((part) => part[0])
     .slice(0, 2)
-    .join("");
+    .join("")
+    .toUpperCase();
 }
 
 export function ReviewCard({ review, index = 0, className }: ReviewCardProps) {

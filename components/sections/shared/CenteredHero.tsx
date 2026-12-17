@@ -8,14 +8,14 @@ import { Breadcrumbs, accentDark, h1Class, type Crumb } from "./primitives";
 
 type Chip = { index: string; label: string; href: string };
 
-type HeroArt = { src: string; size: number; rotate?: number };
+type HeroArt = { src: string; size: number; rotate?: number; className?: string };
 
 type CenteredHeroProps = {
   crumbs: Crumb[];
   title: [string, string];
   copy: ReactNode;
   chips?: Chip[];
-  link?: { label: string; href: string; tone?: "accent" | "white" };
+  link?: { label: string; href: string; tone?: "accent" | "white" | "soft" };
   /** Glass objects either side of the copy; positions match the 1392px Figma frame. */
   art?: { left: HeroArt; right: HeroArt };
   ariaLabel: string;
@@ -34,13 +34,16 @@ export function CenteredHero({
     <section
       id="top"
       aria-label={ariaLabel}
-      className="bg-hero-sweep relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] sm:mt-7 sm:w-[97%]"
+      className="bg-hero-sweep relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] sm:mt-6"
     >
       {art ? (
         <>
           <HeroArt
             delay={0.3}
-            className="pointer-events-none absolute left-[48px] top-[356px] hidden mix-blend-screen xl:block"
+            className={cn(
+              "pointer-events-none absolute hidden mix-blend-screen xl:block",
+              art.left.className ?? "left-[48px] top-[356px]",
+            )}
           >
             <div className="float-soft">
               <Image
@@ -60,7 +63,10 @@ export function CenteredHero({
           </HeroArt>
           <HeroArt
             delay={0.4}
-            className="pointer-events-none absolute right-[36px] top-[392px] hidden mix-blend-screen xl:block"
+            className={cn(
+              "pointer-events-none absolute hidden mix-blend-screen xl:block",
+              art.right.className ?? "right-[36px] top-[392px]",
+            )}
           >
             <div className="float-soft" style={{ animationDelay: "-3s" }}>
               <Image
@@ -108,13 +114,13 @@ export function CenteredHero({
         </HeroRise>
 
         {chips ? (
-          <ul className="flex flex-wrap justify-center gap-x-2 gap-y-[10px] pt-3 text-[14px] font-medium leading-[1.45] lg:flex-nowrap">
+          <ul className="mx-auto flex max-w-[720px] flex-wrap justify-center gap-x-2.5 gap-y-2.5 pt-3 text-[14px] font-medium leading-[1.45]">
             {chips.map((chip, index) => (
               <li key={chip.href} className="shrink-0">
                 <HeroRise delay={0.4 + index * 0.05}>
                   <Link
                     href={chip.href}
-                    className="group inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.12] bg-white/[0.07] px-4 py-[10px] backdrop-blur-[12px] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/60 hover:bg-white/[0.1] hover:shadow-[0_10px_24px_-12px_rgba(1,162,255,0.6)] active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none"
+                    className="group inline-flex h-[42px] items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.12] bg-white/[0.07] px-4 backdrop-blur-[24px] transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/60 hover:bg-white/[0.1] hover:shadow-[0_10px_24px_-12px_rgba(1,162,255,0.6)] active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none"
                   >
                     <span className="tabular-nums text-[#9ad6ff] transition-colors duration-300 group-hover:text-accent">
                       {chip.index}
@@ -128,14 +134,16 @@ export function CenteredHero({
         ) : null}
 
         {link ? (
-          <HeroRise delay={0.7}>
+          <HeroRise delay={0.7} className="flex">
             <Link
               href={link.href}
               className={cn(
                 "group inline-flex items-center gap-2 text-[14px] font-medium leading-[1.45] transition-colors",
-                link.tone === "white"
-                  ? "text-white hover:text-accent"
-                  : "text-accent hover:text-white",
+                link.tone === "accent"
+                  ? "text-accent hover:text-white"
+                  : link.tone === "soft"
+                    ? "text-[#9ad6ff] hover:text-white"
+                    : "text-white hover:text-accent",
               )}
             >
               {link.label}

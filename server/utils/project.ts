@@ -52,6 +52,7 @@ export function toPublicProject(doc: StoredProject): Project {
   const tech = list<string>(doc.tech);
   const coverSrc = text(doc.coverImage) || text(content.cover?.src);
   const coverAlt = text(content.cover?.alt, doc.title);
+  const workLead = record<ProjectMedia>(content.workLead);
   const fallbackMedia = list<string>(doc.images).map((src) => ({ src, alt: doc.title }));
   const narrativeMedia = media(narrative?.media);
   const launchMedia = media(launch?.media);
@@ -80,7 +81,8 @@ export function toPublicProject(doc: StoredProject): Project {
     tags: list<string>(content.tags).length > 0 ? list<string>(content.tags) : tech,
     resultLine: text(content.resultLine),
     summary: doc.summary,
-    cover: { src: coverSrc, alt: coverAlt },
+    cover: { src: coverSrc, alt: coverAlt, ...(content.cover?.crop ? { crop: content.cover.crop } : {}) },
+    workLead: workLead?.src ? workLead : undefined,
 
     heroTags: list<string>(content.heroTags).length > 0 ? list<string>(content.heroTags) : tech,
     facts: list<ProjectFact>(content.facts),

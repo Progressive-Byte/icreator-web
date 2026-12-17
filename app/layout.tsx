@@ -16,6 +16,19 @@ const interTight = localFont({
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
+// Inter 3.19 (variable, latin subset) is the Inter the Figma frames are set in. Inter 4 has
+// different quote/comma shapes and an optical-size axis that narrows large text, so it does
+// not match the designs.
+const inter = localFont({
+  variable: "--font-inter",
+  src: [
+    { path: "./fonts/inter-3-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/inter-3-latin-wght-italic.woff2", weight: "100 900", style: "italic" },
+  ],
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
+
 export const metadata: Metadata = createMetadata();
 
 export const viewport: Viewport = {
@@ -25,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${interTight.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${interTight.variable} ${inter.variable} antialiased`} suppressHydrationWarning>
       <body
         className="flex min-h-dvh flex-col bg-background text-foreground"
         suppressHydrationWarning

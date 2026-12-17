@@ -26,7 +26,7 @@ export default function NotFound() {
       <main className="flex-1">
         <section
           aria-label="Page not found"
-          className="bg-hero-sweep relative isolate mx-auto mt-4 flex min-h-[640px] w-[calc(100%-2rem)] flex-col justify-center overflow-hidden rounded-[24px] px-5 pt-32 pb-16 sm:mt-7 sm:w-[97%] sm:px-10 lg:min-h-[852px] lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:pt-[168px]"
+          className="bg-hero-sweep relative isolate mx-auto mt-4 flex min-h-[640px] w-shell flex-col justify-center overflow-hidden rounded-[24px] px-5 pt-32 pb-16 sm:mt-7 sm:px-10 lg:min-h-[852px] lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:pt-[168px]"
         >
           <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-10">
             <h1 className="flex flex-col leading-[0.9] tracking-[-0.05em]">

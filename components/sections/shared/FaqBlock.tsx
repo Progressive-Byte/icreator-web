@@ -37,7 +37,13 @@ type FaqBlockProps = {
   wechatHref?: string;
   id?: string;
   className?: string;
+  /** "wide": 48px side margins (Services, How we work); "default": the 1250px content column. */
+  layout?: "wide" | "default";
+  /** Bottom padding on large screens; defaults to 56px for wide, 96px otherwise. */
+  padBottom?: "sm" | "md" | "lg";
 };
+
+const padBottomClass = { sm: "lg:pb-14", md: "lg:pb-24", lg: "lg:pb-32" } as const;
 
 /** Two-column FAQ: intro with WhatsApp/WeChat buttons on the left, accordion on the right. */
 export function FaqBlock({
@@ -47,6 +53,8 @@ export function FaqBlock({
   wechatHref = "/contact#direct-contact",
   id = "faq",
   className,
+  layout = "default",
+  padBottom = layout === "wide" ? "sm" : "md",
 }: FaqBlockProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const reduceMotion = useReducedMotion();
@@ -54,7 +62,15 @@ export function FaqBlock({
 
   return (
     <section id={id} aria-label="Frequently asked questions" className={cn("bg-white", className)}>
-      <div className="mx-auto flex w-[calc(100%-2rem)] flex-col gap-12 px-2 pt-24 pb-20 sm:w-[97%] sm:px-8 lg:flex-row lg:gap-24 lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:pt-32 lg:pb-24">
+      <div
+        className={cn(
+          "mx-auto flex w-shell flex-col gap-12 px-2 pt-24 pb-20 sm:px-8 lg:flex-row lg:gap-24 lg:pt-32",
+          layout === "wide"
+            ? "lg:px-[max(48px,calc((100%_-_1344px)/2))]"
+            : "lg:px-[max(72px,calc((100%_-_1296px)/2))]",
+          padBottomClass[padBottom],
+        )}
+      >
         <Reveal offset={40} className="flex flex-col gap-6 lg:w-[420px] lg:shrink-0">
           <p className={cn(eyebrowClass, "text-ink-muted")}>FAQ</p>
           <h2 className={cn(h2Class, "text-navy")}>
@@ -89,7 +105,7 @@ export function FaqBlock({
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="group -mx-3 flex w-full items-center justify-between gap-6 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#f7f9fb]"
+                      className="group -mx-3 -my-2 flex w-[calc(100%+1.5rem)] items-center justify-between gap-6 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#f7f9fb]"
                     >
                       <span className="text-[18px] font-medium leading-[1.4] text-navy transition-colors duration-200 group-hover:text-[#0A8FE8] sm:text-[20px]">
                         {faq.question}

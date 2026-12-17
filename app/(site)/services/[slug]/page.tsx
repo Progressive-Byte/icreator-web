@@ -85,13 +85,14 @@ async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
   const projects = await getAllProjects();
 
   return (
-    <>
+    <div className="font-inter">
       <ServiceDetailHero service={service} detail={detail} />
 
       <StatementPoints
         statement={detail.why.statement}
         muted={detail.why.muted}
         points={detail.why.points}
+        statementMaxWidth={detail.why.maxWidth}
       />
 
       <ChecklistPanel
@@ -111,13 +112,14 @@ async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
         title={detail.selectedWork.title}
         linkLabel={detail.selectedWork.linkLabel}
         limit={detail.selectedWork.limit}
+        cases={detail.selectedWork.cases}
         category={detail.workCategory}
         projects={projects}
       />
 
       <TestimonialPanel quote={detail.testimonial} />
 
-      <FaqBlock faqs={detail.faqs} />
+      <FaqBlock faqs={detail.faqs} padBottom="lg" />
 
       <PairsWellWith note={detail.pairs.note} pairs={detail.pairs.items} />
 
@@ -126,8 +128,9 @@ async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
         copy={detail.consult.copy}
         service={detail.consult.service}
         submitLabel={detail.consult.button}
-        className="pb-6"
+        introWidth={detail.consult.introWidth}
+        gap={detail.consult.gap}
       />
-    </>
+    </div>
   );
 }

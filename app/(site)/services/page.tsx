@@ -18,7 +18,8 @@ export const metadata: Metadata = createMetadata({
 export default function ServicesPage() {
   return (
     <>
-      <ServicesHero />
+      <div className="font-inter">
+        <ServicesHero />
 
       <section aria-label="Service areas" className="bg-white pt-24 pb-24 sm:pt-28 sm:pb-28 lg:pt-32 lg:pb-32">
         <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-20 px-5 sm:gap-24 sm:px-6 lg:gap-[120px]">
@@ -42,9 +43,9 @@ export default function ServicesPage() {
           name: "Mandy Chan",
           role: "Head of Brand · AI hardware company",
         }}
-        className="pb-6"
       />
-      <FaqSection />
+        <FaqSection />
+      </div>
     </>
   );
 }

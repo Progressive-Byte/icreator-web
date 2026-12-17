@@ -43,6 +43,9 @@
   --glow-aqua: #d0fe5e;
   --glow-rose: #ff9563;
 
+  --noise-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.77' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3CfeComponentTransfer result='n1'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23fff' flood-opacity='0.02' result='w'/%3E%3CfeComposite in='w' in2='n1' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.77' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3CfeComponentTransfer result='n1'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23fff' flood-opacity='0.035' result='w'/%3E%3CfeComposite in='w' in2='n1' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
   --header-height: 5.5rem;
 }
 
@@ -105,6 +108,18 @@
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Page shell width, shared by the navbar and every section panel so their edges line up:
+   1rem margins on phones, 97% on tablets, 1.5rem margins from lg. */
+@utility w-shell {
+  width: calc(100% - 2rem);
+  @media (width >= 40rem) {
+    width: 97%;
+  }
+  @media (width >= 64rem) {
+    width: calc(100% - 3rem);
+  }
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -150,11 +165,24 @@
   }
 
   .bg-sweep {
-    background-image: var(--gradient-sweep);
+    background-image: var(--noise-panel), var(--gradient-sweep);
+    background-size: 140px 140px, 100% 100%;
+    background-repeat: repeat, no-repeat;
   }
 
   .bg-hero-sweep {
-    background-image: var(--gradient-hero-sweep);
+    background-image: var(--noise-panel), var(--gradient-hero-sweep);
+    background-size: 140px 140px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+  }
+
+  .bg-card-noise {
+    background-image: var(--noise-card);
+    background-size: 140px 140px;
+  }
+
+  .font-inter {
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   }
 
   .glow-edge {
@@ -601,4 +629,50 @@ html.lenis body {
 
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* Skeleton loaders: a flat block in the surface tone with a soft highlight sweeping across.
+   `.skeleton-light` sits on white sections, `.skeleton-dark` on navy panels. */
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.skeleton-light {
+  background-color: #e8ebed;
+  --skeleton-sheen: rgba(255, 255, 255, 0.75);
+}
+
+.skeleton-dark {
+  background-color: rgba(255, 255, 255, 0.07);
+  --skeleton-sheen: rgba(255, 255, 255, 0.08);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, var(--skeleton-sheen) 50%, transparent 100%);
+  animation: skeleton-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Image placeholders stop shimmering (and fade out) once the image has loaded. */
+.skeleton[data-loaded="true"]::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
 }

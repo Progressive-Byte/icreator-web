@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
     <>
       <section
         aria-label="Privacy policy"
-        className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] overflow-hidden rounded-[24px] bg-navy sm:mt-7 sm:w-[97%]"
+        className="relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] bg-navy sm:mt-7"
       >
         <div
           aria-hidden

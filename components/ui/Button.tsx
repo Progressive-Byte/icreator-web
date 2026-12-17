@@ -22,6 +22,10 @@ const variants: Record<Variant, string> = {
   cta: "btn-glow bg-cta-gradient rounded-lg text-white shadow-[0_8px_12px_-6px_rgba(0,148,255,0.35)] hover:brightness-110",
 };
 
+/** Extra styling of the current Figma CTA button (white stroke + deeper glow). */
+export const FIGMA_CTA_CLASS =
+  "border border-white/[0.3] leading-none shadow-[0_8px_24px_-6px_rgba(0,148,255,0.35)]";
+
 const sizes: Record<Size, string> = {
   md: "h-10 px-5 text-nav",
   lg: "h-12 px-7 text-nav",

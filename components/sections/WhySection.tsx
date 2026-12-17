@@ -20,11 +20,11 @@ const outcomes = [
 export function WhySection() {
   return (
     <section id="about" aria-label="Why iCreator" className="relative isolate overflow-x-clip bg-white">
-      <div className="mx-auto w-[calc(100%-2rem)] pt-20 pb-24 sm:w-[97%] sm:pt-24 lg:pt-[120px] lg:pb-[128px]">
+      <div className="mx-auto w-shell pt-20 pb-24 sm:pt-24 lg:pt-[120px] lg:pb-[128px]">
         <div className="mx-auto flex max-w-[1000px] flex-col items-center px-6 text-center">
           <Reveal offset={40}>
             <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Why iCreator
+              Why <span className="normal-case">i</span>Creator
             </p>
           </Reveal>
 

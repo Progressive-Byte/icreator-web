@@ -1,3 +1,5 @@
+import type { ImageCrop } from "@/lib/image-crop";
+
 export type ServiceTone = "blue" | "magenta" | "green" | "violet" | "orange" | "gold";
 
 export type ServiceEntry = {
@@ -8,7 +10,7 @@ export type ServiceEntry = {
   exploreLabel: string;
   description: string;
   image: string;
-  /** Glass 3D object (1024², black background, rendered with mix-blend-screen). */
+  /** Glass 3D object (1024², transparent PNG). */
   art: string;
   tone: ServiceTone;
   chips: string[];
@@ -16,6 +18,7 @@ export type ServiceEntry = {
     project: string;
     company: string;
     thumb: string;
+    thumbCrop?: ImageCrop;
   };
 };
 
@@ -24,7 +27,7 @@ export const services: ServiceEntry[] = [
     id: "brand-strategy-narrative",
     index: "01",
     title: "Brand strategy & narrative",
-    shortTitle: "Brand strategy & narrative",
+    shortTitle: "Brand strategy",
     exploreLabel: "brand strategy & narrative",
     description:
       "Who your brand is, who it matters to, and how to explain it clearly. We turn complex technology into one story your team can tell.",
@@ -35,7 +38,8 @@ export const services: ServiceEntry[] = [
     recent: {
       project: "New positioning",
       company: "AI infrastructure startup",
-      thumb: "/images/services/recent/brand-strategy-narrative.jpg",
+      thumb: "/images/services/recent/brand-strategy-narrative.png",
+      thumbCrop: { m00: 0.667, m11: 0.889, m02: 0.167, m12: 0.08 },
     },
   },
   {
@@ -53,7 +57,8 @@ export const services: ServiceEntry[] = [
     recent: {
       project: "Launch press",
       company: "SaaS platform",
-      thumb: "/images/services/recent/pr-reputation.jpg",
+      thumb: "/images/services/recent/pr-reputation.png",
+      thumbCrop: { m00: 0.667, m11: 0.889, m02: 0.167, m12: 0.056 },
     },
   },
   {
@@ -72,6 +77,7 @@ export const services: ServiceEntry[] = [
       project: "Product launch",
       company: "Robotics company",
       thumb: "/images/services/recent/event-marketing.jpg",
+      thumbCrop: { m00: 0.667, m11: 0.889, m02: 0.167, m12: 0.056 },
     },
   },
   {
@@ -89,7 +95,8 @@ export const services: ServiceEntry[] = [
     recent: {
       project: "Whitepaper series",
       company: "Hard-tech company",
-      thumb: "/images/services/recent/content-system.jpg",
+      thumb: "/images/services/recent/content-system.png",
+      thumbCrop: { m00: 0.667, m11: 0.889, m02: 0.167, m12: 0.056 },
     },
   },
   {
@@ -107,7 +114,8 @@ export const services: ServiceEntry[] = [
     recent: {
       project: "Brand film",
       company: "AI Agent platform",
-      thumb: "/images/services/recent/visual-motion.jpg",
+      thumb: "/images/services/recent/visual-motion.png",
+      thumbCrop: { m00: 0.52, m11: 0.77, m02: 0.21, m12: 0.11 },
     },
   },
   {
@@ -125,7 +133,8 @@ export const services: ServiceEntry[] = [
     recent: {
       project: "Multi-stage programme",
       company: "Large-model company",
-      thumb: "/images/services/recent/growth-co-creation.jpg",
+      thumb: "/images/services/recent/growth-co-creation.png",
+      thumbCrop: { m00: 0.667, m11: 0.889, m02: 0.167, m12: 0.055 },
     },
   },
 ];
