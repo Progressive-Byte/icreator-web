@@ -1,3 +1,5 @@
+import type { Variants } from "motion/react";
+
 export const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const EASE_OUT_QUINT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const EASE_IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
@@ -16,3 +18,19 @@ export const DURATION = {
   entrance: 1,
   media: 1.5,
 } as const;
+
+/**
+ * The same variants with every transition made instant, for reduced motion.
+ * Keep the states and `initial` the same on server and client (useReducedMotion is null on the
+ * server), and swap only the timing, so hydration markup matches.
+ */
+export function instantVariants(variants: Variants): Variants {
+  return Object.fromEntries(
+    Object.entries(variants).map(([key, value]) => [
+      key,
+      typeof value === "object" && value !== null
+        ? { ...value, transition: { duration: 0 } }
+        : value,
+    ]),
+  ) as Variants;
+}

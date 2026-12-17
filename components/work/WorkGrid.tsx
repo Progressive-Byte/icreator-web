@@ -154,11 +154,15 @@ export function WorkGrid({ projects }: WorkGridProps) {
               <motion.div
                 key={project.slug}
                 layout
-                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.55, ease: EASE_OUT_EXPO, delay: index * 0.05 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.55, ease: EASE_OUT_EXPO, delay: index * 0.05 }
+                }
                 className={project.featured ? "md:col-span-2" : undefined}
               >
                 <ProjectCard project={project} featured={project.featured} priority={index < 2} />

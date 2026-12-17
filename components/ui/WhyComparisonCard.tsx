@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { useRef, type PointerEvent } from "react";
 import { FooterGradient } from "@/components/ui/FooterGradient";
-import { EASE_OUT_QUINT } from "@/lib/motion";
+import { EASE_OUT_QUINT, instantVariants } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type WhyComparisonCardProps = {
@@ -39,6 +39,13 @@ const icon: Variants = {
     opacity: 1,
     transition: { type: "spring", bounce: 0.35, duration: 0.5, delay: 0.12 },
   },
+};
+
+const still = {
+  list: instantVariants(list),
+  row: instantVariants(row),
+  rule: instantVariants(rule),
+  icon: instantVariants(icon),
 };
 
 /** Dark card wave: the footer shader in deep blues only (navy → blue), no light band. */
@@ -125,8 +132,8 @@ export function WhyComparisonCard({
 
       <motion.ul
         className="mt-6 flex flex-1 flex-col"
-        variants={reduceMotion ? undefined : list}
-        initial={reduceMotion ? false : "hidden"}
+        variants={reduceMotion ? still.list : list}
+        initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.3 }}
       >
@@ -160,11 +167,11 @@ function WhyRow({
 }) {
   return (
     <motion.li
-      variants={reduceMotion ? undefined : row}
+      variants={reduceMotion ? still.row : row}
       className="group relative flex flex-1 items-center gap-4 py-4"
     >
       <motion.span
-        variants={reduceMotion ? undefined : icon}
+        variants={reduceMotion ? still.icon : icon}
         className={cn(
           "flex size-[22px] shrink-0 items-center justify-center rounded-full transition-[background-color,box-shadow,scale] duration-300 group-hover:scale-110",
           dark
@@ -202,7 +209,7 @@ function WhyRow({
       {!last ? (
         <motion.span
           aria-hidden
-          variants={reduceMotion ? undefined : rule}
+          variants={reduceMotion ? still.rule : rule}
           className={cn(
             "absolute inset-x-0 bottom-0 h-px origin-left",
             dark ? "bg-white/10" : "bg-ink/10",
