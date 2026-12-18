@@ -5,13 +5,14 @@ const projectSchema = new Schema(
     title: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     summary: { type: String, required: true, trim: true, maxlength: 280 },
-    description: { type: String, default: "" },
+    // Everything the case-study page renders (see ProjectContent in types/content.ts).
     content: { type: Schema.Types.Mixed, default: undefined },
-    tech: { type: [String], default: [] },
     coverImage: { type: String },
+    // Derived from `content` on every save, for search and older readers:
+    // challenge description, card tags, and every case-study image.
+    description: { type: String, default: "" },
+    tech: { type: [String], default: [] },
     images: { type: [String], default: [] },
-    liveUrl: { type: String },
-    repoUrl: { type: String },
     featured: { type: Boolean, default: false, index: true },
     order: { type: Number, default: 0 },
     publishedAt: { type: Date, default: () => new Date() },

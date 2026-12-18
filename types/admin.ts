@@ -1,4 +1,4 @@
-import type { ContactMessage, MessageStatus } from "./content";
+import type { ContactMessage, MessageStatus, ProjectContent } from "./content";
 
 export type AdminUser = {
   _id: string;
@@ -13,17 +13,14 @@ export type AdminLoginResponse = {
   user: AdminUser;
 };
 
+/** A project as the admin API stores it. `content` is partial for records made before it existed. */
 export type ProjectRecord = {
   _id: string;
   title: string;
   slug: string;
   summary: string;
-  description: string;
-  tech: string[];
   coverImage?: string;
-  images: string[];
-  liveUrl?: string;
-  repoUrl?: string;
+  content?: Partial<ProjectContent>;
   featured: boolean;
   order: number;
   publishedAt: string;
@@ -35,15 +32,10 @@ export type ProjectInput = {
   title: string;
   slug?: string;
   summary: string;
-  description?: string;
-  tech?: string[];
-  coverImage?: string;
-  images?: string[];
-  liveUrl?: string;
-  repoUrl?: string;
   featured?: boolean;
   order?: number;
   publishedAt?: string;
+  content: ProjectContent;
 };
 
 export type AdminMessageFilters = {

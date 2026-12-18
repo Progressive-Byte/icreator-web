@@ -10,8 +10,8 @@ import { CaseStudyTestimonial } from "@/components/work/CaseStudyTestimonial";
 import { NextProjectCard } from "@/components/work/NextProjectCard";
 import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
-import { caseStudyDesign, caseStudyNextProject } from "@/lib/content/case-study";
-import { getAllProjects, getProjectBySlug } from "@/lib/data";
+import { getAllProjects, getNextProject, getProjectBySlug } from "@/lib/data";
+import type { Project } from "@/types";
 import { createMetadata } from "@/lib/seo";
 
 export const instant = false;
@@ -43,82 +43,106 @@ export async function generateMetadata({ params }: CaseStudyPageProps): Promise<
 
 export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const { slug } = await params;
-  const data = await getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug);
 
-  if (!data) {
+  if (!project) {
     notFound();
   }
 
-  // The page is fixed to the design; only the hero cover comes from the project's data.
-  const project = { ...caseStudyDesign, cover: data.cover.src ? data.cover : caseStudyDesign.cover };
-  const nextProject = caseStudyNextProject;
+  // Everything below comes from the project's own record (edited in /admin/projects).
+  // Sections an editor left empty are skipped rather than rendered as empty blocks.
+  const nextProject = await getNextProject(project);
+  const hasStory = (story: Pick<Project["challenge"], "title" | "description">) =>
+    Boolean(story.title || story.description);
+  const showOverview = project.facts.length > 0 || project.highlights.length > 0;
+  const showIdea = Boolean(project.idea.quote || project.idea.description || project.idea.steps.length);
+  const showNarrative = hasStory(project.narrative) || project.narrative.media.length > 0;
+  const showLaunch = hasStory(project.launch) || project.launch.media.length > 0;
+  const showWork = Boolean(project.workLead?.src) || showNarrative || showLaunch;
+  const showResults = hasStory(project.results) || project.results.metrics.length > 0;
 
   return (
     <div className="font-inter">
       <CaseStudyHero project={project} />
 
-      <CaseStudyOverview project={project} />
+      {showOverview ? <CaseStudyOverview project={project} /> : null}
 
       <div className="bg-white">
-        <section className="mx-auto w-full max-w-[1296px] px-6 pt-16 pb-20 lg:pt-[72px] lg:pb-[130px]">
-          <CaseStudyHeader
-            lead
-            eyebrow={project.challenge.eyebrow}
-            title={project.challenge.title}
-            description={project.challenge.description}
+        {hasStory(project.challenge) ? (
+          <section className="mx-auto w-full max-w-[1296px] px-6 pt-16 pb-20 lg:pt-[72px] lg:pb-[130px]">
+            <CaseStudyHeader
+              lead
+              eyebrow={project.challenge.eyebrow}
+              title={project.challenge.title}
+              description={project.challenge.description}
+            />
+          </section>
+        ) : null}
+
+        {showIdea ? <CaseStudyIdea project={project} /> : null}
+
+        {showWork ? (
+          <section
+            aria-label="The work"
+            className="mx-auto w-full max-w-[1296px] px-6 pt-16 pb-10 lg:pt-[128px] lg:pb-[64px]"
+          >
+            <div className="flex flex-col gap-16 lg:gap-[96px]">
+              {project.workLead?.src ? (
+                <Reveal
+                  offset={60}
+                  amount={0.15}
+                  className="relative aspect-[16/9] overflow-hidden rounded-[14px] bg-surface lg:aspect-[1248/700]"
+                >
+                  <FigmaImage
+                    src={project.workLead.src}
+                    alt={project.workLead.alt}
+                    crop={project.workLead.crop}
+                    sizes="(min-width: 1280px) 1248px, 94vw"
+                  />
+                </Reveal>
+              ) : null}
+
+              {showNarrative ? (
+                <div className="flex flex-col gap-12">
+                  <CaseStudyHeader
+                    eyebrow={project.narrative.eyebrow}
+                    title={project.narrative.title}
+                    description={project.narrative.description}
+                  />
+                  {project.narrative.media.length > 0 ? (
+                    <CaseStudyMedia media={project.narrative.media} variant="narrative" />
+                  ) : null}
+                </div>
+              ) : null}
+
+              {showLaunch ? (
+                <div className="flex flex-col gap-12">
+                  <CaseStudyHeader
+                    eyebrow={project.launch.eyebrow}
+                    title={project.launch.title}
+                    description={project.launch.description}
+                  />
+                  {project.launch.media.length > 0 ? (
+                    <CaseStudyMedia media={project.launch.media} variant="launch" />
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {showResults ? (
+          <CaseStudyResults
+            project={project}
+            className="pt-16 pb-20 lg:pt-[64px] lg:pb-[128px]"
           />
-        </section>
+        ) : null}
 
-        <CaseStudyIdea project={project} />
+        {project.testimonial.quote ? (
+          <CaseStudyTestimonial testimonial={project.testimonial} />
+        ) : null}
 
-        <section
-          aria-label="The work"
-          className="mx-auto w-full max-w-[1296px] px-6 pt-16 pb-10 lg:pt-[128px] lg:pb-[64px]"
-        >
-          <div className="flex flex-col gap-16 lg:gap-[96px]">
-            {project.workLead?.src ? (
-              <Reveal
-                offset={60}
-                amount={0.15}
-                className="relative aspect-[16/9] overflow-hidden rounded-[14px] bg-surface lg:aspect-[1248/700]"
-              >
-                <FigmaImage
-                  src={project.workLead.src}
-                  alt={project.workLead.alt}
-                  crop={project.workLead.crop}
-                  sizes="(min-width: 1280px) 1248px, 94vw"
-                />
-              </Reveal>
-            ) : null}
-
-            <div className="flex flex-col gap-12">
-              <CaseStudyHeader
-                eyebrow={project.narrative.eyebrow}
-                title={project.narrative.title}
-                description={project.narrative.description}
-              />
-              <CaseStudyMedia media={project.narrative.media} variant="narrative" />
-            </div>
-
-            <div className="flex flex-col gap-12">
-              <CaseStudyHeader
-                eyebrow={project.launch.eyebrow}
-                title={project.launch.title}
-                description={project.launch.description}
-              />
-              <CaseStudyMedia media={project.launch.media} variant="launch" />
-            </div>
-          </div>
-        </section>
-
-        <CaseStudyResults
-          project={project}
-          className="pt-16 pb-20 lg:pt-[64px] lg:pb-[128px]"
-        />
-
-        <CaseStudyTestimonial testimonial={project.testimonial} />
-
-        <NextProjectCard project={nextProject} />
+        {nextProject ? <NextProjectCard project={nextProject} /> : null}
       </div>
     </div>
   );

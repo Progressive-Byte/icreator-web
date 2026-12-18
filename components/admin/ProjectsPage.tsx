@@ -204,6 +204,8 @@ export function ProjectsPage() {
                           </Link>
                           <span className="mt-0.5 block truncate text-[12px] text-white/40">
                             /{project.slug}
+                            {project.content?.sector ? ` · ${project.content.sector}` : ""}
+                            {project.content?.caseType ? ` · ${project.content.caseType}` : ""}
                           </span>
                         </span>
                       </div>

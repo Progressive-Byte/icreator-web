@@ -79,6 +79,15 @@ export type Project = {
   nextProjectSlug: string;
 };
 
+/**
+ * The case-study content an editor manages, stored in the project document's `content` field.
+ * Everything a work card or case-study page renders, apart from the top-level record fields.
+ */
+export type ProjectContent = Omit<
+  Project,
+  "_id" | "slug" | "order" | "featured" | "publishedAt" | "title" | "summary"
+>;
+
 export type Post = {
   _id: string;
   title: string;
