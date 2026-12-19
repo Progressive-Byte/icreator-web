@@ -721,3 +721,77 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* ---------- Landing pages (/landing-page-1, /landing-page-2) ---------- */
+
+@layer components {
+  /* Form + direct-contact cards of landing page 1: two soft radial glows over the
+     indigo-to-cyan sweep on near-black, as in the Figma fill. */
+  .bg-landing-card {
+    background-color: #05070c;
+    background-image:
+      radial-gradient(
+        ellipse 42% 55% at 2% -2%,
+        rgba(18, 12, 106, 0.41) 0%,
+        rgba(18, 12, 106, 0.19) 60%,
+        rgba(18, 12, 106, 0) 100%
+      ),
+      radial-gradient(ellipse 50% 60% at 12% 105%, rgba(31, 91, 255, 0.41) 0%, rgba(31, 91, 255, 0) 100%),
+      linear-gradient(
+        180deg,
+        rgba(42, 31, 214, 0) 32%,
+        rgba(42, 31, 214, 0.275) 58%,
+        rgba(31, 91, 255, 0.55) 84%,
+        rgba(25, 200, 255, 0.55) 100%
+      );
+  }
+
+  /*
+   * Landing page 2 hero. From lg up the 1440 × 514 Figma frame is laid out in frame units
+   * (--u, one Figma pixel), so the composition scales with the viewport and stays exact.
+   * Items set --x / --y / --w / --h in Figma pixels.
+   */
+  .lp2-stage {
+    container-type: inline-size;
+  }
+
+  @media (width >= 64rem) {
+    .lp2-frame {
+      --u: calc(100cqw / 1440);
+      position: relative;
+      height: calc(514 * var(--u));
+    }
+
+    .lp2-at {
+      position: absolute;
+      left: calc(var(--x) * var(--u));
+      top: calc(var(--y) * var(--u));
+      width: calc(var(--w) * var(--u));
+      height: calc(var(--h) * var(--u));
+    }
+
+    .lp2-subtitle {
+      font-size: calc(26.67 * var(--u));
+      line-height: calc(33.318 * var(--u));
+    }
+  }
+
+  /* The stat-card cluster (609 × 375 in Figma), scaled to its own width with --k. */
+  .lp2-cluster {
+    container-type: inline-size;
+  }
+
+  .lp2-cluster-inner {
+    --k: calc(100cqw / 609);
+    position: relative;
+    height: calc(375 * var(--k));
+  }
+
+  .lp2-k {
+    position: absolute;
+    left: calc(var(--x) * var(--k));
+    top: calc(var(--y) * var(--k));
+    width: calc(var(--w) * var(--k));
+    height: calc(var(--h) * var(--k));
+  }
+}
