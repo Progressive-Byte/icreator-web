@@ -4,6 +4,7 @@ import { adminRouter } from "./admin";
 import { getCurrentUser, login, loginLimiter } from "./auth";
 import { contactLimiter, submitContact } from "./contact";
 import { healthCheck } from "./health";
+import { getHomepageContent } from "./homepage";
 import { listPosts, getPost } from "./posts";
 import { getProject, listProjects } from "./projects";
 import { deleteUpload, uploadFiles, uploadImages, uploadLimiter } from "./uploads";
@@ -17,6 +18,7 @@ apiRouter.get("/auth/me", requireAuth, getCurrentUser);
 
 apiRouter.use("/admin", adminRouter);
 
+apiRouter.get("/homepage", getHomepageContent);
 apiRouter.get("/projects", listProjects);
 apiRouter.get("/projects/:slug", getProject);
 apiRouter.get("/posts", listPosts);

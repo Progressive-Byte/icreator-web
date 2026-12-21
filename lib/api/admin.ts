@@ -8,6 +8,8 @@ import type {
   AdminUser,
   ApiResponse,
   ContactMessage,
+  HomepageInput,
+  HomepageRecord,
   MessageStatus,
   Paginated,
   ProjectInput,
@@ -121,6 +123,17 @@ export function getAdminSession() {
 
 export function getAdminStats() {
   return adminRequest<AdminStats>("/admin/stats");
+}
+
+export function getAdminHomepage() {
+  return adminRequest<HomepageRecord>("/admin/homepage");
+}
+
+export function updateAdminHomepage(input: HomepageInput) {
+  return adminRequest<HomepageRecord>("/admin/homepage", {
+    method: "PATCH",
+    body: input,
+  });
 }
 
 export function listAdminMessages(filters: AdminMessageFilters = {}) {

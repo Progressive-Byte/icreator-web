@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
+import { getAdminHomepage, updateAdminHomepage } from "./homepage";
 import {
   deleteMessage,
   getMessage,
@@ -20,6 +21,9 @@ export const adminRouter = Router();
 adminRouter.use(requireAuth);
 
 adminRouter.get("/stats", getStats);
+
+adminRouter.get("/homepage", getAdminHomepage);
+adminRouter.patch("/homepage", updateAdminHomepage);
 
 adminRouter.get("/messages", listMessages);
 adminRouter.get("/messages/:id", getMessage);

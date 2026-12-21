@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderKanban, Inbox, LayoutDashboard, LogOut } from "lucide-react";
+import { FolderKanban, Home, Inbox, LayoutDashboard, LogOut } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,6 +10,7 @@ import { useAdminAuth } from "./AdminAuthProvider";
 
 const navigation = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/homepage", label: "Homepage", icon: Home, exact: false },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
   { href: "/admin/messages", label: "Messages", icon: Inbox, exact: false },
 ];

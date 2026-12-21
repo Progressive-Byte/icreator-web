@@ -115,6 +115,7 @@ From the panel you can manage portfolio projects (create, edit, delete, upload c
 | Method | Route                  | Purpose                    |
 | ------ | ---------------------- | -------------------------- |
 | GET    | `/api/health`          | Service health and uptime  |
+| GET    | `/api/homepage`        | Homepage content (hero, video, reviews) |
 | GET    | `/api/projects`        | List portfolio projects    |
 | GET    | `/api/projects/:slug`  | Single project by slug     |
 | GET    | `/api/posts`           | List published posts       |
@@ -129,7 +130,9 @@ Admin routes require `Authorization: Bearer <token>` from `POST /api/auth/login`
 | ------ | ---------------------------- | -------------------------------- |
 | POST   | `/api/auth/login`            | Email/password login, returns JWT |
 | GET    | `/api/auth/me`               | Current admin user               |
-| GET    | `/api/admin/stats`           | Dashboard counters and recents   |
+| GET    | `/api/admin/stats`           | Dashboard counters and recents     |
+| GET    | `/api/admin/homepage`        | Homepage content for the editor    |
+| PATCH  | `/api/admin/homepage`        | Update homepage content            |
 | GET    | `/api/admin/messages`        | List messages (`status`, `q`, page) |
 | GET    | `/api/admin/messages/:id`    | Single message                   |
 | PATCH  | `/api/admin/messages/:id`    | Set status (`new`/`read`/`archived`) |

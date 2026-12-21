@@ -1,4 +1,4 @@
-import type { ContactMessage, MessageStatus, ProjectContent } from "./content";
+import type { ContactMessage, HomepageContent, MessageStatus, ProjectContent } from "./content";
 
 export type AdminUser = {
   _id: string;
@@ -50,6 +50,13 @@ export type AdminProjectFilters = {
   page?: number;
   pageSize?: number;
 };
+
+export type HomepageRecord = {
+  content: HomepageContent;
+  updatedAt: string | null;
+};
+
+export type HomepageInput = HomepageContent;
 
 export type AdminStats = {
   messages: { total: number; new: number; read: number; archived: number };

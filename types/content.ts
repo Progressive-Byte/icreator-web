@@ -88,6 +88,39 @@ export type ProjectContent = Omit<
   "_id" | "slug" | "order" | "featured" | "publishedAt" | "title" | "summary"
 >;
 
+export type HomepageReview = {
+  quote: string;
+  rating: number;
+  name: string;
+  role: string;
+  image?: ProjectMedia;
+};
+
+export type HomepageContent = {
+  hero: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+    buttonLabel: string;
+    buttonHref: string;
+    gallery: {
+      rowOne: ProjectMedia[];
+      rowTwo: ProjectMedia[];
+    };
+  };
+  video: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    videoUrl: string;
+    cover: ProjectMedia;
+  };
+  reviews: {
+    items: HomepageReview[];
+  };
+};
+
 export type Post = {
   _id: string;
   title: string;
