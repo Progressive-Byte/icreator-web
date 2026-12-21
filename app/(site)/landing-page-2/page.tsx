@@ -13,8 +13,7 @@ export const metadata = createMetadata({
 
 export default function LandingPageTwo() {
   return (
-    // The Figma frames are set in Inter, like the other designed pages.
-    <div className="font-inter">
+    <div>
       <LandingTwoHero />
       <LandingTwoEnquiry />
       <LandingTwoMoments />

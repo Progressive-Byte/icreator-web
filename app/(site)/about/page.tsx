@@ -19,7 +19,7 @@ export const metadata: Metadata = createMetadata({
 
 export default function AboutPage() {
   return (
-    <div className="font-inter">
+    <div>
       <AboutHero />
       <WhoWeAreSection />
       <BeliefsSection />

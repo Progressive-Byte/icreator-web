@@ -18,7 +18,7 @@ export const metadata: Metadata = createMetadata({
 export default function ServicesPage() {
   return (
     <>
-      <div className="font-inter">
+      <div>
         <ServicesHero />
 
       <section aria-label="Service areas" className="bg-white pt-24 pb-24 sm:pt-28 sm:pb-28 lg:pt-32 lg:pb-32">

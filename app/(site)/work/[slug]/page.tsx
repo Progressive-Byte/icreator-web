@@ -62,7 +62,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const showResults = hasStory(project.results) || project.results.metrics.length > 0;
 
   return (
-    <div className="font-inter">
+    <div>
       <CaseStudyHero project={project} />
 
       {showOverview ? <CaseStudyOverview project={project} /> : null}

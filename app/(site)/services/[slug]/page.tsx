@@ -85,7 +85,7 @@ async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
   const projects = await getAllProjects();
 
   return (
-    <div className="font-inter">
+    <div>
       <ServiceDetailHero service={service} detail={detail} />
 
       <StatementPoints

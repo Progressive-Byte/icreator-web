@@ -33,7 +33,7 @@ export function SiteHeader() {
     (link.href === pathname || (link.href !== "/" && pathname.startsWith(`${link.href}/`)));
 
   return (
-    <header className="font-inter fixed inset-x-0 top-4 z-50 sm:top-6">
+    <header className="fixed inset-x-0 top-4 z-50 sm:top-6">
       <motion.div
         data-reveal
         initial={{ y: -150, opacity: 0 }}
