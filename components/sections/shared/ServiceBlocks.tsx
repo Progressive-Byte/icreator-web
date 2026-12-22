@@ -6,9 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { FigmaImage } from "@/components/ui/FigmaImage";
 import { serviceSurfaces } from "@/components/ui/service-surfaces";
 import type { ServiceCase } from "@/lib/content/service-details";
-import { services, type ServiceEntry } from "@/lib/content/services";
 import { cn } from "@/lib/utils";
-import type { Project } from "@/types";
+import type { Project, ServiceEntry } from "@/types";
 import { SectionIntro, twoLine } from "./primitives";
 
 /** Dark tone card with the glass object, shared by service heroes, About and Pairs-well-with. */
@@ -64,10 +63,12 @@ export type PairNote = { id: string; description: string };
 export function PairsWellWith({
   note,
   pairs,
+  services,
   className,
 }: {
   note: string;
   pairs: PairNote[];
+  services: ServiceEntry[];
   className?: string;
 }) {
   const cards = pairs

@@ -4,16 +4,21 @@ import type {
   AdminLoginResponse,
   AdminMessageFilters,
   AdminProjectFilters,
+  AdminServiceFilters,
   AdminStats,
   AdminUser,
   ApiResponse,
   ContactMessage,
   HomepageInput,
   HomepageRecord,
+  HowWeWorkInput,
+  HowWeWorkRecord,
   MessageStatus,
   Paginated,
   ProjectInput,
   ProjectRecord,
+  ServiceInput,
+  ServiceRecord,
   UploadedImage,
 } from "@/types";
 import { getApiUrl } from "./base";
@@ -136,6 +141,17 @@ export function updateAdminHomepage(input: HomepageInput) {
   });
 }
 
+export function getAdminHowWeWork() {
+  return adminRequest<HowWeWorkRecord>("/admin/how-we-work");
+}
+
+export function updateAdminHowWeWork(input: HowWeWorkInput) {
+  return adminRequest<HowWeWorkRecord>("/admin/how-we-work", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
 export function listAdminMessages(filters: AdminMessageFilters = {}) {
   const status = filters.status && filters.status !== "all" ? filters.status : undefined;
   return adminRequest<Paginated<ContactMessage>>(
@@ -190,6 +206,35 @@ export function updateAdminProject(id: string, input: Partial<ProjectInput>) {
 
 export function deleteAdminProject(id: string) {
   return adminRequest<{ id: string }>(`/admin/projects/${id}`, { method: "DELETE" });
+}
+
+export function listAdminServices(filters: AdminServiceFilters = {}) {
+  return adminRequest<Paginated<ServiceRecord>>(
+    `/admin/services${toQuery({
+      q: filters.q?.trim(),
+      page: filters.page,
+      pageSize: filters.pageSize,
+    })}`,
+  );
+}
+
+export function getAdminService(id: string) {
+  return adminRequest<ServiceRecord>(`/admin/services/${id}`);
+}
+
+export function createAdminService(input: ServiceInput) {
+  return adminRequest<ServiceRecord>("/admin/services", { method: "POST", body: input });
+}
+
+export function updateAdminService(id: string, input: Partial<ServiceInput>) {
+  return adminRequest<ServiceRecord>(`/admin/services/${id}`, {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function deleteAdminService(id: string) {
+  return adminRequest<{ id: string }>(`/admin/services/${id}`, { method: "DELETE" });
 }
 
 export function uploadAdminImages(files: File[]) {

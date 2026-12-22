@@ -121,6 +121,284 @@ export type HomepageContent = {
   };
 };
 
+export const serviceTones = ["blue", "magenta", "green", "violet", "orange", "gold"] as const;
+
+export type ServiceTone = (typeof serviceTones)[number];
+
+export type ServiceRecent = {
+  project: string;
+  company: string;
+  thumb: string;
+  thumbCrop?: ImageCrop;
+};
+
+export type ServiceEntry = {
+  id: string;
+  index: string;
+  title: string;
+  shortTitle: string;
+  exploreLabel: string;
+  description: string;
+  image: string;
+  /** Glass 3D object (1024², transparent PNG). */
+  art: string;
+  tone: ServiceTone;
+  chips: string[];
+  recent: ServiceRecent;
+};
+
+export type Situation = {
+  title: string;
+  description: string;
+  suggest: string[];
+};
+
+export type WorkModel = {
+  index: string;
+  title: string;
+  description: string;
+  note: string;
+  core?: boolean;
+};
+
+export type FaqEntry = {
+  question: string;
+  answer: string;
+};
+
+/** A point/card inside a service detail page; `image` is optional. */
+export type DetailPoint = {
+  title: string;
+  description: string;
+  image?: string;
+  crop?: ImageCrop;
+};
+
+export type DetailFaq = { question: string; answer: string };
+
+type ColumnCards = {
+  kind: "types";
+  eyebrow: string;
+  title: [string, string];
+  stats: { value: string; label: string }[];
+  items: DetailPoint[];
+};
+
+export type ServiceFeature =
+  | {
+      kind: "moments";
+      eyebrow: string;
+      title: [string, string];
+      items: (DetailPoint & { image: string; crop?: ImageCrop })[];
+    }
+  | {
+      kind: "channels";
+      eyebrow: string;
+      title: [string, string];
+      groups: { title: string; caption: string; tags: string[]; image?: string }[];
+      stats: { value: string; label: string }[];
+    }
+  | ColumnCards
+  | {
+      kind: "system";
+      eyebrow: string;
+      title: [string, string];
+    }
+  | {
+      kind: "situations";
+      eyebrow: string;
+      title: [string, string];
+      copy: string;
+      items: {
+        title: string;
+        description: string;
+        includes: string[];
+        badge?: string;
+        featured?: boolean;
+      }[];
+    };
+
+export type ServiceCase = {
+  company: string;
+  title: string;
+  tags: string[];
+  result: string;
+  image: string;
+  crop?: ImageCrop;
+  alt: string;
+};
+
+export type ServiceDetail = {
+  /** Matches the service slug. */
+  id: string;
+  /** Category used to pull matching cases from the projects API. */
+  workCategory: string;
+  pill: string;
+  hero: {
+    title: [string, string];
+    copy: string;
+    primary: string;
+    secondary: string;
+    facts: [{ value: string; label: string }, { value: string; label: string }];
+    /** Optional larger art (event art is drawn at 450px in Figma). */
+    artSize?: number;
+  };
+  why: { statement: string; muted: string; points: DetailPoint[]; maxWidth?: number };
+  included: { copy: string; items: string[] };
+  feature: ServiceFeature;
+  process: { title: [string, string]; pill: string; steps: DetailPoint[] };
+  selectedWork: {
+    title: [string, string];
+    linkLabel: string;
+    limit?: number;
+    cases?: ServiceCase[];
+  };
+  testimonial: { lead: string; highlight: string; name: string; role: string };
+  faqs: DetailFaq[];
+  pairs: { note: string; items: { id: string; description: string }[] };
+  consult: {
+    title: [string, string];
+    copy: string;
+    service: string;
+    button: string;
+    introWidth: number;
+    gap: number;
+  };
+};
+
+export type ServiceDetailContent = Omit<ServiceDetail, "id">;
+
+export type ServiceRecord = {
+  _id: string;
+  slug: string;
+  order: number;
+  title: string;
+  shortTitle: string;
+  exploreLabel: string;
+  description: string;
+  art: string;
+  tone: ServiceTone;
+  chips: string[];
+  recent: ServiceRecent;
+  content: ServiceDetailContent;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type HowWeWorkPlanContent = {
+  name: string;
+  price: string;
+  priceNote: string;
+  description: string;
+  includes: string[];
+  cta: string;
+  core?: boolean;
+  badge?: string;
+};
+
+export type HowWeWorkAllianceSideContent = {
+  title: string;
+  caption: string;
+  image: ProjectMedia;
+  tags: string[];
+};
+
+export type HowWeWorkStatContent = {
+  value: string;
+  label: string;
+};
+
+export type HowWeWorkStepContent = {
+  title: string;
+  description: string;
+};
+
+export type HowWeWorkResponsePointContent = {
+  label?: string;
+  title: string;
+  description: string;
+  image?: ProjectMedia;
+};
+
+export type HowWeWorkFaqContent = {
+  question: string;
+  answer: string;
+};
+
+export type HowWeWorkContent = {
+  hero: {
+    heading: string;
+    accent: string;
+    copy: string;
+    linkLabel: string;
+    linkHref: string;
+    artLeft: ProjectMedia;
+    artRight: ProjectMedia;
+  };
+  plans: {
+    navLabel: string;
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    copy: string;
+    items: HowWeWorkPlanContent[];
+  };
+  alliance: {
+    navLabel: string;
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    sides: HowWeWorkAllianceSideContent[];
+    stats: HowWeWorkStatContent[];
+  };
+  process: {
+    navLabel: string;
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    pill: string;
+    steps: HowWeWorkStepContent[];
+  };
+  growCare: {
+    navLabel: string;
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    stats: HowWeWorkStatContent[];
+    image: ProjectMedia;
+    steps: HowWeWorkStepContent[];
+  };
+  response: {
+    navLabel: string;
+    statement: string;
+    muted: string;
+    points: HowWeWorkResponsePointContent[];
+  };
+  languages: {
+    navLabel: string;
+    heading: string;
+    accent: string;
+    image: ProjectMedia;
+    items: string[];
+    ctaLabel: string;
+    ctaHref: string;
+  };
+  faq: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    copy: string;
+    items: HowWeWorkFaqContent[];
+  };
+  consult: {
+    heading: string;
+    accent: string;
+    copy: string;
+    service: string;
+    button: string;
+  };
+};
+
 export type Post = {
   _id: string;
   title: string;

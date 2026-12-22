@@ -1,4 +1,13 @@
-import type { ContactMessage, HomepageContent, MessageStatus, ProjectContent } from "./content";
+import type {
+  ContactMessage,
+  HomepageContent,
+  HowWeWorkContent,
+  MessageStatus,
+  ProjectContent,
+  ServiceDetailContent,
+  ServiceRecent,
+  ServiceTone,
+} from "./content";
 
 export type AdminUser = {
   _id: string;
@@ -57,6 +66,33 @@ export type HomepageRecord = {
 };
 
 export type HomepageInput = HomepageContent;
+
+export type HowWeWorkRecord = {
+  content: HowWeWorkContent;
+  updatedAt: string | null;
+};
+
+export type HowWeWorkInput = HowWeWorkContent;
+
+export type AdminServiceFilters = {
+  q?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type ServiceInput = {
+  slug?: string;
+  order?: number;
+  title: string;
+  shortTitle: string;
+  exploreLabel: string;
+  description: string;
+  art: string;
+  tone: ServiceTone;
+  chips: string[];
+  recent: ServiceRecent;
+  content: ServiceDetailContent;
+};
 
 export type AdminStats = {
   messages: { total: number; new: number; read: number; archived: number };

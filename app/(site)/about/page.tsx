@@ -8,6 +8,7 @@ import {
 } from "@/components/sections/about/AboutSections";
 import { OfficesSection } from "@/components/sections/contact/OfficesSection";
 import { WhoWeServe } from "@/components/sections/shared/WhoWeServe";
+import { getServiceEntries } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -17,13 +18,15 @@ export const metadata: Metadata = createMetadata({
   path: "/about",
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const services = await getServiceEntries();
+
   return (
     <div>
       <AboutHero />
       <WhoWeAreSection />
       <BeliefsSection />
-      <ServiceAreasSection />
+      <ServiceAreasSection services={services} />
       <TeamSection />
       <OfficesSection className="mt-0" />
       <WhoWeServe

@@ -9,34 +9,25 @@ import {
 } from "@/components/sections/shared/primitives";
 import { buttonStyles } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
-import {
-  allianceSides,
-  allianceStats,
-  growCareImage,
-  growCareStats,
-  growCareSteps,
-  languages,
-  languagesImage,
-  plans,
-} from "@/lib/content/how-we-work";
 import { cn } from "@/lib/utils";
+import type { HowWeWorkContent } from "@/types";
 
 const inner =
   "mx-auto flex w-shell flex-col gap-12 px-2 py-24 sm:px-8 lg:gap-16 lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-32";
 
-export function PlansSection() {
+export function PlansSection({ content }: { content: HowWeWorkContent["plans"] }) {
   return (
     <section id="plans" aria-label="Plans" className="scroll-mt-28 bg-white">
       <div className={inner}>
         <SectionIntro
-          eyebrow="Plans"
-          title={twoLine("Start with a plan,", "grow into co-creation.")}
-          copy="Reference fees. Currency, taxes, payment terms and scope are confirmed in your formal quotation. Team size describes the scale of collaboration, not full-time on-site staff."
+          eyebrow={content.eyebrow}
+          title={twoLine(content.heading, content.accent)}
+          copy={content.copy}
           align="center"
         />
 
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {plans.map((plan, index) => (
+          {content.items.map((plan, index) => (
             <li key={plan.name}>
               <Reveal offset={50} delay={0.05 * index} className="h-full">
                 <article
@@ -166,18 +157,18 @@ function BigStats({
   );
 }
 
-export function AllianceTeamSection() {
+export function AllianceTeamSection({ content }: { content: HowWeWorkContent["alliance"] }) {
   return (
     <section id="alliance-team" aria-label="Alliance Team" className="scroll-mt-28 bg-white">
       <div className={cn(inner, "pt-0 lg:pt-8")}>
         <SectionIntro
-          eyebrow="Alliance Team"
-          title={twoLine("One contact on each side,", "a fixed team in between.")}
+          eyebrow={content.eyebrow}
+          title={twoLine(content.heading, content.accent)}
           align="center"
         />
 
         <div className="grid gap-4 md:grid-cols-2">
-          {allianceSides.map((side, index) => (
+          {content.sides.map((side, index) => (
             <Reveal key={side.title} offset={50} delay={0.06 * index} className="h-full">
               <article className="flex h-full flex-col overflow-hidden rounded-[14px] bg-[#f3f6f9]">
                 <div className="relative h-[220px] w-full shrink-0 sm:h-[280px]">
@@ -209,24 +200,24 @@ export function AllianceTeamSection() {
           ))}
         </div>
 
-        <BigStats stats={allianceStats} />
+        <BigStats stats={content.stats} />
       </div>
     </section>
   );
 }
 
-export function GrowCareSection() {
+export function GrowCareSection({ content }: { content: HowWeWorkContent["growCare"] }) {
   return (
     <section id="grow-care" aria-label="GROW-CARE delivery loop" className="scroll-mt-28 bg-white">
       <div className={inner}>
         <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
           <div className="flex min-w-0 flex-1 flex-col gap-10">
             <SectionIntro
-              eyebrow="GROW-CARE delivery loop"
-              title={twoLine("Six steps,", "every stage.")}
+              eyebrow={content.eyebrow}
+              title={twoLine(content.heading, content.accent)}
               accentClassName="text-navy"
             />
-            <BigStats stats={growCareStats} size="md" />
+            <BigStats stats={content.stats} size="md" />
           </div>
           <Reveal
             offset={40}
@@ -234,8 +225,8 @@ export function GrowCareSection() {
             className="relative h-[240px] shrink-0 overflow-hidden rounded-[14px] sm:h-[320px] lg:h-auto lg:w-[352px]"
           >
             <Image
-              src={growCareImage.src}
-              alt={growCareImage.alt}
+              src={content.image.src}
+              alt={content.image.alt}
               fill
               sizes="(min-width: 1024px) 352px, 94vw"
               className="object-cover"
@@ -244,7 +235,7 @@ export function GrowCareSection() {
         </div>
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {growCareSteps.map((step, index) => (
+          {content.steps.map((step, index) => (
             <li key={step.title}>
               <Reveal offset={40} delay={0.04 * index} className="h-full">
                 <article className="flex h-full flex-col gap-3 rounded-[14px] bg-[#f3f6f9] p-8 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none">
@@ -265,12 +256,12 @@ export function GrowCareSection() {
   );
 }
 
-export function LanguagesSection() {
+export function LanguagesSection({ content }: { content: HowWeWorkContent["languages"] }) {
   return (
     <section id="languages" aria-label="Languages" className="scroll-mt-28 bg-white">
       <div className={cn(inner, "items-center pt-8 lg:gap-14 lg:pt-8")}>
         <SectionIntro
-          title={twoLine("Nine working languages,", "one fixed team.")}
+          title={twoLine(content.heading, content.accent)}
           align="center"
         />
         <Reveal
@@ -279,8 +270,8 @@ export function LanguagesSection() {
           className="relative h-[260px] w-full overflow-hidden rounded-[14px] sm:h-[360px] lg:h-[480px]"
         >
           <Image
-            src={languagesImage.src}
-            alt={languagesImage.alt}
+            src={content.image.src}
+            alt={content.image.alt}
             fill
             sizes="(min-width: 1440px) 1248px, 94vw"
             className="object-cover"
@@ -288,7 +279,7 @@ export function LanguagesSection() {
         </Reveal>
         <Reveal offset={40} delay={0.1}>
           <ul className="flex max-w-[820px] flex-wrap justify-center gap-2.5">
-            {languages.map((language) => (
+            {content.items.map((language) => (
               <li
                 key={language}
                 className="rounded-full bg-[#f3f6f9] px-[18px] py-2.5 text-[15px] font-medium leading-none text-navy"
@@ -300,13 +291,13 @@ export function LanguagesSection() {
         </Reveal>
         <Reveal offset={30} delay={0.2}>
           <Link
-            href="#book"
+            href={content.ctaHref}
             className={buttonStyles({
               variant: "cta",
               className: "h-[46px] px-[22px] text-[15px] font-semibold",
             })}
           >
-            Ask about your language
+            {content.ctaLabel}
           </Link>
         </Reveal>
       </div>

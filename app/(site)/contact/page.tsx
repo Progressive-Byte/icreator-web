@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ContactFaq } from "@/components/sections/contact/ContactFaq";
 import { ContactHero } from "@/components/sections/contact/ContactHero";
 import { OfficesSection } from "@/components/sections/contact/OfficesSection";
+import { toServiceOptions } from "@/lib/content/services-content";
+import { getServiceEntries } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -11,10 +13,13 @@ export const metadata: Metadata = createMetadata({
   path: "/contact",
 });
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const services = await getServiceEntries();
+  const serviceOptions = toServiceOptions(services);
+
   return (
     <>
-      <ContactHero />
+      <ContactHero serviceOptions={serviceOptions} />
       <OfficesSection />
       <ContactFaq />
     </>

@@ -1,6 +1,14 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
 import { getAdminHomepage, updateAdminHomepage } from "./homepage";
+import { getAdminHowWeWork, updateAdminHowWeWork } from "./how-we-work";
+import {
+  createService,
+  deleteService,
+  getAdminService,
+  listAdminServices,
+  updateService,
+} from "./services";
 import {
   deleteMessage,
   getMessage,
@@ -24,6 +32,15 @@ adminRouter.get("/stats", getStats);
 
 adminRouter.get("/homepage", getAdminHomepage);
 adminRouter.patch("/homepage", updateAdminHomepage);
+
+adminRouter.get("/how-we-work", getAdminHowWeWork);
+adminRouter.patch("/how-we-work", updateAdminHowWeWork);
+
+adminRouter.get("/services", listAdminServices);
+adminRouter.get("/services/:id", getAdminService);
+adminRouter.post("/services", createService);
+adminRouter.patch("/services/:id", updateService);
+adminRouter.delete("/services/:id", deleteService);
 
 adminRouter.get("/messages", listMessages);
 adminRouter.get("/messages/:id", getMessage);

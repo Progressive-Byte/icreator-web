@@ -1,52 +1,9 @@
 import { Reveal } from "@/components/ui/Reveal";
-import { ServiceShowcaseCard, type ServiceTone } from "@/components/ui/ServiceShowcaseCard";
+import { ServiceShowcaseCard } from "@/components/ui/ServiceShowcaseCard";
 import { TextReveal } from "@/components/ui/TextReveal";
+import type { ServiceEntry } from "@/types";
 
-const services: Array<{
-  title: string;
-  image: string;
-  chips: string[];
-  tone: ServiceTone;
-}> = [
-  {
-    title: "Brand strategy & narrative",
-    image: "/images/services/brand-strategy-art.png",
-    chips: ["Positioning", "Value proposition", "Messaging house", "Brand story"],
-    tone: "blue",
-  },
-  {
-    title: "PR & reputation",
-    image: "/images/services/pr-reputation-art.png",
-    chips: ["Media relations", "Expert viewpoints", "Interviews", "Risk preparation"],
-    tone: "magenta",
-  },
-  {
-    title: "Event marketing",
-    image: "/images/services/event-marketing-art.png",
-    chips: ["Launches", "Summits", "Roadshows", "Online events"],
-    tone: "green",
-  },
-  {
-    title: "Content system",
-    image: "/images/services/content-system-art.png",
-    chips: ["Content pillars", "Whitepapers", "Executive content", "Social"],
-    tone: "violet",
-  },
-  {
-    title: "Visual & motion",
-    image: "/images/services/visual-motion-art.png",
-    chips: ["VI", "Product demos", "Brand films", "Stage visuals"],
-    tone: "orange",
-  },
-  {
-    title: "Growth co-creation",
-    image: "/images/services/growth-co-creation-art.png",
-    chips: ["Diagnosis", "Module mix", "Pilot execution", "Stage reviews"],
-    tone: "gold",
-  },
-];
-
-export function ServicesSection() {
+export function ServicesSection({ services }: { services: ServiceEntry[] }) {
   return (
     <section id="services" aria-label="Services" className="relative isolate">
       <div className="bg-sweep mx-auto w-shell rounded-[24px] pt-20 pb-24 sm:pt-28 lg:pt-[132px] lg:pb-32">
@@ -79,7 +36,14 @@ export function ServicesSection() {
 
         <div className="mx-auto mt-8 w-full max-w-[1262px] px-4 sm:px-0 lg:mt-12 lg:px-10">
           {services.map((service, index) => (
-            <ServiceShowcaseCard key={service.title} {...service} index={index} />
+            <ServiceShowcaseCard
+              key={service.id}
+              title={service.title}
+              image={service.art}
+              chips={service.chips}
+              tone={service.tone}
+              index={index}
+            />
           ))}
         </div>
       </div>

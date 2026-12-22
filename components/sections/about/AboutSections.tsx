@@ -16,8 +16,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { darkCardStyle, serviceSurfaces } from "@/components/ui/service-surfaces";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { beliefs, serviceAreaNotes, team, whoWeAreStats } from "@/lib/content/about";
-import { services } from "@/lib/content/services";
 import { cn } from "@/lib/utils";
+import type { ServiceEntry } from "@/types";
 
 const inner =
   "mx-auto flex w-shell flex-col px-2 sm:px-8 lg:px-[max(72px,calc((100%_-_1296px)/2))]";
@@ -177,7 +177,7 @@ export function BeliefsSection() {
   );
 }
 
-export function ServiceAreasSection() {
+export function ServiceAreasSection({ services }: { services: ServiceEntry[] }) {
   return (
     <section aria-label="What we do" className="bg-white">
       <div className={cn(inner, "gap-14 pt-24 pb-12 lg:pt-32 lg:pb-16")}>
@@ -232,7 +232,7 @@ export function ServiceAreasSection() {
                           : service.title}
                     </h3>
                     <p className="text-[14px] leading-[1.45] text-ink-soft">
-                      {serviceAreaNotes[service.id]}
+                      {serviceAreaNotes[service.id] ?? service.description}
                     </p>
                   </div>
                 </Link>

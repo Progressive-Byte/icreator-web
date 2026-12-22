@@ -5,8 +5,10 @@ import { getCurrentUser, login, loginLimiter } from "./auth";
 import { contactLimiter, submitContact } from "./contact";
 import { healthCheck } from "./health";
 import { getHomepageContent } from "./homepage";
+import { getHowWeWorkContent } from "./how-we-work";
 import { listPosts, getPost } from "./posts";
 import { getProject, listProjects } from "./projects";
+import { getService, listServices } from "./services";
 import { deleteUpload, uploadFiles, uploadImages, uploadLimiter } from "./uploads";
 
 export const apiRouter = Router();
@@ -19,6 +21,9 @@ apiRouter.get("/auth/me", requireAuth, getCurrentUser);
 apiRouter.use("/admin", adminRouter);
 
 apiRouter.get("/homepage", getHomepageContent);
+apiRouter.get("/how-we-work", getHowWeWorkContent);
+apiRouter.get("/services", listServices);
+apiRouter.get("/services/:slug", getService);
 apiRouter.get("/projects", listProjects);
 apiRouter.get("/projects/:slug", getProject);
 apiRouter.get("/posts", listPosts);

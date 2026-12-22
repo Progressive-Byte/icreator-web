@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { services } from "@/lib/content/services";
+import { getServiceEntries } from "@/lib/data";
 import { siteConfig } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const services = await getServiceEntries();
   const page = (
     path: string,
     priority: number,

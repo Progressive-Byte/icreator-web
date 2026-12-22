@@ -18,12 +18,8 @@ import {
   PairsWellWith,
   SelectedWork,
 } from "@/components/sections/shared/ServiceBlocks";
-import { getAllProjects } from "@/lib/data";
-import {
-  getServiceDetail,
-  serviceDetails,
-} from "@/lib/content/service-details";
-import { services } from "@/lib/content/services";
+import { serviceDetails } from "@/lib/content/service-details";
+import { getAllProjects, getServicePageData } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 type ServiceDetailPageProps = {
@@ -34,19 +30,13 @@ export function generateStaticParams() {
   return serviceDetails.map((detail) => ({ slug: detail.id }));
 }
 
-function resolve(slug: string) {
-  const service = services.find((item) => item.id === slug);
-  const detail = getServiceDetail(slug);
-  return service && detail ? { service, detail } : null;
-}
-
 export async function generateMetadata({
   params,
 }: ServiceDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const match = resolve(slug);
+  const data = await getServicePageData(slug);
 
-  if (!match) {
+  if (!data) {
     return createMetadata({
       title: "Service not found",
       path: `/services/${slug}`,
@@ -55,8 +45,8 @@ export async function generateMetadata({
   }
 
   return createMetadata({
-    title: match.service.title,
-    description: match.detail.hero.copy,
+    title: data.entry.title,
+    description: data.detail.hero.copy,
     path: `/services/${slug}`,
   });
 }
@@ -75,13 +65,13 @@ export default function ServiceDetailPage({ params }: ServiceDetailPageProps) {
 
 async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
   const { slug } = await params;
-  const match = resolve(slug);
+  const data = await getServicePageData(slug);
 
-  if (!match) {
+  if (!data) {
     notFound();
   }
 
-  const { service, detail } = match;
+  const { entry: service, detail, entries: services, serviceOptions } = data;
   const projects = await getAllProjects();
 
   return (
@@ -121,12 +111,13 @@ async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
 
       <FaqBlock faqs={detail.faqs} padBottom="lg" />
 
-      <PairsWellWith note={detail.pairs.note} pairs={detail.pairs.items} />
+      <PairsWellWith note={detail.pairs.note} pairs={detail.pairs.items} services={services} />
 
       <BookConsultSection
         title={detail.consult.title}
         copy={detail.consult.copy}
         service={detail.consult.service}
+        serviceOptions={serviceOptions}
         submitLabel={detail.consult.button}
         introWidth={detail.consult.introWidth}
         gap={detail.consult.gap}

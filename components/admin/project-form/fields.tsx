@@ -504,6 +504,7 @@ export function ImageField({
   value,
   onChange,
   required,
+  showAlt = true,
   onUploadingChange,
   onError,
   previewClassName = "aspect-[16/9] w-40",
@@ -513,6 +514,7 @@ export function ImageField({
   value: ProjectMedia;
   onChange: (value: ProjectMedia) => void;
   required?: boolean;
+  showAlt?: boolean;
   previewClassName?: string;
 } & UploadState) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -570,15 +572,17 @@ export function ImageField({
             placeholder="https://res.cloudinary.com/… or /images/…"
             aria-label={`${label} URL`}
           />
-          <input
-            id={altId}
-            value={value.alt}
-            onChange={(event) => onChange({ ...value, alt: event.target.value })}
-            className={adminInput}
-            maxLength={300}
-            placeholder="Alt text: what the image shows"
-            aria-label={`${label} alt text`}
-          />
+          {showAlt ? (
+            <input
+              id={altId}
+              value={value.alt}
+              onChange={(event) => onChange({ ...value, alt: event.target.value })}
+              className={adminInput}
+              maxLength={300}
+              placeholder="Alt text: what the image shows"
+              aria-label={`${label} alt text`}
+            />
+          ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
