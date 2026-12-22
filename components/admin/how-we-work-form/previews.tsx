@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye } from "lucide-react";
+import { howWeWorkHeroArt } from "@/lib/content/how-we-work-content";
 import { cn } from "@/lib/utils";
 import type { HowWeWorkContent } from "@/types";
 
@@ -106,20 +107,18 @@ function HeroPreviewBody({ content }: { content: HowWeWorkContent }) {
         {content.hero.linkLabel || "Link label"}
       </span>
 
-      {content.hero.artLeft.src.trim() || content.hero.artRight.src.trim() ? (
-        <div className="mt-4 flex items-center justify-center gap-4">
-          <PreviewImage
-            src={content.hero.artLeft.src}
-            alt={content.hero.artLeft.alt}
-            className="size-10 object-contain mix-blend-screen"
-          />
-          <PreviewImage
-            src={content.hero.artRight.src}
-            alt={content.hero.artRight.alt}
-            className="size-10 object-contain mix-blend-screen"
-          />
-        </div>
-      ) : null}
+      <div className="mt-4 flex items-center justify-center gap-4">
+        <PreviewImage
+          src={howWeWorkHeroArt.left.src}
+          alt=""
+          className="size-10 object-contain mix-blend-screen"
+        />
+        <PreviewImage
+          src={howWeWorkHeroArt.right.src}
+          alt=""
+          className="size-10 object-contain mix-blend-screen"
+        />
+      </div>
     </div>
   );
 }

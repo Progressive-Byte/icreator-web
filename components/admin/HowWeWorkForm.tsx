@@ -340,29 +340,6 @@ export function HowWeWorkForm() {
                 hint="Anchor (#book), path (/services) or full URL."
               />
             </Row>
-            <Row>
-              <ImageField
-                label="Left artwork"
-                required
-                showAlt={false}
-                value={form.hero.artLeft}
-                onChange={(artLeft) => updateHero("artLeft", artLeft)}
-                onUploadingChange={uploadHandlers.onUploadingChange}
-                onError={uploadHandlers.onError}
-                previewClassName="aspect-square w-24"
-                hint="Shown beside the hero copy on wide screens."
-              />
-              <ImageField
-                label="Right artwork"
-                required
-                showAlt={false}
-                value={form.hero.artRight}
-                onChange={(artRight) => updateHero("artRight", artRight)}
-                onUploadingChange={uploadHandlers.onUploadingChange}
-                onError={uploadHandlers.onError}
-                previewClassName="aspect-square w-24"
-              />
-            </Row>
           </Section>
 
           <Section

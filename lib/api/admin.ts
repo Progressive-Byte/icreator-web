@@ -17,6 +17,8 @@ import type {
   HowWeWorkRecord,
   MessageStatus,
   Paginated,
+  PrefooterInput,
+  PrefooterRecord,
   ProjectInput,
   ProjectRecord,
   ServiceInput,
@@ -160,6 +162,17 @@ export function getAdminAbout() {
 
 export function updateAdminAbout(input: AboutInput) {
   return adminRequest<AboutRecord>("/admin/about", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function getAdminPrefooter() {
+  return adminRequest<PrefooterRecord>("/admin/prefooter");
+}
+
+export function updateAdminPrefooter(input: PrefooterInput) {
+  return adminRequest<PrefooterRecord>("/admin/prefooter", {
     method: "PATCH",
     body: input,
   });

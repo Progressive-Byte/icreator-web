@@ -121,6 +121,11 @@ export type HomepageContent = {
   };
 };
 
+export type PrefooterContent = {
+  logo: ProjectMedia;
+  opacity: number;
+};
+
 export type AboutStatContent = {
   value: string;
   label: string;
@@ -370,8 +375,6 @@ export type HowWeWorkContent = {
     copy: string;
     linkLabel: string;
     linkHref: string;
-    artLeft: ProjectMedia;
-    artRight: ProjectMedia;
   };
   plans: {
     navLabel: string;

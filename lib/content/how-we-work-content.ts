@@ -69,6 +69,12 @@ export const howWeWorkLimits = {
   mediaUrl: 800,
 } as const;
 
+/** Fixed hero artwork shown beside the hero copy; not editable from the admin panel. */
+export const howWeWorkHeroArt = {
+  left: { src: "/images/services/growth-co-creation-art.png", alt: "" },
+  right: { src: "/images/services/content-system-art.png", alt: "" },
+} as const;
+
 const emptyMedia: ProjectMedia = { src: "", alt: "" };
 
 function cloneMedia(media: ProjectMedia): ProjectMedia {
@@ -134,8 +140,6 @@ function buildDefaultHowWeWorkContent(): HowWeWorkContent {
       copy: "Start with a monthly Alliance plan or go straight to customised growth co-creation. One project lead and a fixed cross-functional team work through clear stages with you.",
       linkLabel: "Prefer to talk it through?",
       linkHref: "#book",
-      artLeft: { src: "/images/services/growth-co-creation-art.png", alt: "" },
-      artRight: { src: "/images/services/content-system-art.png", alt: "" },
     },
     plans: {
       navLabel: navLabel("plans", "Plans"),
@@ -339,8 +343,6 @@ export function normalizeHowWeWorkContent(value: unknown): HowWeWorkContent {
       copy: asText(hero.copy, defaults.hero.copy),
       linkLabel: asText(hero.linkLabel, defaults.hero.linkLabel),
       linkHref: asText(hero.linkHref, defaults.hero.linkHref),
-      artLeft: mediaOr(hero.artLeft, defaults.hero.artLeft),
-      artRight: mediaOr(hero.artRight, defaults.hero.artRight),
     },
     plans: {
       navLabel: asText(plansSection.navLabel, defaults.plans.navLabel),

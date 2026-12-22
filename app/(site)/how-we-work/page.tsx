@@ -9,7 +9,7 @@ import { BookConsultSection } from "@/components/sections/shared/BookConsultSect
 import { CenteredHero } from "@/components/sections/shared/CenteredHero";
 import { FaqBlock } from "@/components/sections/shared/FaqBlock";
 import { ProcessPanel, StatementPoints } from "@/components/sections/shared/PanelSections";
-import { toHowWeWorkChips } from "@/lib/content/how-we-work-content";
+import { howWeWorkHeroArt, toHowWeWorkChips } from "@/lib/content/how-we-work-content";
 import { toServiceOptions } from "@/lib/content/services-content";
 import { getHowWeWorkContent, getServiceEntries } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
@@ -38,8 +38,8 @@ export default async function HowWeWorkPage() {
         chips={toHowWeWorkChips(content)}
         link={{ label: content.hero.linkLabel, href: content.hero.linkHref, tone: "white" }}
         art={{
-          left: { src: content.hero.artLeft.src, size: 180, rotate: -14 },
-          right: { src: content.hero.artRight.src, size: 160 },
+          left: { src: howWeWorkHeroArt.left.src, size: 180, rotate: -14 },
+          right: { src: howWeWorkHeroArt.right.src, size: 160 },
         }}
       />
 

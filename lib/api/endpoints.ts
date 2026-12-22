@@ -4,6 +4,7 @@ import type {
   HomepageContent,
   HowWeWorkContent,
   Post,
+  PrefooterContent,
   Project,
   ServiceRecord,
   UploadedImage,
@@ -16,6 +17,7 @@ const HOMEPAGE_TIMEOUT_MS = 8_000;
 const SERVICES_TIMEOUT_MS = 8_000;
 const HOW_WE_WORK_TIMEOUT_MS = 8_000;
 const ABOUT_TIMEOUT_MS = 8_000;
+const PREFOOTER_TIMEOUT_MS = 8_000;
 
 export function getHomepage() {
   return apiRequest<HomepageContent>("/homepage", {
@@ -35,6 +37,13 @@ export function getAboutPage() {
   return apiRequest<AboutContent>("/about", {
     next: { revalidate: 60, tags: ["about"] },
     signal: AbortSignal.timeout(ABOUT_TIMEOUT_MS),
+  });
+}
+
+export function getPrefooter() {
+  return apiRequest<PrefooterContent>("/prefooter", {
+    next: { revalidate: 60, tags: ["prefooter"] },
+    signal: AbortSignal.timeout(PREFOOTER_TIMEOUT_MS),
   });
 }
 

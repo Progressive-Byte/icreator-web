@@ -8,6 +8,7 @@ import {
   Info,
   LayoutDashboard,
   LogOut,
+  Sparkles,
   Workflow,
 } from "lucide-react";
 import Image from "next/image";
@@ -22,6 +23,7 @@ const navigation = [
   { href: "/admin/homepage", label: "Homepage", icon: Home, exact: false },
   { href: "/admin/how-we-work", label: "How we work", icon: Workflow, exact: false },
   { href: "/admin/about", label: "About", icon: Info, exact: false },
+  { href: "/admin/prefooter", label: "Prefooter", icon: Sparkles, exact: false },
   { href: "/admin/services", label: "Services", icon: Briefcase, exact: false },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
   { href: "/admin/messages", label: "Messages", icon: Inbox, exact: false },

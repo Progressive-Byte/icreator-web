@@ -93,8 +93,6 @@ export function toInput(state: HowWeWorkContent): HowWeWorkInput {
       copy: state.hero.copy.trim(),
       linkLabel: state.hero.linkLabel.trim(),
       linkHref: state.hero.linkHref.trim(),
-      artLeft: trimMedia(state.hero.artLeft),
-      artRight: trimMedia(state.hero.artRight),
     },
     plans: {
       navLabel: state.plans.navLabel.trim(),
@@ -260,10 +258,6 @@ export function validate(state: HowWeWorkContent): string | null {
   problem = requiredProblem(hero.linkLabel, "The hero link label");
   if (problem) return problem;
   problem = linkProblem(hero.linkHref, "The hero link");
-  if (problem) return problem;
-  problem = imageProblem(hero.artLeft, "The left hero artwork");
-  if (problem) return problem;
-  problem = imageProblem(hero.artRight, "The right hero artwork");
   if (problem) return problem;
 
   const plans = state.plans;

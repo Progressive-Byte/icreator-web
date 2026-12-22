@@ -90,8 +90,6 @@ const contentSchema = z.object({
     copy: required(howWeWorkLimits.heroCopy, "Hero copy"),
     linkLabel: required(howWeWorkLimits.linkLabel, "Hero link label"),
     linkHref: link("Hero link"),
-    artLeft: media,
-    artRight: media,
   }),
   plans: z.object({
     navLabel: required(howWeWorkLimits.navLabel, "Plans chip label"),

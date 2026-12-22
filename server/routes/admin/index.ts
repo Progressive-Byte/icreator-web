@@ -3,6 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { getAdminAbout, updateAdminAbout } from "./about";
 import { getAdminHomepage, updateAdminHomepage } from "./homepage";
 import { getAdminHowWeWork, updateAdminHowWeWork } from "./how-we-work";
+import { getAdminPrefooter, updateAdminPrefooter } from "./prefooter";
 import {
   createService,
   deleteService,
@@ -39,6 +40,9 @@ adminRouter.patch("/how-we-work", updateAdminHowWeWork);
 
 adminRouter.get("/about", getAdminAbout);
 adminRouter.patch("/about", updateAdminAbout);
+
+adminRouter.get("/prefooter", getAdminPrefooter);
+adminRouter.patch("/prefooter", updateAdminPrefooter);
 
 adminRouter.get("/services", listAdminServices);
 adminRouter.get("/services/:id", getAdminService);
