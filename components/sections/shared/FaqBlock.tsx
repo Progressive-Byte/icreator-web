@@ -31,6 +31,7 @@ function FaqIcon({ open, reduceMotion }: { open: boolean; reduceMotion: boolean 
 
 type FaqBlockProps = {
   faqs: FaqItem[];
+  eyebrow?: string;
   /** Two heading lines: plain, then italic accent. */
   title?: [string, string];
   copy?: string;
@@ -48,6 +49,7 @@ const padBottomClass = { sm: "lg:pb-14", md: "lg:pb-24", lg: "lg:pb-32" } as con
 /** Two-column FAQ: intro with WhatsApp/WeChat buttons on the left, accordion on the right. */
 export function FaqBlock({
   faqs,
+  eyebrow = "FAQ",
   title = ["Questions,", "answered."],
   copy = "Still unsure? Ask us on WhatsApp or WeChat. We reply within one working day.",
   wechatHref = "/contact#direct-contact",
@@ -72,7 +74,7 @@ export function FaqBlock({
         )}
       >
         <Reveal offset={40} className="flex flex-col gap-6 lg:w-[420px] lg:shrink-0">
-          <p className={cn(eyebrowClass, "text-ink-muted")}>FAQ</p>
+          <p className={cn(eyebrowClass, "text-ink-muted")}>{eyebrow}</p>
           <h2 className={cn(h2Class, "text-navy")}>
             {title[0]}
             <br />

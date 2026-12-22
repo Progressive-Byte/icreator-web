@@ -4,100 +4,18 @@
  * other answers are drafts that still need sign-off from the iCreator team.
  */
 
-import type { ImageCrop } from "@/lib/image-crop";
+import type { ServiceDetail } from "../../types/content";
 
-/** `image` is optional: pages whose design shows a photo above the point or card set it. */
-export type DetailPoint = { title: string; description: string; image?: string; crop?: ImageCrop };
-export type DetailFaq = { question: string; answer: string };
-
-type ColumnCards = {
-  kind: "types";
-  eyebrow: string;
-  title: [string, string];
-  stats: { value: string; label: string }[];
-  items: DetailPoint[];
-};
-
-export type ServiceFeature =
-    | {
-      kind: "moments";
-      eyebrow: string;
-      title: [string, string];
-      items: (DetailPoint & { image: string; crop?: ImageCrop })[];
-    }
-  | {
-      kind: "channels";
-      eyebrow: string;
-      title: [string, string];
-      groups: { title: string; caption: string; tags: string[]; image?: string }[];
-      stats: { value: string; label: string }[];
-    }
-  | ColumnCards
-  | {
-      kind: "system";
-      eyebrow: string;
-      title: [string, string];
-    }
-  | {
-      kind: "situations";
-      eyebrow: string;
-      title: [string, string];
-      copy: string;
-      items: { title: string; description: string; includes: string[]; badge?: string; featured?: boolean }[];
-    };
-
-/** A case card on a service page: copy and cropped image taken from the design. */
-export type ServiceCase = {
-  company: string;
-  title: string;
-  tags: string[];
-  result: string;
-  image: string;
-  crop?: ImageCrop;
-  alt: string;
-};
+export type {
+  DetailFaq,
+  DetailPoint,
+  ServiceCase,
+  ServiceDetail,
+  ServiceDetailContent,
+  ServiceFeature,
+} from "../../types/content";
 
 const caseImage = (name: string, ext = "jpg") => `/images/services/cases/${name}.${ext}`;
-
-export type ServiceDetail = {
-  /** Matches `services[].id` in lib/content/services.ts. */
-  id: string;
-  /** Category used to pull matching cases from the projects API. */
-  workCategory: string;
-  pill: string;
-  hero: {
-    title: [string, string];
-    copy: string;
-    primary: string;
-    secondary: string;
-    facts: [{ value: string; label: string }, { value: string; label: string }];
-    /** Optional larger art (event art is drawn at 450px in Figma). */
-    artSize?: number;
-  };
-  why: { statement: string; muted: string; points: DetailPoint[]; maxWidth?: number };
-  included: { copy: string; items: string[] };
-  feature: ServiceFeature;
-  process: { title: [string, string]; pill: string; steps: DetailPoint[] };
-  selectedWork: {
-    title: [string, string];
-    linkLabel: string;
-    limit?: number;
-    /** The case cards shown in the design for this service. */
-    cases?: ServiceCase[];
-  };
-  testimonial: { lead: string; highlight: string; name: string; role: string };
-  faqs: DetailFaq[];
-  pairs: { note: string; items: { id: string; description: string }[] };
-  consult: {
-    title: [string, string];
-    copy: string;
-    service: string;
-    button: string;
-    /** Desktop width of the intro column and gap before the form (Figma layout). */
-    introWidth: number;
-    gap: number;
-  };
-};
 
 export const serviceDetails: ServiceDetail[] = [
   {

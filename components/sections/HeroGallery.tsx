@@ -5,9 +5,10 @@ import { motion, useReducedMotion } from "motion/react";
 import { Marquee } from "@/components/ui/Marquee";
 import { SPRING_LOGO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import type { ProjectMedia } from "@/types";
 
 type HeroGalleryProps = {
-  images: string[];
+  images: ProjectMedia[];
   reverse?: boolean;
 };
 
@@ -26,7 +27,7 @@ export function HeroGallery({ images, reverse = false }: HeroGalleryProps) {
     >
       {images.map((image, index) => (
         <motion.div
-          key={`${image}-${index}`}
+          key={`${image.src}-${index}`}
           initial="rest"
           animate="rest"
           whileHover={reduceMotion ? undefined : "hover"}
@@ -38,8 +39,8 @@ export function HeroGallery({ images, reverse = false }: HeroGalleryProps) {
             className="absolute inset-0"
           >
             <Image
-              src={`/images/hero/gallery/${image}.jpg`}
-              alt=""
+              src={image.src}
+              alt={image.alt}
               fill
               sizes="(min-width: 640px) 180px, 100px"
               loading="eager"

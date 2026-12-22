@@ -9,7 +9,9 @@ import { BookConsultSection } from "@/components/sections/shared/BookConsultSect
 import { CenteredHero } from "@/components/sections/shared/CenteredHero";
 import { FaqBlock } from "@/components/sections/shared/FaqBlock";
 import { ProcessPanel, StatementPoints } from "@/components/sections/shared/PanelSections";
-import { howWeWorkFaqs, jumpLinks, responseLevels, stages } from "@/lib/content/how-we-work";
+import { howWeWorkHeroArt, toHowWeWorkChips } from "@/lib/content/how-we-work-content";
+import { toServiceOptions } from "@/lib/content/services-content";
+import { getHowWeWorkContent, getServiceEntries } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -19,56 +21,67 @@ export const metadata: Metadata = createMetadata({
   path: "/how-we-work",
 });
 
-export default function HowWeWorkPage() {
+export default async function HowWeWorkPage() {
+  const [content, services] = await Promise.all([
+    getHowWeWorkContent(),
+    getServiceEntries(),
+  ]);
+  const serviceOptions = toServiceOptions(services);
+
   return (
     <>
       <CenteredHero
         ariaLabel="How we work"
         crumbs={[{ label: "Home", href: "/" }, { label: "How we work" }]}
-        title={["One lead, one fixed team,", "from brief to review."]}
-        copy="Start with a monthly Alliance plan or go straight to customised growth co-creation. One project lead and a fixed cross-functional team work through clear stages with you."
-        chips={jumpLinks.map((link, index) => ({
-          index: String(index + 1).padStart(2, "0"),
-          label: link.label,
-          href: `#${link.id}`,
-        }))}
-        link={{ label: "Prefer to talk it through?", href: "#book", tone: "white" }}
+        title={[content.hero.heading, content.hero.accent]}
+        copy={content.hero.copy}
+        chips={toHowWeWorkChips(content)}
+        link={{ label: content.hero.linkLabel, href: content.hero.linkHref, tone: "white" }}
         art={{
-          left: { src: "/images/services/growth-co-creation-art.png", size: 180, rotate: -14 },
-          right: { src: "/images/services/content-system-art.png", size: 160 },
+          left: { src: howWeWorkHeroArt.left.src, size: 180, rotate: -14 },
+          right: { src: howWeWorkHeroArt.right.src, size: 160 },
         }}
       />
 
-      <PlansSection />
-      <AllianceTeamSection />
+      <PlansSection content={content.plans} />
+      <AllianceTeamSection content={content.alliance} />
 
       <ProcessPanel
         id="process"
-        title={["Eight stages,", "from first call to review."]}
-        pill="Timelines assume on-time material and approvals"
-        steps={stages}
+        eyebrow={content.process.eyebrow}
+        title={[content.process.heading, content.process.accent]}
+        pill={content.process.pill}
+        steps={content.process.steps}
         perRow={4}
         accentCount={4}
         className="scroll-mt-28"
       />
 
-      <GrowCareSection />
+      <GrowCareSection content={content.growCare} />
 
       <StatementPoints
         id="response"
-        statement="Clear priorities, not empty promises."
-        muted="Service hours are 09:00–19:00 on business days, and every request is handled by level."
-        points={responseLevels}
+        statement={content.response.statement}
+        muted={content.response.muted}
+        points={content.response.points}
         className="scroll-mt-28"
       />
 
-      <LanguagesSection />
+      <LanguagesSection content={content.languages} />
 
-      <FaqBlock faqs={howWeWorkFaqs} />
+      <FaqBlock
+        faqs={content.faq.items}
+        eyebrow={content.faq.eyebrow}
+        title={[content.faq.heading, content.faq.accent]}
+        copy={content.faq.copy}
+      />
 
       <BookConsultSection
-        title={["Not sure which", "way to start?"]}
-        copy="Tell us your goals and timeline. A project lead replies within one working day."
+        title={[content.consult.heading, content.consult.accent]}
+        copy={content.consult.copy}
+        service={content.consult.service}
+        serviceOptions={serviceOptions}
+        submitLabel={content.consult.button}
         className="pb-6"
       />
     </>

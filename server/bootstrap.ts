@@ -7,6 +7,17 @@ import { errorHandler } from "./middleware/error";
 import { notFound } from "./middleware/notFound";
 import { apiRouter } from "./routes";
 
+const configuredOrigins = env.CORS_ORIGIN.split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+// The Next dev server can fall back to another port when 3000 is taken (e.g. 3002),
+// so accept any localhost/loopback origin in development.
+const corsOrigins =
+  env.NODE_ENV === "production"
+    ? configuredOrigins
+    : [...configuredOrigins, /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+
 export function createServer(): Express {
   const app = express();
 
@@ -19,7 +30,7 @@ export function createServer(): Express {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean),
+      origin: corsOrigins,
       credentials: true,
     }),
   );

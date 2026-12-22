@@ -129,7 +129,7 @@ function StatCluster() {
           />
           <p
             aria-hidden
-            className="lp2-k font-inter font-bold text-[#eee]"
+            className="lp2-k font-bold text-[#eee]"
             style={{ ...at(195.5, 69.46, 20), ...plusStyle }}
           >
             +
@@ -167,7 +167,7 @@ function StatCluster() {
           <Art src={`${H}/num-50.svg`} box={at(13.61, 32.28, 78.62, 50.32)} imgClassName="object-fill" />
           <p
             aria-hidden
-            className="lp2-k font-inter font-bold text-[#171717]"
+            className="lp2-k font-bold text-[#171717]"
             style={{ ...at(95.48, 61.93, 20), ...plusStyle }}
           >
             +

@@ -1,8 +1,65 @@
-import type { ContactInput, Post, Project, UploadedImage } from "@/types";
+import type {
+  AboutContent,
+  ContactInput,
+  HomepageContent,
+  HowWeWorkContent,
+  Post,
+  PrefooterContent,
+  Project,
+  ServiceRecord,
+  UploadedImage,
+} from "@/types";
 import { apiRequest } from "./client";
 
 /** Project reads give up after this long, so a hung backend falls back instead of stalling pages. */
 const PROJECT_TIMEOUT_MS = 8_000;
+const HOMEPAGE_TIMEOUT_MS = 8_000;
+const SERVICES_TIMEOUT_MS = 8_000;
+const HOW_WE_WORK_TIMEOUT_MS = 8_000;
+const ABOUT_TIMEOUT_MS = 8_000;
+const PREFOOTER_TIMEOUT_MS = 8_000;
+
+export function getHomepage() {
+  return apiRequest<HomepageContent>("/homepage", {
+    next: { revalidate: 60, tags: ["homepage"] },
+    signal: AbortSignal.timeout(HOMEPAGE_TIMEOUT_MS),
+  });
+}
+
+export function getHowWeWorkPage() {
+  return apiRequest<HowWeWorkContent>("/how-we-work", {
+    next: { revalidate: 60, tags: ["how-we-work"] },
+    signal: AbortSignal.timeout(HOW_WE_WORK_TIMEOUT_MS),
+  });
+}
+
+export function getAboutPage() {
+  return apiRequest<AboutContent>("/about", {
+    next: { revalidate: 60, tags: ["about"] },
+    signal: AbortSignal.timeout(ABOUT_TIMEOUT_MS),
+  });
+}
+
+export function getPrefooter() {
+  return apiRequest<PrefooterContent>("/prefooter", {
+    next: { revalidate: 60, tags: ["prefooter"] },
+    signal: AbortSignal.timeout(PREFOOTER_TIMEOUT_MS),
+  });
+}
+
+export function getServices() {
+  return apiRequest<ServiceRecord[]>("/services", {
+    next: { revalidate: 60, tags: ["services"] },
+    signal: AbortSignal.timeout(SERVICES_TIMEOUT_MS),
+  });
+}
+
+export function getService(slug: string) {
+  return apiRequest<ServiceRecord>(`/services/${slug}`, {
+    next: { revalidate: 60, tags: ["services"] },
+    signal: AbortSignal.timeout(SERVICES_TIMEOUT_MS),
+  });
+}
 
 export function getProjects(options: { featured?: boolean; limit?: number } = {}) {
   const params = new URLSearchParams();

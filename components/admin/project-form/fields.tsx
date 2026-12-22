@@ -1,7 +1,14 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Crop, Plus, Upload, X } from "lucide-react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type FocusEventHandler,
+  type PointerEventHandler,
+  type ReactNode,
+} from "react";
 import { adminInput, adminLabel, adminPanel, adminTextarea } from "@/components/admin/styles";
 import { buttonStyles } from "@/components/ui/Button";
 import { uploadAdminImages } from "@/lib/api/admin";
@@ -17,14 +24,23 @@ export function Section({
   title,
   description,
   children,
+  onFocusCapture,
+  onPointerDownCapture,
 }: {
   id: string;
   title: string;
   description?: string;
   children: ReactNode;
+  onFocusCapture?: FocusEventHandler<HTMLElement>;
+  onPointerDownCapture?: PointerEventHandler<HTMLElement>;
 }) {
   return (
-    <section id={id} className={cn(adminPanel, "scroll-mt-24 p-5 sm:p-6")}>
+    <section
+      id={id}
+      className={cn(adminPanel, "scroll-mt-24 p-5 sm:p-6")}
+      onFocusCapture={onFocusCapture}
+      onPointerDownCapture={onPointerDownCapture}
+    >
       <h2 className="text-[15px] font-medium text-white">{title}</h2>
       {description ? <p className="mt-1 text-[13px] text-white/45">{description}</p> : null}
       <div className="mt-5 flex flex-col gap-5">{children}</div>
@@ -302,14 +318,14 @@ export function CheckboxGroup({
 /* Repeatable rows                                                     */
 /* ------------------------------------------------------------------ */
 
-function move<T>(items: T[], from: number, to: number) {
+export function move<T>(items: T[], from: number, to: number) {
   const next = [...items];
   const [item] = next.splice(from, 1);
   next.splice(to, 0, item);
   return next;
 }
 
-function RowActions({
+export function RowActions({
   index,
   count,
   onMove,
@@ -337,7 +353,7 @@ function RowActions({
   );
 }
 
-function AddButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
+export function AddButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -488,6 +504,7 @@ export function ImageField({
   value,
   onChange,
   required,
+  showAlt = true,
   onUploadingChange,
   onError,
   previewClassName = "aspect-[16/9] w-40",
@@ -497,6 +514,7 @@ export function ImageField({
   value: ProjectMedia;
   onChange: (value: ProjectMedia) => void;
   required?: boolean;
+  showAlt?: boolean;
   previewClassName?: string;
 } & UploadState) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -554,15 +572,17 @@ export function ImageField({
             placeholder="https://res.cloudinary.com/… or /images/…"
             aria-label={`${label} URL`}
           />
-          <input
-            id={altId}
-            value={value.alt}
-            onChange={(event) => onChange({ ...value, alt: event.target.value })}
-            className={adminInput}
-            maxLength={300}
-            placeholder="Alt text: what the image shows"
-            aria-label={`${label} alt text`}
-          />
+          {showAlt ? (
+            <input
+              id={altId}
+              value={value.alt}
+              onChange={(event) => onChange({ ...value, alt: event.target.value })}
+              className={adminInput}
+              maxLength={300}
+              placeholder="Alt text: what the image shows"
+              aria-label={`${label} alt text`}
+            />
+          ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

@@ -3,7 +3,7 @@ import { TextReveal } from "@/components/ui/TextReveal";
 import { ContactForm } from "./ContactForm";
 import { DirectContact } from "./DirectContact";
 
-export function ContactHero() {
+export function ContactHero({ serviceOptions }: { serviceOptions?: readonly string[] }) {
   return (
     <section
       id="top"
@@ -36,7 +36,7 @@ export function ContactHero() {
       </div>
 
       <div className="hero-enter flex flex-col items-stretch gap-6 [animation-delay:450ms] lg:flex-row lg:items-start">
-        <ContactForm />
+        <ContactForm serviceOptions={serviceOptions} />
 
         <DirectContact />
       </div>

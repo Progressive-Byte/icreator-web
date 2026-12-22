@@ -1,6 +1,16 @@
 "use client";
 
-import { FolderKanban, Inbox, LayoutDashboard, LogOut } from "lucide-react";
+import {
+  Briefcase,
+  FolderKanban,
+  Home,
+  Inbox,
+  Info,
+  LayoutDashboard,
+  LogOut,
+  Sparkles,
+  Workflow,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,6 +20,11 @@ import { useAdminAuth } from "./AdminAuthProvider";
 
 const navigation = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/homepage", label: "Homepage", icon: Home, exact: false },
+  { href: "/admin/how-we-work", label: "How we work", icon: Workflow, exact: false },
+  { href: "/admin/about", label: "About", icon: Info, exact: false },
+  { href: "/admin/prefooter", label: "Prefooter", icon: Sparkles, exact: false },
+  { href: "/admin/services", label: "Services", icon: Briefcase, exact: false },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
   { href: "/admin/messages", label: "Messages", icon: Inbox, exact: false },
 ];

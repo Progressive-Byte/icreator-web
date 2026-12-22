@@ -181,10 +181,6 @@
     background-size: 140px 140px;
   }
 
-  .font-inter {
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  }
-
   .glow-edge {
     position: relative;
   }

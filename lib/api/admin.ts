@@ -1,17 +1,28 @@
 import { ApiError } from "@/lib/api/client";
 import { clearAdminSession, getAdminToken } from "@/lib/admin/session";
 import type {
+  AboutInput,
+  AboutRecord,
   AdminLoginResponse,
   AdminMessageFilters,
   AdminProjectFilters,
+  AdminServiceFilters,
   AdminStats,
   AdminUser,
   ApiResponse,
   ContactMessage,
+  HomepageInput,
+  HomepageRecord,
+  HowWeWorkInput,
+  HowWeWorkRecord,
   MessageStatus,
   Paginated,
+  PrefooterInput,
+  PrefooterRecord,
   ProjectInput,
   ProjectRecord,
+  ServiceInput,
+  ServiceRecord,
   UploadedImage,
 } from "@/types";
 import { getApiUrl } from "./base";
@@ -123,6 +134,50 @@ export function getAdminStats() {
   return adminRequest<AdminStats>("/admin/stats");
 }
 
+export function getAdminHomepage() {
+  return adminRequest<HomepageRecord>("/admin/homepage");
+}
+
+export function updateAdminHomepage(input: HomepageInput) {
+  return adminRequest<HomepageRecord>("/admin/homepage", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function getAdminHowWeWork() {
+  return adminRequest<HowWeWorkRecord>("/admin/how-we-work");
+}
+
+export function updateAdminHowWeWork(input: HowWeWorkInput) {
+  return adminRequest<HowWeWorkRecord>("/admin/how-we-work", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function getAdminAbout() {
+  return adminRequest<AboutRecord>("/admin/about");
+}
+
+export function updateAdminAbout(input: AboutInput) {
+  return adminRequest<AboutRecord>("/admin/about", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function getAdminPrefooter() {
+  return adminRequest<PrefooterRecord>("/admin/prefooter");
+}
+
+export function updateAdminPrefooter(input: PrefooterInput) {
+  return adminRequest<PrefooterRecord>("/admin/prefooter", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
 export function listAdminMessages(filters: AdminMessageFilters = {}) {
   const status = filters.status && filters.status !== "all" ? filters.status : undefined;
   return adminRequest<Paginated<ContactMessage>>(
@@ -177,6 +232,35 @@ export function updateAdminProject(id: string, input: Partial<ProjectInput>) {
 
 export function deleteAdminProject(id: string) {
   return adminRequest<{ id: string }>(`/admin/projects/${id}`, { method: "DELETE" });
+}
+
+export function listAdminServices(filters: AdminServiceFilters = {}) {
+  return adminRequest<Paginated<ServiceRecord>>(
+    `/admin/services${toQuery({
+      q: filters.q?.trim(),
+      page: filters.page,
+      pageSize: filters.pageSize,
+    })}`,
+  );
+}
+
+export function getAdminService(id: string) {
+  return adminRequest<ServiceRecord>(`/admin/services/${id}`);
+}
+
+export function createAdminService(input: ServiceInput) {
+  return adminRequest<ServiceRecord>("/admin/services", { method: "POST", body: input });
+}
+
+export function updateAdminService(id: string, input: Partial<ServiceInput>) {
+  return adminRequest<ServiceRecord>(`/admin/services/${id}`, {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function deleteAdminService(id: string) {
+  return adminRequest<{ id: string }>(`/admin/services/${id}`, { method: "DELETE" });
 }
 
 export function uploadAdminImages(files: File[]) {
