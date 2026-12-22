@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAdminOrKey, requireAuth } from "../middleware/auth";
 import { adminRouter } from "./admin";
+import { getAboutContent } from "./about";
 import { getCurrentUser, login, loginLimiter } from "./auth";
 import { contactLimiter, submitContact } from "./contact";
 import { healthCheck } from "./health";
@@ -22,6 +23,7 @@ apiRouter.use("/admin", adminRouter);
 
 apiRouter.get("/homepage", getHomepageContent);
 apiRouter.get("/how-we-work", getHowWeWorkContent);
+apiRouter.get("/about", getAboutContent);
 apiRouter.get("/services", listServices);
 apiRouter.get("/services/:slug", getService);
 apiRouter.get("/projects", listProjects);

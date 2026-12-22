@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
+import { getAdminAbout, updateAdminAbout } from "./about";
 import { getAdminHomepage, updateAdminHomepage } from "./homepage";
 import { getAdminHowWeWork, updateAdminHowWeWork } from "./how-we-work";
 import {
@@ -35,6 +36,9 @@ adminRouter.patch("/homepage", updateAdminHomepage);
 
 adminRouter.get("/how-we-work", getAdminHowWeWork);
 adminRouter.patch("/how-we-work", updateAdminHowWeWork);
+
+adminRouter.get("/about", getAdminAbout);
+adminRouter.patch("/about", updateAdminAbout);
 
 adminRouter.get("/services", listAdminServices);
 adminRouter.get("/services/:id", getAdminService);

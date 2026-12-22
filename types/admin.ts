@@ -1,4 +1,5 @@
 import type {
+  AboutContent,
   ContactMessage,
   HomepageContent,
   HowWeWorkContent,
@@ -73,6 +74,13 @@ export type HowWeWorkRecord = {
 };
 
 export type HowWeWorkInput = HowWeWorkContent;
+
+export type AboutRecord = {
+  content: AboutContent;
+  updatedAt: string | null;
+};
+
+export type AboutInput = AboutContent;
 
 export type AdminServiceFilters = {
   q?: string;

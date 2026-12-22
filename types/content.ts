@@ -121,6 +121,44 @@ export type HomepageContent = {
   };
 };
 
+export type AboutStatContent = {
+  value: string;
+  label: string;
+};
+
+export type AboutTeamMemberContent = {
+  role: string;
+  tag: string;
+  bio: string;
+  image: ProjectMedia;
+  color: string;
+};
+
+export type AboutContent = {
+  hero: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+    image: ProjectMedia;
+  };
+  whoWeAre: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraphs: string[];
+    image: ProjectMedia;
+    stats: AboutStatContent[];
+  };
+  team: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    copy: string;
+    members: AboutTeamMemberContent[];
+  };
+};
+
 export const serviceTones = ["blue", "magenta", "green", "violet", "orange", "gold"] as const;
 
 export type ServiceTone = (typeof serviceTones)[number];

@@ -82,7 +82,7 @@ npm run db:seed:services
 
 The service seed upserts the six starting services by slug into MongoDB.
 
-The `/work` pages read projects from `GET /api/projects` and revalidate every 60 seconds. The `/services` pages read the managed services from `GET /api/services`. The `/how-we-work` page reads its managed sections from `GET /api/how-we-work`, falling back to the bundled defaults when no document has been saved yet.
+The `/work` pages read projects from `GET /api/projects` and revalidate every 60 seconds. The `/services` pages read the managed services from `GET /api/services`. The `/how-we-work` page reads its managed sections from `GET /api/how-we-work`, falling back to the bundled defaults when no document has been saved yet. The `/about` page reads its hero, Who we are section and team content from `GET /api/about`, with the same fallback.
 
 ## Development
 
@@ -116,7 +116,7 @@ The admin panel lives at `/admin` and is protected by JWT auth against the `User
 
 4. Start the app and API (`npm run dev:full`), open http://localhost:3000/admin and sign in.
 
-From the panel you can manage homepage content, the How We Work page (sections, plans, lists and images with a live preview panel), portfolio projects and services (create, edit, delete, upload images), and read contact enquiries, with filters for new/read/archived messages.
+From the panel you can manage homepage content, the How We Work page (sections, plans, lists and images with a live preview panel), the About page (hero, Who we are section and team content), portfolio projects and services (create, edit, delete, upload images), and read contact enquiries, with filters for new/read/archived messages.
 
 ## API
 
@@ -125,6 +125,7 @@ From the panel you can manage homepage content, the How We Work page (sections, 
 | GET    | `/api/health`          | Service health and uptime  |
 | GET    | `/api/homepage`        | Homepage content (hero, video, reviews) |
 | GET    | `/api/how-we-work`     | How We Work page content (all sections) |
+| GET    | `/api/about`           | About page content (hero, Who we are, team) |
 | GET    | `/api/services`        | List services with their detail content |
 | GET    | `/api/services/:slug`  | Single service by slug     |
 | GET    | `/api/projects`        | List portfolio projects    |
@@ -146,6 +147,8 @@ Admin routes require `Authorization: Bearer <token>` from `POST /api/auth/login`
 | PATCH  | `/api/admin/homepage`        | Update homepage content            |
 | GET    | `/api/admin/how-we-work`     | How We Work content for the editor |
 | PATCH  | `/api/admin/how-we-work`     | Update How We Work content         |
+| GET    | `/api/admin/about`           | About content for the editor       |
+| PATCH  | `/api/admin/about`           | Update About content               |
 | GET    | `/api/admin/services`        | List services (`q`, page)           |
 | GET    | `/api/admin/services/:id`    | Single service                      |
 | POST   | `/api/admin/services`        | Create a service                    |

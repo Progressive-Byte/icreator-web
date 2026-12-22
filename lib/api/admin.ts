@@ -1,6 +1,8 @@
 import { ApiError } from "@/lib/api/client";
 import { clearAdminSession, getAdminToken } from "@/lib/admin/session";
 import type {
+  AboutInput,
+  AboutRecord,
   AdminLoginResponse,
   AdminMessageFilters,
   AdminProjectFilters,
@@ -147,6 +149,17 @@ export function getAdminHowWeWork() {
 
 export function updateAdminHowWeWork(input: HowWeWorkInput) {
   return adminRequest<HowWeWorkRecord>("/admin/how-we-work", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function getAdminAbout() {
+  return adminRequest<AboutRecord>("/admin/about");
+}
+
+export function updateAdminAbout(input: AboutInput) {
+  return adminRequest<AboutRecord>("/admin/about", {
     method: "PATCH",
     body: input,
   });

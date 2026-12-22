@@ -8,7 +8,7 @@ import {
 } from "@/components/sections/about/AboutSections";
 import { OfficesSection } from "@/components/sections/contact/OfficesSection";
 import { WhoWeServe } from "@/components/sections/shared/WhoWeServe";
-import { getServiceEntries } from "@/lib/data";
+import { getAboutContent, getServiceEntries } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -19,15 +19,15 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default async function AboutPage() {
-  const services = await getServiceEntries();
+  const [content, services] = await Promise.all([getAboutContent(), getServiceEntries()]);
 
   return (
     <div>
-      <AboutHero />
-      <WhoWeAreSection />
+      <AboutHero content={content.hero} />
+      <WhoWeAreSection content={content.whoWeAre} />
       <BeliefsSection />
       <ServiceAreasSection services={services} />
-      <TeamSection />
+      <TeamSection content={content.team} />
       <OfficesSection className="mt-0" />
       <WhoWeServe
         title={["From one-person AI companies", "to hard-tech teams."]}

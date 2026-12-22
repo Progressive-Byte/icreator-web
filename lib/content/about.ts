@@ -1,6 +1,6 @@
 /** Copy for /about, from the Figma "About" frame. */
 
-import type { ImageCrop } from "@/lib/image-crop";
+import type { ImageCrop } from "../image-crop";
 
 export const whoWeAreStats = [
   { value: "5+1", label: "service areas, one partner team" },

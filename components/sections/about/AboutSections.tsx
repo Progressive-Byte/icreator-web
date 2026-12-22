@@ -15,14 +15,24 @@ import { MediaReveal } from "@/components/ui/MediaReveal";
 import { Reveal } from "@/components/ui/Reveal";
 import { darkCardStyle, serviceSurfaces } from "@/components/ui/service-surfaces";
 import { TextReveal } from "@/components/ui/TextReveal";
-import { beliefs, serviceAreaNotes, team, whoWeAreStats } from "@/lib/content/about";
+import { beliefs, serviceAreaNotes } from "@/lib/content/about";
+import type { TextSegment } from "@/lib/split-text";
 import { cn } from "@/lib/utils";
-import type { ServiceEntry } from "@/types";
+import type { AboutContent, ServiceEntry } from "@/types";
 
 const inner =
   "mx-auto flex w-shell flex-col px-2 sm:px-8 lg:px-[max(72px,calc((100%_-_1296px)/2))]";
 
-export function AboutHero() {
+function headingSegments(heading: string, accent: string, accentStyle: boolean): TextSegment[] {
+  if (!accent.trim()) return [{ text: heading }];
+  return [
+    { text: heading },
+    { text: "", break: true },
+    { text: accent, ...(accentStyle ? { accent: true } : {}) },
+  ];
+}
+
+export function AboutHero({ content }: { content: AboutContent["hero"] }) {
   return (
     <section
       id="top"
@@ -30,28 +40,26 @@ export function AboutHero() {
       className="bg-hero-sweep relative isolate mx-auto mt-4 flex w-shell flex-col items-center gap-12 overflow-hidden rounded-[24px] px-4 pt-32 pb-4 sm:mt-6 sm:px-8 sm:pt-40 sm:pb-8 lg:gap-[72px] lg:px-[max(40px,calc((100%_-_1360px)/2))] lg:pt-[176px] lg:pb-10"
     >
       <div className="flex flex-col items-center gap-7 px-2 text-center">
-        <HeroPill className="hero-drop">
-          About <span className="normal-case">i</span>Creator
-        </HeroPill>
+        <HeroPill className="hero-drop">{content.eyebrow}</HeroPill>
         <TextReveal
           as="h1"
           trigger="mount"
           delay={0.1}
           stagger={0.016}
-          segments={[{ text: "Strategic growth partner" }, { text: "", break: true }, { text: "for sci-tech brands.", accent: true }]}
+          segments={headingSegments(content.heading, content.accent, true)}
           accentClassName={accentDark}
           className={h1Class}
         />
         <p className="hero-enter max-w-[560px] text-copy-lg font-light text-body [animation-delay:300ms]">
-          We help technology and innovation companies turn complex technology, products and
-          commercial value into a brand people understand, trust and choose.
+          {content.paragraph}
         </p>
       </div>
 
       <div className="hero-enter relative h-[260px] w-full overflow-hidden rounded-[16px] [animation-delay:450ms] sm:h-[400px] lg:h-[562px]">
         <FigmaImage
-          src="/images/about/hero-team.jpg"
-          alt="The iCreator team in a working session"
+          src={content.image.src}
+          alt={content.image.alt}
+          crop={content.image.crop}
           priority
           sizes="(min-width: 1440px) 1312px, 94vw"
         />
@@ -60,44 +68,37 @@ export function AboutHero() {
   );
 }
 
-export function WhoWeAreSection() {
+export function WhoWeAreSection({ content }: { content: AboutContent["whoWeAre"] }) {
   return (
     <section aria-label="Who we are" className="bg-white">
       <div className={cn(inner, "gap-16 py-24 lg:gap-24 lg:py-32")}>
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,632fr)_minmax(0,520fr)] lg:gap-24">
           <div className="flex flex-col gap-7">
             <Reveal offset={40}>
-              <p className={cn(eyebrowClass, "text-ink-muted")}>Who we are</p>
+              <p className={cn(eyebrowClass, "text-ink-muted")}>{content.eyebrow}</p>
             </Reveal>
             <TextReveal
               as="h2"
               delay={0.1}
               stagger={0.01}
-              segments={[
-                { text: "We set the direction with you," },
-                { text: "", break: true },
-                { text: "then build it together." },
-              ]}
+              segments={headingSegments(content.heading, content.accent, false)}
               className="text-balance text-[2rem] font-normal leading-[1.16] tracking-[-0.015em] text-navy sm:text-[2.5rem] lg:text-[44px]"
             />
             <Reveal offset={40} delay={0.15} className="flex flex-col gap-7">
-              <p className="text-copy-lg font-light text-ink-soft">
-                We define the brand direction together with our clients, turn strategy into
-                content and communication action, and keep building brand equity through staged
-                reviews.
-              </p>
-              <p className="text-copy-lg font-light text-ink-soft">
-                One project lead coordinates strategy, PR, content and visual work. We do not stop
-                at delivering a plan, and we do not treat growth as exposure alone.
-              </p>
+              {content.paragraphs.map((paragraph, index) => (
+                <p key={index} className="text-copy-lg font-light text-ink-soft">
+                  {paragraph}
+                </p>
+              ))}
             </Reveal>
           </div>
 
           <MediaReveal className="w-full">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] shadow-[0_30px_60px_-20px_rgba(3,13,20,0.14)]">
               <FigmaImage
-                src="/images/about/founders.jpg"
-                alt="The iCreator founders"
+                src={content.image.src}
+                alt={content.image.alt}
+                crop={content.image.crop}
                 sizes="(min-width: 1440px) 520px, (min-width: 1024px) 42vw, 94vw"
               />
             </div>
@@ -105,9 +106,9 @@ export function WhoWeAreSection() {
         </div>
 
         <dl className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
-          {whoWeAreStats.map((stat, index) => (
+          {content.stats.map((stat, index) => (
             <Reveal
-              key={stat.label}
+              key={`${stat.label}-${index}`}
               offset={30}
               delay={0.05 * index}
               className="flex flex-col gap-1.5 border-t border-navy/[0.12] pt-6"
@@ -245,14 +246,14 @@ export function ServiceAreasSection({ services }: { services: ServiceEntry[] }) 
   );
 }
 
-export function TeamSection() {
+export function TeamSection({ content }: { content: AboutContent["team"] }) {
   return (
     <section aria-label="Alliance Team" className="bg-white">
       <div className={cn(inner, "gap-14 pt-12 pb-24 lg:pt-24 lg:pb-32")}>
         <SectionIntro
-          eyebrow="Alliance Team"
-          title={twoLine("The roles", "you will work with.")}
-          copy="One overall lead and a fixed cross-functional team stay with you, so you never re-brief from scratch."
+          eyebrow={content.eyebrow}
+          title={twoLine(content.heading, content.accent)}
+          copy={content.copy}
           layout="split"
           headingGapClassName="gap-5"
         />
@@ -261,17 +262,17 @@ export function TeamSection() {
             edges (the next card peeks in), instead of five full-width portraits stacked on top of
             each other. From lg up they sit in one row of five. */}
         <ul className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
-          {team.map((member, index) => (
-            <li key={member.role} className="w-[64%] max-w-[260px] shrink-0 snap-start sm:w-[36%] lg:w-auto lg:max-w-none">
+          {content.members.map((member, index) => (
+            <li key={`${member.role}-${index}`} className="w-[64%] max-w-[260px] shrink-0 snap-start sm:w-[36%] lg:w-auto lg:max-w-none">
               <Reveal offset={50} delay={0.05 * index} className="group flex flex-col gap-4">
                 <div
                   className="relative aspect-[230.4/368] w-full overflow-hidden rounded-[14px]"
                   style={{ backgroundColor: member.color }}
                 >
                   <FigmaImage
-                    src={member.image}
-                    alt={member.role}
-                    crop={member.crop}
+                    src={member.image.src}
+                    alt={member.image.alt || member.role}
+                    crop={member.image.crop}
                     sizes="(min-width: 1024px) 231px, (min-width: 640px) 36vw, 64vw"
                     className="transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                   />

@@ -1,3 +1,4 @@
+export * from "./about";
 export * from "./homepage";
 export * from "./how-we-work";
 export * from "./posts";
