@@ -26,7 +26,7 @@ export default async function HowWeWorkPage() {
     getHowWeWorkContent(),
     getServiceEntries(),
   ]);
-  const serviceOptions = toServiceOptions(services);
+  const serviceOptions = toServiceOptions(services)
 
   return (
     <>
