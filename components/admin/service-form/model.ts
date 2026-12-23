@@ -21,6 +21,7 @@ export type ServiceFormState = {
   exploreLabel: string;
   description: string;
   art: ProjectMedia;
+  cardImage: string;
   tone: ServiceTone;
   chips: string[];
   recent: {
@@ -154,6 +155,7 @@ export function fromRecord(record?: ServiceRecord | null): ServiceFormState {
       exploreLabel: "",
       description: "",
       art: emptyMedia(),
+      cardImage: "",
       tone: "blue",
       chips: [],
       recent: { project: "", company: "", thumb: emptyMedia() },
@@ -171,6 +173,7 @@ export function fromRecord(record?: ServiceRecord | null): ServiceFormState {
     exploreLabel: record.exploreLabel,
     description: record.description,
     art: { src: record.art, alt: "" },
+    cardImage: record.cardImage ?? "",
     tone: record.tone,
     chips: [...record.chips],
     recent: {
@@ -309,6 +312,7 @@ export function toInput(state: ServiceFormState, slug: string): ServiceInput {
     exploreLabel: state.exploreLabel.trim(),
     description: state.description.trim(),
     art: state.art.src.trim(),
+    cardImage: state.cardImage.trim(),
     tone: state.tone,
     chips: cleanStrings(state.chips),
     recent: {
@@ -424,7 +428,7 @@ const statProblem = (stats: { value: string; label: string }[], label: string): 
 };
 
 const featureProblem = (feature: ServiceFeature): string | null => {
-  if (!feature.eyebrow.trim()) return "Add the feature eyebrow.";
+  if (!feature.eyebrow.trim()) return "Add the small label in the feature section.";
   if (!feature.title[0].trim()) return "Add the feature heading.";
 
   switch (feature.kind) {
@@ -459,7 +463,7 @@ const featureProblem = (feature: ServiceFeature): string | null => {
     case "system":
       return null;
     case "situations": {
-      if (!feature.copy.trim()) return "Add the feature copy.";
+      if (!feature.copy.trim()) return "Add the feature text.";
       const active = feature.items.filter(
         (item) => filled(item.title, item.description) || item.includes.length > 0,
       );
@@ -475,27 +479,30 @@ const featureProblem = (feature: ServiceFeature): string | null => {
 /** Checks the API would reject anyway, caught before the round trip with friendlier wording. */
 export function validate(state: ServiceFormState, slug: string): string | null {
   const trimmedSlug = slug.trim().toLowerCase();
-  if (!trimmedSlug) return "Add a title or slug so the service URL can be generated.";
+  if (!trimmedSlug) return "Add a title.";
   if (!slugPattern.test(trimmedSlug)) {
-    return "Use lowercase letters, numbers and hyphens in the slug.";
+    return "The page address can only use lowercase letters, numbers and hyphens.";
   }
   if (!state.title.trim()) return "Add a title.";
   if (!state.shortTitle.trim()) return "Add a short title.";
-  if (!state.exploreLabel.trim()) return "Add an explore label.";
+  if (!state.exploreLabel.trim()) return "Add the text after “Explore”.";
   if (!state.description.trim()) return "Add a description for the service row.";
 
   const artProblem = imageProblem(state.art.src, "The service artwork");
   if (artProblem) return artProblem;
-  if (!state.recent.project.trim()) return "Add the recent project.";
-  if (!state.recent.company.trim()) return "Add the recent company.";
-  const thumbProblem = imageProblem(state.recent.thumb.src, "The recent thumbnail");
-  if (thumbProblem) return thumbProblem;
+  // The recent project is part of the built-in card design, which a card image replaces.
+  if (!state.cardImage.trim()) {
+    if (!state.recent.project.trim()) return "Add the recent project.";
+    if (!state.recent.company.trim()) return "Add the recent company.";
+    const thumbProblem = imageProblem(state.recent.thumb.src, "The recent thumbnail");
+    if (thumbProblem) return thumbProblem;
+  }
 
   const c = state.content;
   if (!c.workCategory.trim()) return "Add the work category.";
-  if (!c.pill.trim()) return "Add the hero pill text.";
-  if (!c.hero.title[0].trim()) return "Add the detail hero heading.";
-  if (!c.hero.copy.trim()) return "Add the detail hero copy.";
+  if (!c.pill.trim()) return "Add the small badge above the heading.";
+  if (!c.hero.title[0].trim()) return "Add the heading at the top of the page.";
+  if (!c.hero.copy.trim()) return "Add the text at the top of the page.";
   if (!c.hero.primary.trim()) return "Add the primary button label.";
   if (!c.hero.secondary.trim()) return "Add the secondary button label.";
   for (let index = 0; index < c.hero.facts.length; index += 1) {
@@ -507,19 +514,19 @@ export function validate(state: ServiceFormState, slug: string): string | null {
   }
 
   if (!c.why.statement.trim()) return "Add the why statement.";
-  if (!c.why.muted.trim()) return "Add the muted why line.";
+  if (!c.why.muted.trim()) return "Add the second sentence in “Why”.";
   const whyPointProblem = pointProblem(c.why.points, "why point", false);
   if (whyPointProblem) return whyPointProblem;
   if (c.why.maxWidth !== undefined && (!Number.isFinite(c.why.maxWidth) || c.why.maxWidth <= 0)) {
     return "Why max width must be a positive number.";
   }
 
-  if (!c.included.copy.trim()) return "Add the included copy.";
+  if (!c.included.copy.trim()) return "Add the included text.";
   const featureMsg = featureProblem(c.feature);
   if (featureMsg) return featureMsg;
 
   if (!c.process.title[0].trim()) return "Add the process heading.";
-  if (!c.process.pill.trim()) return "Add the process pill text.";
+  if (!c.process.pill.trim()) return "Add the process badge.";
   const stepProblem = pointProblem(c.process.steps, "process step", false);
   if (stepProblem) return stepProblem;
 
@@ -562,7 +569,7 @@ export function validate(state: ServiceFormState, slug: string): string | null {
   }
 
   if (!c.consult.title[0].trim()) return "Add the consult heading.";
-  if (!c.consult.copy.trim()) return "Add the consult copy.";
+  if (!c.consult.copy.trim()) return "Add the consult text.";
   if (!c.consult.service.trim()) return "Choose the default consult service.";
   if (!c.consult.button.trim()) return "Add the consult button label.";
   if (!Number.isFinite(c.consult.introWidth) || c.consult.introWidth <= 0) {

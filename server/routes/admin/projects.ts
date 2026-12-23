@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { projectCaseTypes, projectCategories, projectSectors } from "../../../lib/data/project-filters";
 import { Project } from "../../models/Project";
+import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
 
 /* ------------------------------------------------------------------ */
@@ -19,23 +20,17 @@ const imageUrl = z
   .max(500)
   .refine((value) => /^(https?:\/\/|\/)/i.test(value), "Image URLs must start with https:// or /");
 
-const optionalImageUrl = z
-  .string()
-  .trim()
-  .max(500)
-  .refine((value) => value === "" || /^(https?:\/\/|\/)/i.test(value), "Image URLs must start with https:// or /");
-
-/** A Figma crop transform, kept when an image is unchanged so seeded framing survives edits. */
-const crop = z
-  .object({
-    m00: z.number().gt(0).max(1),
-    m11: z.number().gt(0).max(1),
-    m02: z.number().min(0).lt(1),
-    m12: z.number().min(0).lt(1),
-  })
-  .optional();
-
-const media = z.object({ src: imageUrl, alt: line(300), crop });
+/** Gallery images render through next/image, which only accepts local and Cloudinary files. */
+const galleryImage = z.object({
+  src: imageUrl.refine(
+    (value) => /^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/i.test(value),
+    "Upload gallery images instead of linking to another site",
+  ),
+  alt: line(300),
+  width: z.number().int().min(1).max(20_000),
+  height: z.number().int().min(1).max(20_000),
+  span: z.enum(["full", "half"]),
+});
 
 // Filter values must match the lists the work page filters by, or the project never shows up.
 const sectorKey = z.enum(projectSectors.slice(1) as [string, ...string[]]);
@@ -43,12 +38,6 @@ const caseType = z.enum(projectCaseTypes.slice(1) as [string, ...string[]]);
 const category = z.enum(projectCategories.slice(1) as [string, ...string[]]);
 
 const tagList = (max: number) => z.array(required(40, "Tag")).max(max);
-
-const story = {
-  eyebrow: line(60),
-  title: line(160),
-  description: line(4000),
-};
 
 const contentSchema = z.object({
   heroTitle: required(120, "Hero title"),
@@ -59,41 +48,10 @@ const contentSchema = z.object({
   categories: z.array(category).min(1, "Pick at least one service category").max(6),
   tags: tagList(4),
   resultLine: line(120),
-  cover: z.object({ src: imageUrl, alt: line(300), crop }),
-  workLead: z.object({ src: optionalImageUrl, alt: line(300), crop }).optional(),
+  cover: z.object({ src: imageUrl, alt: line(300), crop: cropSchema }),
+  imageTags: tagList(4),
   heroTags: tagList(6),
-  facts: z
-    .array(z.object({ label: required(40, "Fact label"), value: required(120, "Fact value") }))
-    .max(8),
-  highlights: z
-    .array(z.object({ value: required(24, "Highlight value"), caption: required(120, "Highlight caption") }))
-    .max(3),
-  challenge: z.object(story),
-  idea: z.object({
-    eyebrow: line(60),
-    quote: line(200),
-    description: line(4000),
-    steps: z.array(required(160, "Step")).max(6),
-  }),
-  narrative: z.object({ ...story, media: z.array(media).max(2) }),
-  launch: z.object({ ...story, media: z.array(media).max(2) }),
-  results: z.object({
-    ...story,
-    metrics: z
-      .array(z.object({ title: required(40, "Metric value"), caption: required(120, "Metric caption") }))
-      .max(4),
-  }),
-  testimonial: z.object({
-    quote: line(600),
-    name: line(80),
-    role: line(120),
-    rating: z.number().int().min(1).max(5),
-    avatar: z.tuple([
-      z.string().regex(/^#[0-9a-f]{6}$/i, "Avatar colours must be hex, e.g. #1b4d7d"),
-      z.string().regex(/^#[0-9a-f]{6}$/i, "Avatar colours must be hex, e.g. #1b4d7d"),
-    ]),
-  }),
-  nextProjectSlug: line(160),
+  gallery: z.array(galleryImage).min(1, "Add at least one gallery image").max(60),
 });
 
 type ProjectContentInput = z.infer<typeof contentSchema>;
@@ -155,23 +113,12 @@ function validationError(error: z.ZodError) {
   return new HttpError(422, message, "VALIDATION_ERROR");
 }
 
-/** Drops an empty work-lead image so the page simply skips that slot. */
-function normaliseContent(content: ProjectContentInput): ProjectContentInput {
-  const { workLead, ...rest } = content;
-  return workLead?.src ? { ...rest, workLead } : rest;
-}
-
 /** Top-level fields kept in step with `content`, for search and older readers. */
-function derivedFields(content: ProjectContentInput) {
+export function derivedFields(content: ProjectContentInput) {
   return {
     coverImage: content.cover.src,
-    description: content.challenge.description,
     tech: content.tags,
-    images: [
-      ...(content.workLead?.src ? [content.workLead.src] : []),
-      ...content.narrative.media.map((item) => item.src),
-      ...content.launch.media.map((item) => item.src),
-    ],
+    images: content.gallery.map((item) => item.src),
   };
 }
 
@@ -232,8 +179,7 @@ export const createProject: RequestHandler = async (req, res) => {
     throw validationError(parsed.error);
   }
 
-  const { content: rawContent, ...input } = parsed.data;
-  const content = normaliseContent(rawContent);
+  const { content, ...input } = parsed.data;
   const slug = input.slug ?? slugify(input.title);
 
   if (!slug) {
@@ -279,12 +225,11 @@ export const updateProject: RequestHandler = async (req, res) => {
   if (input.publishedAt !== undefined) project.publishedAt = input.publishedAt;
 
   if (input.content !== undefined) {
-    const content = normaliseContent(input.content);
+    const { content } = input;
     const derived = derivedFields(content);
 
     project.content = content;
     project.coverImage = derived.coverImage;
-    project.description = derived.description;
     project.tech = derived.tech;
     project.images = derived.images;
     // `content` is a Mixed path, so Mongoose only saves it when told it changed.

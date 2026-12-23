@@ -105,7 +105,7 @@ const imagePattern = /^(https?:\/\/|\/)/i;
 /** Checks the API would reject anyway, caught before the round trip with friendlier wording. */
 export function validate(state: HomepageContent): string | null {
   const hero = state.hero;
-  if (!hero.eyebrow.trim()) return "Add the hero eyebrow.";
+  if (!hero.eyebrow.trim()) return "Add the small label above the heading.";
   if (!hero.heading.trim()) return "Add the hero heading.";
   if (!hero.paragraph.trim()) return "Add the hero paragraph.";
   if (!hero.buttonLabel.trim()) return "Add the hero button label.";

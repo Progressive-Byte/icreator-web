@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { aboutLimits, normalizeAboutContent } from "../../../lib/content/about-content";
 import { AboutPage } from "../../models/AboutPage";
+import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
 import type { AboutRecord } from "../../../types";
 
@@ -16,16 +17,7 @@ const imageUrl = z
   .max(aboutLimits.mediaUrl)
   .refine((value) => /^(https?:\/\/|\/)/i.test(value), "Image URLs must start with https:// or /");
 
-const crop = z
-  .object({
-    m00: z.number().gt(0).max(1),
-    m11: z.number().gt(0).max(1),
-    m02: z.number().min(0).lt(1),
-    m12: z.number().min(0).lt(1),
-  })
-  .optional();
-
-const media = z.object({ src: imageUrl, alt: line(aboutLimits.alt), crop });
+const media = z.object({ src: imageUrl, alt: line(aboutLimits.alt), crop: cropSchema });
 
 const stat = z.object({
   value: required(aboutLimits.statValue, "Stat value"),
@@ -45,7 +37,8 @@ const member = z.object({
     .refine((value) => /^#[0-9a-f]{3,8}$/i.test(value), "Team color must be a hex value like #1872f8"),
 });
 
-const contentSchema = z.object({
+/** Exported for tests: the body the PATCH route accepts. */
+export const contentSchema = z.object({
   hero: z.object({
     eyebrow: required(aboutLimits.heroEyebrow, "Hero eyebrow"),
     heading: required(aboutLimits.heading, "Hero heading"),

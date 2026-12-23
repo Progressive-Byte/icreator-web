@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { EMPTY, FieldError, useFieldError } from "@/components/admin/editor/field-errors";
+import { useId, type ReactNode } from "react";
 import { Hint, ImageField } from "@/components/admin/project-form/fields";
 import { adminInput, adminLabel } from "@/components/admin/styles";
 import type { ImageCrop } from "@/lib/image-crop";
@@ -83,14 +84,28 @@ export function NumberField({
   max?: number;
   step?: number;
 }) {
+  const id = useId();
+  const problem =
+    value === undefined || Number.isNaN(value)
+      ? required
+        ? EMPTY
+        : null
+      : min !== undefined && value < min
+        ? `Use ${min} or more.`
+        : null;
+  const error = useFieldError(id, problem);
   return (
-    <label className={adminLabel}>
+    <label className={adminLabel} htmlFor={id}>
       <span>
         {label}
         {required ? <span className="text-accent"> *</span> : null}
       </span>
       <input
+        id={id}
         type="number"
+        data-problem={problem ? "" : undefined}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         value={value === undefined || Number.isNaN(value) ? "" : String(value)}
         onChange={(event) => {
           const raw = event.target.value;
@@ -107,6 +122,7 @@ export function NumberField({
         step={step}
         className={adminInput}
       />
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
       {hint ? <Hint>{hint}</Hint> : null}
     </label>
   );

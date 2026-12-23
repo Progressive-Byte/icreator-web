@@ -1,11 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
 import {
   AddButton,
   ImageField,
   Row,
-  RowActions,
   SelectField,
   StringList,
   TagInput,
@@ -28,43 +27,6 @@ type UploadHandlers = {
   onError: (message: string) => void;
 };
 
-function CountHeader({ label, count, max }: { label: string; count: number; max: number }) {
-  return (
-    <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
-      {label}
-      <span className="text-[12px] font-normal tabular-nums text-white/40">
-        {count}/{max}
-      </span>
-    </span>
-  );
-}
-
-function ListCard({
-  label,
-  index,
-  count,
-  onMove,
-  onRemove,
-  children,
-}: {
-  label: string;
-  index: number;
-  count: number;
-  onMove: (to: number) => void;
-  onRemove: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-white">{label}</span>
-        <RowActions index={index} count={count} onMove={onMove} onRemove={onRemove} />
-      </div>
-      {children}
-    </div>
-  );
-}
-
 export function PlanListEditor({
   items,
   onChange,
@@ -84,6 +46,7 @@ export function PlanListEditor({
           <ListCard
             key={index}
             label={`Plan ${index + 1}`}
+            title={item.name}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -153,13 +116,13 @@ export function PlanListEditor({
                 onChange={(value) => update({ core: value === "core" })}
               />
               <TextField
-                label="CTA label"
+                label="Button text"
                 required
                 maxLength={howWeWorkLimits.buttonLabel}
                 value={item.cta}
                 onChange={(cta) => update({ cta })}
                 placeholder="Choose Standard"
-                hint="Links to the consult form."
+                hint="Links to the contact form."
               />
             </Row>
           </ListCard>
@@ -186,7 +149,7 @@ export function AllianceSideList({
 } & UploadHandlers) {
   return (
     <div className="flex flex-col gap-3">
-      <CountHeader label="Sides" count={items.length} max={howWeWorkLimits.sides} />
+      <CountHeader label="Team sides" count={items.length} max={howWeWorkLimits.sides} />
 
       {items.map((item, index) => {
         const update = (patch: Partial<HowWeWorkAllianceSideContent>) =>
@@ -196,6 +159,8 @@ export function AllianceSideList({
           <ListCard
             key={index}
             label={`Side ${index + 1}`}
+            title={item.title}
+            thumb={item.image.src}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -266,6 +231,7 @@ export function StepListEditor({
           <ListCard
             key={index}
             label={`${label.replace(/s$/, "")} ${index + 1}`}
+            title={item.title}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -321,6 +287,8 @@ export function ResponsePointList({
           <ListCard
             key={index}
             label={`Point ${index + 1}`}
+            title={item.title}
+            thumb={item.image?.src}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -359,7 +327,7 @@ export function ResponsePointList({
               onUploadingChange={onUploadingChange}
               onError={onError}
               previewClassName="aspect-[4/3] w-28"
-              hint="Leave the URL empty to show the point without a photo."
+              hint="Optional."
             />
           </ListCard>
         );
@@ -393,6 +361,7 @@ export function FaqListEditor({
           <ListCard
             key={index}
             label={`Question ${index + 1}`}
+            title={item.question}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}

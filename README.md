@@ -66,13 +66,11 @@ Then seed sample content:
 npm run db:seed
 ```
 
-To import the portfolio projects and upload their images:
+Projects are created in the admin panel under **Projects**: hero text, a stack of images and the work-list card. To add the six showcase projects from the Figma design (existing slugs are skipped):
 
 ```bash
 npm run db:seed:projects
 ```
-
-The seed stores the full case-study content in MongoDB and upserts by slug. Images upload to Cloudinary under `CLOUDINARY_FOLDER/projects` using deterministic public IDs, so rerunning the command is safe. Cloudinary uploads require an API key with the **create** permission; if the key is restricted, the seed keeps local image paths and prints a warning. Enable create/upload on the key (or use a full-access key), then rerun the command.
 
 To import the initial service entries and their detail-page content:
 
@@ -190,12 +188,12 @@ One Vercel project serves the site and the API. `pages/api/[...path].ts` hands e
 
    Leave `NEXT_PUBLIC_API_URL` **unset** on Vercel. The browser then calls `/api` on the same domain, and server rendering uses the deployment URL (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`). See `lib/api/base.ts`.
 
-4. **Seed and admin account:** run these locally with `MONGODB_URI` pointing at Atlas: `npm run db:seed:projects`, `npm run admin:create`.
+4. **Seed and admin account:** run these locally with `MONGODB_URI` pointing at Atlas: `npm run admin:create`.
 
 Notes:
 
-- On the very first deployment the API is not live yet while the site builds, so the work pages are built from the bundled project list (`lib/data/project-seed.ts`). Redeploy once after the first deployment succeeds; from then on builds read projects from the live API.
-- Vercel limits request bodies to 4.5 MB, so a single admin upload request must stay under that, even though Multer allows 8 MB per file.
+- When the API cannot be reached, work pages use the snapshot in `lib/data/project-fallback.ts`. It starts empty; run `npm run snapshot:projects` after publishing projects.
+- Vercel limits request bodies to 4.5 MB, so a single admin upload request must stay under that, even though Multer allows 8 MB per file. The project gallery uploads one file per request and shrinks files over 4 MB in the browser.
 - Rate limits (login, contact, uploads) are kept in memory per function instance.
 - Locally, `npm run dev` also serves the API at http://localhost:3000/api. `npm run dev:server` still runs the standalone Express server; set `NEXT_PUBLIC_API_URL` to use it.
 

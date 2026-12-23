@@ -100,7 +100,7 @@ function statProblem(stats: AboutStatContent[], label: string): string | null {
 /** Checks the API would reject anyway, caught before the round trip with friendlier wording. */
 export function validate(state: AboutContent): string | null {
   const hero = state.hero;
-  let problem = requiredProblem(hero.eyebrow, "The hero eyebrow");
+  let problem = requiredProblem(hero.eyebrow, "The hero small label");
   if (problem) return problem;
   problem = requiredProblem(hero.heading, "The hero heading");
   if (problem) return problem;
@@ -110,7 +110,7 @@ export function validate(state: AboutContent): string | null {
   if (problem) return problem;
 
   const whoWeAre = state.whoWeAre;
-  problem = requiredProblem(whoWeAre.eyebrow, "The Who we are eyebrow");
+  problem = requiredProblem(whoWeAre.eyebrow, "The Who we are small label");
   if (problem) return problem;
   problem = requiredProblem(whoWeAre.heading, "The Who we are heading");
   if (problem) return problem;
@@ -128,7 +128,7 @@ export function validate(state: AboutContent): string | null {
   if (problem) return problem;
 
   const team = state.team;
-  problem = requiredProblem(team.eyebrow, "The team eyebrow");
+  problem = requiredProblem(team.eyebrow, "The team small label");
   if (problem) return problem;
   problem = requiredProblem(team.heading, "The team heading");
   if (problem) return problem;

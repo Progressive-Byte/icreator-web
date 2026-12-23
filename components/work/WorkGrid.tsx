@@ -93,6 +93,19 @@ export function WorkGrid({ projects }: WorkGridProps) {
     setCaseType(projectCaseTypes[0]);
   };
 
+  if (projects.length === 0) {
+    return (
+      <section aria-label="Project list" className="bg-white px-6 py-24 text-center lg:py-32">
+        <h2 className="text-[28px] leading-[1.2] tracking-[-0.01em] text-navy">
+          New case studies are on the way.
+        </h2>
+        <p className="mx-auto mt-3 max-w-[440px] text-copy text-ink-muted">
+          We are preparing our latest work to share here.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section aria-label="Project list" className="bg-white pt-14 pb-4 lg:pt-16">
       <div className="mx-auto w-full max-w-[1298px] px-6">

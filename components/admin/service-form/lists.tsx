@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
 import {
   AddButton,
   Hint,
   Row,
-  RowActions,
   SelectField,
   StringList,
   TagInput,
@@ -33,43 +33,6 @@ type UploadHandlers = {
 
 type ChannelGroup = Extract<ServiceFeature, { kind: "channels" }>["groups"][number];
 type SituationFeatureItem = Extract<ServiceFeature, { kind: "situations" }>["items"][number];
-
-function CountHeader({ label, count, max }: { label: string; count: number; max: number }) {
-  return (
-    <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
-      {label}
-      <span className="text-[12px] font-normal tabular-nums text-white/40">
-        {count}/{max}
-      </span>
-    </span>
-  );
-}
-
-function ListCard({
-  label,
-  index,
-  count,
-  onMove,
-  onRemove,
-  children,
-}: {
-  label: string;
-  index: number;
-  count: number;
-  onMove: (to: number) => void;
-  onRemove: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-white">{label}</span>
-        <RowActions index={index} count={count} onMove={onMove} onRemove={onRemove} />
-      </div>
-      {children}
-    </div>
-  );
-}
 
 function withMedia<T extends { image?: string; crop?: ImageCrop }>(
   item: T,
@@ -116,6 +79,8 @@ export function PointList({
           <ListCard
             key={index}
             label={`${label.replace(/s$/, "")} ${index + 1}`}
+            title={item.title}
+            thumb={item.image}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -186,6 +151,8 @@ export function ChannelGroupList({
           <ListCard
             key={index}
             label={`Group ${index + 1}`}
+            title={item.title}
+            thumb={item.image}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -253,6 +220,7 @@ export function SituationFeatureList({
           <ListCard
             key={index}
             label={`Situation ${index + 1}`}
+            title={item.title}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -317,7 +285,7 @@ export function CaseList({
 } & UploadHandlers) {
   return (
     <div className="flex flex-col gap-3">
-      <CountHeader label="Fixed cases" count={items.length} max={serviceLimits.cases} />
+      <CountHeader label="Cases" count={items.length} max={serviceLimits.cases} />
 
       {items.map((item, index) => {
         const update = (patch: Partial<ServiceCase>) =>
@@ -327,6 +295,8 @@ export function CaseList({
           <ListCard
             key={index}
             label={`Case ${index + 1}`}
+            title={[item.company, item.title].filter(Boolean).join(" · ")}
+            thumb={item.image}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -349,7 +319,7 @@ export function CaseList({
               />
             </Row>
             <TextArea
-              label="Result line"
+              label="Result"
               value={item.result}
               onChange={(result) => update({ result })}
               maxLength={serviceLimits.detailDescription}
@@ -395,7 +365,7 @@ export function CaseList({
         disabled={items.length >= serviceLimits.cases}
         onClick={() => onChange([...items, emptyCase()])}
       />
-      <Hint>Leave this list empty to pull matching projects from the projects API instead.</Hint>
+      <Hint>Leave empty to show matching projects automatically.</Hint>
     </div>
   );
 }
@@ -419,6 +389,7 @@ export function FaqList({
           <ListCard
             key={index}
             label={`Question ${index + 1}`}
+            title={item.question}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -482,6 +453,7 @@ export function ServicePairList({
           <ListCard
             key={index}
             label={`Pair ${index + 1}`}
+            title={options.find((option) => option.value === item.id)?.label ?? item.id}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}

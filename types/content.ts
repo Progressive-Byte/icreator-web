@@ -11,33 +11,14 @@ export type ProjectMedia = {
   crop?: ImageCrop;
 };
 
-export type ProjectFact = {
-  label: string;
-  value: string;
-};
-
-export type ProjectHighlight = {
-  value: string;
-  caption: string;
-};
-
-export type ProjectMetric = {
-  title: string;
-  caption: string;
-};
-
-export type ProjectStory = {
-  eyebrow: string;
-  title: string;
-  description: string;
-};
-
-export type ProjectTestimonial = {
-  quote: string;
-  name: string;
-  role: string;
-  rating: number;
-  avatar: [string, string];
+/** An image in a project's gallery. Its real size is stored so the page keeps its shape uncropped. */
+export type ProjectGalleryImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** Two consecutive "half" images share a row; everything else fills the width. */
+  span: "full" | "half";
 };
 
 export type Project = {
@@ -58,25 +39,12 @@ export type Project = {
   resultLine: string;
   summary: string;
   cover: ProjectMedia;
-  workLead?: ProjectMedia;
+  /** Service labels shown on top of the cover on work cards. */
+  imageTags: string[];
 
   heroTags: string[];
-  facts: ProjectFact[];
-  highlights: ProjectHighlight[];
-
-  challenge: ProjectStory;
-  idea: {
-    eyebrow: string;
-    quote: string;
-    description: string;
-    steps: string[];
-  };
-  narrative: ProjectStory & { media: ProjectMedia[] };
-  launch: ProjectStory & { media: ProjectMedia[] };
-  results: ProjectStory & { metrics: ProjectMetric[] };
-
-  testimonial: ProjectTestimonial;
-  nextProjectSlug: string;
+  /** The page body: images stacked in order, with no gaps. */
+  gallery: ProjectGalleryImage[];
 };
 
 /**
@@ -187,6 +155,8 @@ export type ServiceEntry = {
   image: string;
   /** Glass 3D object (1024², transparent PNG). */
   art: string;
+  /** Picture that replaces the whole card on /services; empty uses the built-in design. */
+  cardImage?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;
@@ -322,6 +292,8 @@ export type ServiceRecord = {
   exploreLabel: string;
   description: string;
   art: string;
+  /** Picture that replaces the whole card on /services; empty uses the built-in design. */
+  cardImage?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;

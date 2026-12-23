@@ -7,6 +7,7 @@ import {
 import { serviceTones } from "../../../types/content";
 import type { ServiceDetailContent } from "../../../types/content";
 import { Service } from "../../models/Service";
+import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
 import { toPublicServiceRecord, type StoredService } from "../../utils/service";
 
@@ -31,15 +32,6 @@ const optionalImageUrl = z
   )
   .optional();
 
-const crop = z
-  .object({
-    m00: z.number().gt(0).max(1),
-    m11: z.number().gt(0).max(1),
-    m02: z.number().min(0).lt(1),
-    m12: z.number().min(0).lt(1),
-  })
-  .optional();
-
 const slugValue = z
   .string()
   .trim()
@@ -61,14 +53,14 @@ const detailPoint = z.object({
   title: required(serviceLimits.detailTitle, "Point title"),
   description: required(serviceLimits.detailDescription, "Point description"),
   image: optionalImageUrl,
-  crop,
+  crop: cropSchema,
 });
 
 const momentItem = z.object({
   title: required(serviceLimits.detailTitle, "Card title"),
   description: required(serviceLimits.detailDescription, "Card description"),
   image: imageUrl,
-  crop,
+  crop: cropSchema,
 });
 
 const featureSchema = z.discriminatedUnion("kind", [
@@ -138,7 +130,7 @@ const serviceCase = z.object({
   tags: z.array(required(serviceLimits.tag, "Case tag")).max(serviceLimits.caseTags),
   result: required(serviceLimits.detailDescription, "Case result"),
   image: imageUrl,
-  crop,
+  crop: cropSchema,
   alt: line(serviceLimits.alt),
 });
 
@@ -210,6 +202,16 @@ const detailContentSchema = z.object({
   }),
 });
 
+/** Rendered through next/image, which only accepts local and Cloudinary files. Empty removes it. */
+const cardImage = z
+  .string()
+  .trim()
+  .max(serviceLimits.mediaUrl)
+  .refine(
+    (value) => value === "" || /^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/i.test(value),
+    "Upload the card image instead of linking to another site",
+  );
+
 const serviceFields = {
   slug: slugValue.optional(),
   order: z.number().int().min(0).max(10_000).optional(),
@@ -218,13 +220,15 @@ const serviceFields = {
   exploreLabel: required(serviceLimits.exploreLabel, "Explore label"),
   description: required(serviceLimits.description, "Description"),
   art: imageUrl,
+  cardImage: cardImage.optional(),
   tone: z.enum(serviceTones),
   chips: z.array(required(serviceLimits.chip, "Chip")).max(serviceLimits.chips),
   recent: z.object({
-    project: required(serviceLimits.recentProject, "Recent project"),
-    company: required(serviceLimits.recentCompany, "Recent company"),
-    thumb: imageUrl,
-    thumbCrop: crop,
+    // Only the built-in card design shows these; the admin asks for them when it is used.
+    project: z.string().trim().max(serviceLimits.recentProject),
+    company: z.string().trim().max(serviceLimits.recentCompany),
+    thumb: z.union([z.literal(""), imageUrl]),
+    thumbCrop: cropSchema,
   }),
   content: detailContentSchema,
 };
@@ -348,6 +352,7 @@ export const updateService: RequestHandler = async (req, res) => {
   if (input.exploreLabel !== undefined) service.exploreLabel = input.exploreLabel;
   if (input.description !== undefined) service.description = input.description;
   if (input.art !== undefined) service.art = input.art;
+  if (input.cardImage !== undefined) service.cardImage = input.cardImage;
   if (input.tone !== undefined) service.tone = input.tone;
   if (input.chips !== undefined) service.chips = input.chips;
 

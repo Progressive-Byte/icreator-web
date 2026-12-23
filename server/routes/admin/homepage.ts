@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { homepageLimits, normalizeHomepageContent } from "../../../lib/content/homepage";
 import { Homepage } from "../../models/Homepage";
+import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
 import type { HomepageRecord } from "../../../types";
 
@@ -25,17 +26,8 @@ const optionalImageUrl = z
     "Image URLs must start with https:// or /",
   );
 
-const crop = z
-  .object({
-    m00: z.number().gt(0).max(1),
-    m11: z.number().gt(0).max(1),
-    m02: z.number().min(0).lt(1),
-    m12: z.number().min(0).lt(1),
-  })
-  .optional();
-
-const media = z.object({ src: imageUrl, alt: line(homepageLimits.alt), crop });
-const optionalMedia = z.object({ src: optionalImageUrl, alt: line(homepageLimits.alt), crop });
+const media = z.object({ src: imageUrl, alt: line(homepageLimits.alt), crop: cropSchema });
+const optionalMedia = z.object({ src: optionalImageUrl, alt: line(homepageLimits.alt), crop: cropSchema });
 
 const buttonHref = z
   .string()
@@ -54,7 +46,8 @@ const videoUrl = z
   .max(homepageLimits.videoUrl)
   .refine((value) => /^(https?:\/\/|\/)/i.test(value), "Video links must start with https:// or /");
 
-const contentSchema = z.object({
+/** Exported for tests: the body the PATCH route accepts. */
+export const contentSchema = z.object({
   hero: z.object({
     eyebrow: required(homepageLimits.heroEyebrow, "Eyebrow"),
     heading: required(homepageLimits.heading, "Heading"),

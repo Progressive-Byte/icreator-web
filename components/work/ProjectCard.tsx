@@ -28,14 +28,15 @@ export function ProjectCard({
       >
         <div
           className={cn(
-            "relative overflow-hidden rounded-[18px] bg-surface shadow-[0_20px_40px_-16px_rgba(3,13,20,0.12)]",
-            aspectClassName ?? (featured ? "aspect-[16/10] lg:aspect-[2.4/1]" : "aspect-[16/9]"),
+            "relative overflow-hidden rounded-[14px] bg-surface shadow-[0_20px_40px_-16px_rgba(3,13,20,0.12)]",
+            aspectClassName ?? (featured ? "aspect-[16/10] lg:aspect-[2.4/1]" : "aspect-[4/3]"),
           )}
         >
           {project.cover.src ? (
             <Image
               src={project.cover.src}
               alt={project.cover.alt}
+              quality={90}
               fill
               priority={priority}
               sizes={
@@ -51,28 +52,48 @@ export function ProjectCard({
               className="absolute inset-0 bg-[linear-gradient(135deg,#0B1A26_0%,#1B4D7D_100%)]"
             />
           )}
+
+          {project.imageTags.length > 0 ? (
+            <>
+              {/* Keeps the white labels readable on bright covers. */}
+              <div
+                aria-hidden
+                className="absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(2,12,19,0.5)_0%,rgba(2,12,19,0)_100%)]"
+              />
+              <ul className="absolute inset-x-4 top-4 flex flex-wrap gap-2 sm:inset-x-6 sm:top-[18px] sm:gap-3">
+                {project.imageTags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="rounded-full border border-white/40 bg-white/10 px-2.5 py-2 text-[12px] leading-none tracking-[-0.02em] text-white backdrop-blur-[6px]"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
 
-        <p className="mt-6 text-[15px] leading-none text-ink-muted">
+        <p className="mt-5 text-[14px] leading-[1.45] text-ink-muted">
           {project.sector} · {project.caseType}
         </p>
 
-        <h2 className="mt-2 text-balance text-[1.75rem] font-normal tracking-[-0.02em] text-ink transition-colors group-hover:text-accent-strong sm:text-[2rem]">
+        <h2 className="mt-2.5 text-balance text-[24px] font-normal leading-[1.2] tracking-[-0.01em] text-navy transition-colors group-hover:text-[#0071d6] lg:text-[28px]">
           {project.title}
         </h2>
 
-        <ul className="mt-4 flex flex-wrap gap-2">
+        <ul className="mt-2.5 flex flex-wrap gap-2">
           {project.tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex h-8 items-center rounded-full border border-ink/15 px-3.5 text-[13px] font-medium leading-none text-ink-soft"
+              className="rounded-full border border-navy/20 px-3 py-1.5 text-[13px] leading-none text-ink-muted"
             >
               {tag}
             </li>
           ))}
         </ul>
 
-        <p className="mt-4 inline-flex items-center gap-2 text-[17px] font-medium leading-none text-[#0A8FE8]">
+        <p className="mt-4 inline-flex items-center gap-2 text-copy font-medium text-[#0071d6]">
           {featured ? "Read the full case" : project.resultLine}
           {featured ? (
             <ArrowRight

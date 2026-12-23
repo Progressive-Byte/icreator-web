@@ -26,18 +26,3 @@ export function StatusBadge({
     </span>
   );
 }
-
-export function FeaturedBadge({ featured }: { featured: boolean }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em]",
-        featured
-          ? "border-star/40 bg-star/10 text-star"
-          : "border-white/10 bg-white/[0.03] text-white/40",
-      )}
-    >
-      {featured ? "Featured" : "Standard"}
-    </span>
-  );
-}
