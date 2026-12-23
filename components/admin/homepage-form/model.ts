@@ -77,6 +77,7 @@ export function toInput(state: HomepageContent): HomepageInput {
       accent: state.video.accent.trim(),
       videoUrl: state.video.videoUrl.trim(),
       cover: trimMedia(state.video.cover),
+      paragraph: state.video.paragraph.trim(),
     },
     reviews: {
       items: state.reviews.items

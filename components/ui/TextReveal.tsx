@@ -50,7 +50,7 @@ export function TextReveal({
 
           if (group.type === "space") {
             return (
-              <span key={`space-${group.startIndex}`} className="whitespace-pre">
+              <span key={`space-${group.startIndex}`}>
                 {group.text}
               </span>
             );

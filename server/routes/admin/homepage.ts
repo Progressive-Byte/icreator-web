@@ -73,6 +73,7 @@ const contentSchema = z.object({
     accent: line(homepageLimits.accent),
     videoUrl,
     cover: media,
+    paragraph: line(homepageLimits.paragraph),
   }),
   reviews: z.object({
     items: z

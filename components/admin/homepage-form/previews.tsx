@@ -4,6 +4,7 @@ import { Eye, Play, Star } from "lucide-react";
 import { Marquee } from "@/components/ui/Marquee";
 import { reviewAvatarPalette, reviewInitials } from "@/components/ui/ReviewCard";
 import { cn } from "@/lib/utils";
+import { splitVideoParagraph } from "@/lib/content/homepage";
 import type { HomepageContent, HomepageReview, ProjectMedia } from "@/types";
 
 export type PreviewSection = "hero" | "video" | "reviews";
@@ -110,6 +111,8 @@ function HeroPreviewBody({ content }: { content: HomepageContent["hero"] }) {
 }
 
 function VideoPreviewBody({ content }: { content: HomepageContent["video"] }) {
+  const { lead, accent, rest } = splitVideoParagraph(content.paragraph);
+
   return (
     <div className="rounded-xl bg-white px-3 py-4 text-center sm:px-4 sm:py-5">
       <p className="text-[8px] font-medium uppercase tracking-[0.16em] text-ink-muted">
@@ -146,6 +149,16 @@ function VideoPreviewBody({ content }: { content: HomepageContent["video"] }) {
           </span>
         </span>
       </div>
+
+      {lead ? (
+        <div className="mx-auto mt-4 grid max-w-[430px] grid-cols-[7fr_5fr] gap-4 text-left">
+          <p className="text-[13px] leading-[1.16] text-ink">
+            {lead}
+            <span className="italic text-[#0A8FE8]">{accent}</span>
+          </p>
+          <p className="text-[8px] font-light leading-[1.4] text-ink-soft">{rest}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

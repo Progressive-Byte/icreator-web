@@ -375,6 +375,16 @@ export function HomepageForm() {
               hint="Frame shown while the video loads."
               required
             />
+
+            <TextArea
+              label="Paragraph"
+              value={form.video.paragraph}
+              onChange={(paragraph) => updateVideo("paragraph", paragraph)}
+              maxLength={homepageLimits.paragraph}
+              hint="Shown under the video. Leave empty to hide it."
+              counter
+              rows={4}
+            />
           </Section>
 
           <Section

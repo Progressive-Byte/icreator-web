@@ -115,6 +115,8 @@ export type HomepageContent = {
     accent: string;
     videoUrl: string;
     cover: ProjectMedia;
+    /** Shown under the video; empty hides it. */
+    paragraph: string;
   };
   reviews: {
     items: HomepageReview[];
