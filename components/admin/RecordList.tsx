@@ -27,6 +27,8 @@ type RecordListProps<T extends ListRecord> = {
   refresh: () => Promise<void>;
   thumb: (record: T) => ReactNode;
   detail: (record: T) => ReactNode;
+  /** Fills an empty list with what the site shows by default, so it can be edited. */
+  starter?: { text: string; button: string; run: () => Promise<unknown> };
 };
 
 const PAGE_SIZE = 100;
@@ -54,7 +56,9 @@ export function RecordList<T extends ListRecord>({
   refresh,
   thumb,
   detail,
+  starter,
 }: RecordListProps<T>) {
+  const [starting, setStarting] = useState(false);
   const [items, setItems] = useState<T[] | null>(null);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -74,13 +78,36 @@ export function RecordList<T extends ListRecord>({
         setItems(records);
       })
       .catch((loadError: unknown) => {
-        if (active) setError(loadError instanceof Error ? loadError.message : "The list could not be loaded.");
+        if (active)
+          setError(
+            loadError instanceof Error ? loadError.message : "The list could not be loaded.",
+          );
       });
 
     return () => {
       active = false;
     };
   }, [load]);
+
+  async function handleStart() {
+    if (!starter) return;
+    setStarting(true);
+    try {
+      await starter.run();
+      const records = await loadAll(load);
+      stored.current = new Map(records.map((record) => [record._id, record.order]));
+      setItems(records);
+      await refresh().catch(() => undefined);
+    } catch (startError) {
+      toast.error(
+        startError instanceof Error ? startError.message : `The ${noun}s could not be loaded.`,
+      );
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  const showStarter = Boolean(starter) && items?.length === 0;
 
   function persist(next: T[]) {
     queue.current = queue.current.then(async () => {
@@ -123,7 +150,9 @@ export function RecordList<T extends ListRecord>({
       setItems((current) => current?.filter((item) => item._id !== record._id) ?? null);
       await refresh().catch(() => undefined);
     } catch (deleteError) {
-      toast.error(deleteError instanceof Error ? deleteError.message : `The ${noun} could not be deleted.`);
+      toast.error(
+        deleteError instanceof Error ? deleteError.message : `The ${noun} could not be deleted.`,
+      );
     } finally {
       setDeletingId(null);
     }
@@ -138,13 +167,19 @@ export function RecordList<T extends ListRecord>({
         title={title}
         description={description}
         action={
-          <Link
-            href={`${basePath}/new`}
-            className={buttonStyles({ variant: "cta", size: "md", className: "h-10 gap-2 text-[13px]" })}
-          >
-            <Plus size={16} strokeWidth={2} />
-            New {noun}
-          </Link>
+          showStarter ? undefined : (
+            <Link
+              href={`${basePath}/new`}
+              className={buttonStyles({
+                variant: "cta",
+                size: "md",
+                className: "h-10 gap-2 text-[13px]",
+              })}
+            >
+              <Plus size={16} strokeWidth={2} />
+              New {noun}
+            </Link>
+          )
         }
       />
 
@@ -165,7 +200,10 @@ export function RecordList<T extends ListRecord>({
           />
         </div>
         <p aria-live="polite" className="text-[13px] text-white/60">
-          {status || (search ? "Clear the search to change the order." : "Drag to change the order on the site.")}
+          {status ||
+            (search
+              ? "Clear the search to change the order."
+              : "Drag to change the order on the site.")}
         </p>
       </div>
 
@@ -176,10 +214,30 @@ export function RecordList<T extends ListRecord>({
       ) : null}
 
       {!items ? (
-        error ? null : <p className="py-10 text-[14px] text-white/60">Loading…</p>
+        error ? null : (
+          <p className="py-10 text-[14px] text-white/60">Loading…</p>
+        )
+      ) : showStarter && starter ? (
+        <div className="flex flex-col items-center gap-5 rounded-2xl border border-white/[0.1] px-5 py-12 text-center">
+          <p className="max-w-[460px] text-[14px] leading-[1.6] text-white/70">{starter.text}</p>
+          <button
+            type="button"
+            onClick={() => void handleStart()}
+            disabled={starting}
+            className={buttonStyles({
+              variant: "cta",
+              size: "md",
+              className: "h-10 px-5 text-[13px]",
+            })}
+          >
+            {starting ? "Loading…" : starter.button}
+          </button>
+        </div>
       ) : visible.length === 0 ? (
         <p className="rounded-2xl border border-white/[0.1] px-5 py-12 text-center text-[14px] text-white/60">
-          {search ? `No ${noun}s match “${query.trim()}”.` : `No ${noun}s yet. Create the first one.`}
+          {search
+            ? `No ${noun}s match “${query.trim()}”.`
+            : `No ${noun}s yet. Create the first one.`}
         </p>
       ) : (
         <Reorder.Group

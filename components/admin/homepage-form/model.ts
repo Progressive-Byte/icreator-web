@@ -37,6 +37,14 @@ const trimMedia = (item: ProjectMedia): ProjectMedia => ({
   ...(item.crop ? { crop: item.crop } : {}),
 });
 
+const trimList = (items: string[]) => items.map((item) => item.trim()).filter(Boolean);
+
+function trimAll<T extends Record<string, string>>(fields: T): T {
+  return Object.fromEntries(
+    Object.entries(fields).map(([key, value]) => [key, value.trim()]),
+  ) as T;
+}
+
 /** Builds fresh form state from a stored record (or the defaults when none exists yet). */
 export function fromRecord(record?: HomepageRecord | null): HomepageContent {
   const content = normalizeHomepageContent(record?.content);
@@ -44,6 +52,7 @@ export function fromRecord(record?: HomepageRecord | null): HomepageContent {
   return {
     ...content,
     reviews: {
+      ...content.reviews,
       items: content.reviews.items.map((review) => ({
         ...review,
         image: review.image ? { ...review.image } : emptyMedia(),
@@ -79,7 +88,28 @@ export function toInput(state: HomepageContent): HomepageInput {
       cover: trimMedia(state.video.cover),
       paragraph: state.video.paragraph.trim(),
     },
+    services: trimAll(state.services),
+    partners: {
+      heading: state.partners.heading.trim(),
+      accent: state.partners.accent.trim(),
+      tags: state.partners.tags,
+      buttonLabel: state.partners.buttonLabel.trim(),
+      buttonHref: state.partners.buttonHref.trim(),
+    },
+    why: {
+      eyebrow: state.why.eyebrow.trim(),
+      heading: state.why.heading.trim(),
+      accent: state.why.accent.trim(),
+      problemsTitle: state.why.problemsTitle.trim(),
+      problems: trimList(state.why.problems),
+      resultsTitle: state.why.resultsTitle.trim(),
+      results: trimList(state.why.results),
+    },
+    consult: trimAll(state.consult),
     reviews: {
+      eyebrow: state.reviews.eyebrow.trim(),
+      heading: state.reviews.heading.trim(),
+      accent: state.reviews.accent.trim(),
       items: state.reviews.items
         .filter((review) =>
           filled(review.quote, review.name, review.role, review.image?.src ?? ""),
@@ -131,6 +161,38 @@ export function validate(state: HomepageContent): string | null {
   if (!imagePattern.test(video.cover.src.trim())) {
     return "The video cover URL must start with https:// or /.";
   }
+
+  const { services, partners, reviews, why, consult } = state;
+
+  if (!services.eyebrow.trim()) return "Add the small label of the services section.";
+  if (!services.heading.trim()) return "Add the heading of the services section.";
+
+  if (!partners.heading.trim()) return "Add the heading of the partners section.";
+  if (partners.tags.some((tag) => tag.length > homepageLimits.tag)) {
+    return `Keep each partner tag under ${homepageLimits.tag} characters.`;
+  }
+  if (!partners.buttonLabel.trim()) return "Add the button text of the partners section.";
+  if (!linkPattern.test(partners.buttonHref.trim())) {
+    return "The partners button needs a page like /contact or a full web address.";
+  }
+
+  if (!why.eyebrow.trim()) return "Add the small label of the Why us section.";
+  if (!why.heading.trim()) return "Add the heading of the Why us section.";
+  if (!why.problemsTitle.trim() || !why.resultsTitle.trim()) return "Add a title to both Why us cards.";
+  if (trimList(why.problems).length === 0 || trimList(why.results).length === 0) {
+    return "Add at least one point to both Why us cards.";
+  }
+  if ([...why.problems, ...why.results].some((point) => point.trim().length > homepageLimits.point)) {
+    return `Keep each Why us point under ${homepageLimits.point} characters.`;
+  }
+
+  if (!consult.eyebrow.trim()) return "Add the small label of the contact form section.";
+  if (!consult.heading.trim()) return "Add the heading of the contact form section.";
+  if (!consult.paragraph.trim()) return "Add the text of the contact form section.";
+  if (!consult.buttonLabel.trim()) return "Add the button text of the contact form section.";
+
+  if (!reviews.eyebrow.trim()) return "Add the small label of the reviews section.";
+  if (!reviews.heading.trim()) return "Add the heading of the reviews section.";
 
   for (let index = 0; index < state.reviews.items.length; index += 1) {
     const review = state.reviews.items[index];

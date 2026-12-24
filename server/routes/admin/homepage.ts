@@ -46,6 +46,11 @@ const videoUrl = z
   .max(homepageLimits.videoUrl)
   .refine((value) => /^(https?:\/\/|\/)/i.test(value), "Video links must start with https:// or /");
 
+const points = z
+  .array(required(homepageLimits.point, "Point"))
+  .min(1, "Add at least one point")
+  .max(homepageLimits.points);
+
 /** Exported for tests: the body the PATCH route accepts. */
 export const contentSchema = z.object({
   hero: z.object({
@@ -68,7 +73,39 @@ export const contentSchema = z.object({
     cover: media,
     paragraph: line(homepageLimits.paragraph),
   }),
+  services: z.object({
+    eyebrow: required(homepageLimits.eyebrow, "Small label"),
+    heading: required(homepageLimits.heading, "Heading"),
+    accent: line(homepageLimits.accent),
+    paragraph: line(homepageLimits.paragraph),
+  }),
+  partners: z.object({
+    heading: required(homepageLimits.heading, "Heading"),
+    accent: line(homepageLimits.accent),
+    tags: z.array(required(homepageLimits.tag, "Tag")).max(homepageLimits.tags),
+    buttonLabel: required(homepageLimits.buttonLabel, "Button text"),
+    buttonHref,
+  }),
+  why: z.object({
+    eyebrow: required(homepageLimits.eyebrow, "Small label"),
+    heading: required(homepageLimits.heading, "Heading"),
+    accent: line(homepageLimits.accent),
+    problemsTitle: required(homepageLimits.cardTitle, "Card title"),
+    problems: points,
+    resultsTitle: required(homepageLimits.cardTitle, "Card title"),
+    results: points,
+  }),
+  consult: z.object({
+    eyebrow: required(homepageLimits.eyebrow, "Small label"),
+    heading: required(homepageLimits.heading, "Heading"),
+    accent: line(homepageLimits.accent),
+    paragraph: required(homepageLimits.paragraph, "Text"),
+    buttonLabel: required(homepageLimits.buttonLabel, "Button text"),
+  }),
   reviews: z.object({
+    eyebrow: required(homepageLimits.eyebrow, "Small label"),
+    heading: required(homepageLimits.reviewsHeading, "Heading"),
+    accent: line(homepageLimits.reviewsHeading),
     items: z
       .array(
         z.object({
@@ -116,6 +153,7 @@ export const updateAdminHomepage: RequestHandler = async (req, res) => {
   const cleanedContent = {
     ...content,
     reviews: {
+      ...content.reviews,
       items: content.reviews.items.map(({ image, ...review }) =>
         image?.src ? { ...review, image } : review,
       ),

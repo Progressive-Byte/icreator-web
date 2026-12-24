@@ -17,16 +17,19 @@ function FactChip({
   value,
   label,
   labelTone = "text-[#b5bbbf]",
+  onPhoto = false,
   className,
 }: {
   value: string;
   label: string;
   labelTone?: string;
+  /** Darker, so it reads over any picture. */
+  onPhoto?: boolean;
   className?: string;
 }) {
   return (
     <div
-      className={`absolute flex flex-col gap-0.5 rounded-[14px] border border-white/[0.12] bg-navy/60 px-[18px] py-[14px] shadow-[0_16px_32px_-8px_rgba(0,0,0,0.3)] backdrop-blur-[24px] ${className ?? ""}`}
+      className={`absolute flex flex-col gap-0.5 rounded-[14px] border border-white/[0.12] ${onPhoto ? "bg-navy/80" : "bg-navy/60"} px-[18px] py-[14px] shadow-[0_16px_32px_-8px_rgba(0,0,0,0.3)] backdrop-blur-[24px] ${className ?? ""}`}
     >
       <p className="whitespace-nowrap text-[22px] font-normal leading-[1.2] tracking-[-0.01em] text-white sm:text-[28px]">
         {value}
@@ -138,6 +141,7 @@ export function ServiceDetailHero({
         <ServiceVisual
           service={service}
           bordered={false}
+          sizes="(min-width: 1280px) 560px, (min-width: 1024px) 440px, 92vw"
           className="aspect-[7/8] w-full"
           artClassName={`left-[82.14%] ${artTop} h-auto -translate-x-1/2 -translate-y-1/2`}
           artStyle={{ width: artWidth }}
@@ -145,11 +149,13 @@ export function ServiceDetailHero({
         <FactChip
           value={hero.facts[0].value}
           label={hero.facts[0].label}
+          onPhoto={Boolean(service.cover)}
           className="top-4 left-4 sm:top-6 sm:left-6"
         />
         <FactChip
           value={hero.facts[1].value}
           label={hero.facts[1].label}
+          onPhoto={Boolean(service.cover)}
           labelTone="text-[#dce3ea]"
           className="bottom-4 left-4 sm:bottom-[15px] sm:left-6"
         />

@@ -5,7 +5,7 @@ import { ServicesHero } from "@/components/sections/services/ServicesHero";
 import { SituationsSection } from "@/components/sections/services/SituationsSection";
 import { TestimonialPanel } from "@/components/sections/shared/PanelSections";
 import { WaysOfWorkingSection } from "@/components/sections/services/WaysOfWorkingSection";
-import { getServiceEntries } from "@/lib/data";
+import { getServiceEntries, getServicesPageContent } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -16,12 +16,17 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default async function ServicesPage() {
-  const services = await getServiceEntries();
+  const [services, content] = await Promise.all([getServiceEntries(), getServicesPageContent()]);
+  const hasSituations = content.situations.items.length > 0;
 
   return (
     <>
       <div>
-        <ServicesHero services={services} />
+        <ServicesHero
+          content={content.hero}
+          services={services}
+          linksToSituations={hasSituations}
+        />
 
         <section
           aria-label="Service areas"
@@ -39,17 +44,10 @@ export default async function ServicesPage() {
           </div>
         </section>
 
-        <SituationsSection />
-        <WaysOfWorkingSection />
-        <TestimonialPanel
-          quote={{
-            lead: "We started with one launch and stayed for the long run. They plan, write, design and run our events,",
-            highlight: "and keep the story consistent.",
-            name: "Mandy Chan",
-            role: "Head of Brand · AI hardware company",
-          }}
-        />
-        <FaqSection />
+        {hasSituations ? <SituationsSection content={content.situations} /> : null}
+        {content.ways.items.length > 0 ? <WaysOfWorkingSection content={content.ways} /> : null}
+        <TestimonialPanel quote={content.quote} />
+        {content.faq.items.length > 0 ? <FaqSection content={content.faq} /> : null}
       </div>
     </>
   );

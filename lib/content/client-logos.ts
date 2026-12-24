@@ -1,9 +1,12 @@
+import type { ClientLogo, ClientLogosContent } from "../../types";
+
+/** Limits shared by the admin form and the API schema. */
+export const logoLimits = { logos: 80, name: 80, src: 500 } as const;
+
 /**
- * Client logos for the "Who we serve" ticker, trimmed to their artwork from public/brand-logos
+ * Default client logos for the "Who we serve" ticker, trimmed to their artwork from public/brand-logos
  * (raster-backed logos re-encoded as WebP). `aspect` is width / height of the trimmed artwork.
  */
-export type ClientLogo = { name: string; src: string; aspect: number };
-
 export const clientLogos: ClientLogo[] = [
   { name: "NIO", src: "/images/clients/logos/brand-01.svg", aspect: 2.778 },
   { name: "Huawei", src: "/images/clients/logos/brand-02.svg", aspect: 0.975 },
@@ -50,3 +53,31 @@ export const clientLogos: ClientLogo[] = [
   { name: "TikTok", src: "/images/clients/logos/tiktok.webp", aspect: 1 },
   { name: "CuteBee", src: "/images/clients/logos/cutebee.svg", aspect: 3.042 },
 ];
+
+/** The saved logos, or the defaults when none were ever saved. An emptied list stays empty. */
+export function normalizeClientLogos(value: unknown): ClientLogosContent {
+  const saved = (value as { logos?: unknown } | null | undefined)?.logos;
+  if (!Array.isArray(saved)) return { logos: clientLogos.map((logo) => ({ ...logo })) };
+
+  return {
+    logos: saved.flatMap((item: Partial<ClientLogo> | null) => {
+      if (typeof item?.src !== "string" || !item.src.trim()) return [];
+      const aspect = typeof item.aspect === "number" && item.aspect > 0 ? item.aspect : 1;
+      return [{ name: typeof item.name === "string" ? item.name : "", src: item.src.trim(), aspect }];
+    }),
+  };
+}
+
+/**
+ * Splits the logos over up to four rows, so each row starts at a different brand and none shows
+ * twice. Together the rows bring every brand past within seconds. Short lists use fewer rows.
+ */
+export function logoRows(logos: ClientLogo[]): ClientLogo[][] {
+  const count = Math.min(4, Math.ceil(logos.length / 6));
+  return Array.from({ length: count }, (_, row) =>
+    logos.slice(
+      Math.round((row * logos.length) / count),
+      Math.round(((row + 1) * logos.length) / count),
+    ),
+  );
+}

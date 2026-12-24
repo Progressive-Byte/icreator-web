@@ -64,6 +64,13 @@ export type HomepageReview = {
   image?: ProjectMedia;
 };
 
+export type ClientLogo = {
+  name: string;
+  src: string;
+  /** Width / height of the artwork, so every logo can be drawn at a similar visual size. */
+  aspect: number;
+};
+
 export type HomepageContent = {
   hero: {
     eyebrow: string;
@@ -86,9 +93,103 @@ export type HomepageContent = {
     /** Shown under the video; empty hides it. */
     paragraph: string;
   };
+  /** The text above the service cards; the cards come from the managed services. */
+  services: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+  };
+  partners: {
+    heading: string;
+    accent: string;
+    tags: string[];
+    buttonLabel: string;
+    buttonHref: string;
+  };
   reviews: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
     items: HomepageReview[];
   };
+  why: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    problemsTitle: string;
+    problems: string[];
+    resultsTitle: string;
+    results: string[];
+  };
+  consult: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+    buttonLabel: string;
+  };
+};
+
+/** Everything on /contact except the offices, which belong to AboutContent. */
+export type ContactPageContent = {
+  hero: { eyebrow: string; heading: string; accent: string; paragraph: string };
+  form: {
+    heading: string;
+    /** "What is this about?" choices; the first one is preselected. */
+    topics: string[];
+    timeframes: string[];
+    buttonLabel: string;
+  };
+  /** The card beside the form, also on the landing pages. Empty details are hidden. */
+  direct: {
+    name: string;
+    role: string;
+    photo: ProjectMedia;
+    note: string;
+    email: string;
+    phones: { label: string; number: string }[];
+    whatsapp: string;
+    whatsappQr: ProjectMedia;
+    wechatId: string;
+    wechatQr: ProjectMedia;
+    hours: string;
+  };
+  faq: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+    items: { question: string; answer: string }[];
+  };
+};
+
+/** The moving partner logos on the homepage and the About page. */
+export type ClientLogosContent = { logos: ClientLogo[] };
+
+/** Everything on /services except the services themselves. */
+export type ServicesPageContent = {
+  hero: {
+    heading: string;
+    accent: string;
+    paragraph: string;
+    /** Leads to the situations section; empty hides it. */
+    linkLabel: string;
+    leftArt: ProjectMedia;
+    rightArt: ProjectMedia;
+  };
+  situations: { eyebrow: string; heading: string; accent: string; items: Situation[] };
+  ways: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+    items: { title: string; description: string; note: string; highlight: boolean }[];
+    linkLabel: string;
+    linkHref: string;
+  };
+  quote: { lead: string; highlight: string; name: string; role: string };
+  faq: { eyebrow: string; heading: string; accent: string; paragraph: string; items: FaqEntry[] };
 };
 
 /** Hero text of the Showcases page (/work). */
@@ -100,9 +201,39 @@ export type ShowcasesContent = {
   paragraph: string;
 };
 
+export type FooterLink = { label: string; href: string };
+
+export type FooterOffice = {
+  city: string;
+  /** Line breaks are kept. */
+  address: string;
+};
+
+export type FooterContent = {
+  heading: string;
+  accent: string;
+  paragraph: string;
+  buttonLabel: string;
+  buttonHref: string;
+  /** Contact details; empty ones are hidden. Also shown beside the "Book a consult" form. */
+  email: string;
+  phones: string[];
+  whatsapp: string;
+  wechatId: string;
+  offices: FooterOffice[];
+  companyLinks: FooterLink[];
+  socialLinks: FooterLink[];
+  /** Follows the © and the current year. */
+  copyright: string;
+};
+
+/** The emblem on the seam above the footer, the wide logo below it, and the footer itself. */
 export type PrefooterContent = {
   logo: ProjectMedia;
+  /** Visibility of the emblem, 0 to 1. */
   opacity: number;
+  wordmark: ProjectMedia;
+  footer: FooterContent;
 };
 
 export type AboutStatContent = {
@@ -110,12 +241,32 @@ export type AboutStatContent = {
   label: string;
 };
 
-export type AboutTeamMemberContent = {
+/**
+ * A card picture with two designs, like the service cards: "art" shows `image` (transparent) on the
+ * card's own background, "cover" fills the card with `photo`. The unused picture is kept.
+ */
+export type CardPicture = {
+  cardStyle: ServiceCardStyle;
+  image: ProjectMedia;
+  photo: string;
+  focus: ImageFocus;
+};
+
+export type AboutTeamMemberContent = CardPicture & {
   role: string;
   tag: string;
   bio: string;
-  image: ProjectMedia;
+  /** Behind the transparent portrait. */
   color: string;
+};
+
+export type AboutBeliefContent = CardPicture & { title: string; description: string };
+
+export type AboutOfficeContent = {
+  city: string;
+  address: string;
+  phone: string;
+  image: ProjectMedia;
 };
 
 export type AboutContent = {
@@ -134,6 +285,9 @@ export type AboutContent = {
     image: ProjectMedia;
     stats: AboutStatContent[];
   };
+  beliefs: { eyebrow: string; heading: string; accent: string; items: AboutBeliefContent[] };
+  /** The cards come from the services themselves. */
+  serviceAreas: { eyebrow: string; heading: string; accent: string; copy: string };
   team: {
     eyebrow: string;
     heading: string;
@@ -141,6 +295,16 @@ export type AboutContent = {
     copy: string;
     members: AboutTeamMemberContent[];
   };
+  /** Also shown on the Contact page. */
+  offices: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    copy: string;
+    items: AboutOfficeContent[];
+  };
+  /** The logos are shared with the homepage; see ClientLogosContent. */
+  partners: { heading: string; accent: string; buttonLabel: string; buttonHref: string };
 };
 
 export const serviceTones = ["blue", "magenta", "green", "violet", "orange", "gold"] as const;
@@ -154,6 +318,14 @@ export type ServiceRecent = {
   thumbCrop?: ImageCrop;
 };
 
+/** "art": tone colours with a floating object. "cover": a photo fills the card behind the text. */
+export type ServiceCardStyle = "art" | "cover";
+
+/** The point of a photo that stays in view when it is cropped, in percent from the top left. */
+export type ImageFocus = { x: number; y: number };
+
+export type ServiceCover = { src: string; focus: ImageFocus };
+
 export type ServiceEntry = {
   id: string;
   index: string;
@@ -164,11 +336,16 @@ export type ServiceEntry = {
   image: string;
   /** Glass 3D object (1024², transparent PNG). */
   art: string;
-  /** Picture that replaces the whole card on /services; empty uses the built-in design. */
-  cardImage?: string;
+  /** Set when the card uses the photo design. */
+  cover?: ServiceCover;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;
+  /** One line for the small cards on About. */
+  shortDescription: string;
+  onHomepage: boolean;
+  /** Where the homepage card leads. */
+  homepageLink: string;
 };
 
 export type Situation = {
@@ -268,7 +445,8 @@ export type ServiceDetail = {
     artSize?: number;
   };
   why: { statement: string; muted: string; points: DetailPoint[]; maxWidth?: number };
-  included: { copy: string; items: string[] };
+  /** The label and heading fall back to "What's included / What you get at the end." */
+  included: { eyebrow?: string; title?: [string, string]; copy: string; items: string[] };
   feature: ServiceFeature;
   process: { title: [string, string]; pill: string; steps: DetailPoint[] };
   selectedWork: {
@@ -301,8 +479,13 @@ export type ServiceRecord = {
   exploreLabel: string;
   description: string;
   art: string;
-  /** Picture that replaces the whole card on /services; empty uses the built-in design. */
+  cardStyle?: ServiceCardStyle;
+  /** The photo of the "cover" design. Kept while the other design is in use. */
   cardImage?: string;
+  cardFocus?: ImageFocus;
+  shortDescription?: string;
+  onHomepage?: boolean;
+  homepageLink?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;

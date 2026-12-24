@@ -139,7 +139,7 @@ export function WhyComparisonCard({
       >
         {items.map((item, index) => (
           <WhyRow
-            key={item}
+            key={index}
             item={item}
             dark={dark}
             last={index === items.length - 1}

@@ -3,18 +3,10 @@ import Link from "next/link";
 import { FIGMA_CTA_CLASS, buttonStyles } from "@/components/ui/Button";
 import { Marquee } from "@/components/ui/Marquee";
 import { Reveal } from "@/components/ui/Reveal";
-import { clientLogos, type ClientLogo } from "@/lib/content/client-logos";
+import { logoRows } from "@/lib/content/client-logos";
 import { cn } from "@/lib/utils";
+import type { ClientLogo } from "@/types";
 import { SectionIntro, twoLine } from "./primitives";
-
-const segments = [
-  "AI",
-  "Large models",
-  "AI Agents",
-  "SaaS",
-  "Hard tech",
-  "One-person AI companies",
-];
 
 /**
  * Logos are sized to a common visual area rather than a common height, so wide wordmarks and
@@ -31,12 +23,12 @@ function ClientLogoMark({ name, src, aspect }: ClientLogo) {
   return (
     <Image
       src={src}
-      alt={name === "Client" ? "Client logo" : name}
+      alt={!name || name === "Client" ? "Client logo" : name}
       width={Math.round(width)}
       height={Math.round(height)}
       unoptimized
       draggable={false}
-      className="block shrink-0 select-none object-contain grayscale opacity-70 transition duration-300 hover:opacity-100 hover:grayscale-0"
+      className="block shrink-0 select-none object-contain"
       style={{
         width: `calc(${width.toFixed(1)}px * var(--logo-scale))`,
         height: `calc(${height.toFixed(1)}px * var(--logo-scale))`,
@@ -45,13 +37,44 @@ function ClientLogoMark({ name, src, aspect }: ClientLogo) {
   );
 }
 
-const logos = clientLogos;
-const firstHalf = logos.slice(0, Math.ceil(logos.length / 2));
-const secondHalf = logos.slice(Math.ceil(logos.length / 2));
+/** Rows of equal height that move in alternating directions. */
+function LogoTicker({
+  rows,
+  gap,
+  fade,
+  className,
+}: {
+  rows: ClientLogo[][];
+  gap: number;
+  fade: number;
+  className: string;
+}) {
+  return (
+    <div aria-label="Teams we have worked with" className={cn("w-full flex-col", className)}>
+      {rows.map((row, index) => (
+        <Marquee
+          key={index}
+          speed={30}
+          gap={gap}
+          fade={fade}
+          pauseOnHover={false}
+          direction={index % 2 === 1 ? "right" : "left"}
+          className="flex h-[calc(72px*var(--logo-scale))] items-center"
+        >
+          {row.map((logo) => (
+            <ClientLogoMark key={logo.src} {...logo} />
+          ))}
+        </Marquee>
+      ))}
+    </div>
+  );
+}
 
 type WhoWeServeProps = {
-  title?: [string, string];
-  showSegments?: boolean;
+  title: [string, string];
+  /** Short labels under the heading; none by default. */
+  tags?: string[];
+  logos: ClientLogo[];
   ctaLabel: string;
   ctaHref?: string;
   variant?: "default" | "about";
@@ -59,14 +82,16 @@ type WhoWeServeProps = {
 };
 
 export function WhoWeServe({
-  title = ["Built for sci-tech teams", "at every stage of growth."],
-  showSegments = true,
+  title,
+  tags = [],
+  logos,
   ctaLabel,
   ctaHref = "/contact",
   variant = "default",
   className,
 }: WhoWeServeProps) {
   const about = variant === "about";
+  const rows = logoRows(logos);
 
   return (
     <section aria-label="Who we serve" className={cn("bg-white", className)}>
@@ -80,76 +105,38 @@ export function WhoWeServe({
           <SectionIntro title={twoLine(...title)} align="center" />
         </div>
 
-        {showSegments ? (
+        {tags.length > 0 ? (
           <Reveal offset={40} delay={0.1} className="px-5 sm:px-8">
             <ul className="flex max-w-[900px] flex-wrap justify-center gap-2.5">
-              {segments.map((segment) => (
+              {tags.map((tag) => (
                 <li
-                  key={segment}
+                  key={tag}
                   className="rounded-full bg-[#f3f6f9] px-[18px] py-2.5 text-[15px] font-medium leading-none text-navy"
                 >
-                  {segment}
+                  {tag}
                 </li>
               ))}
             </ul>
           </Reveal>
         ) : null}
 
-        {/* Logo ticker, sized like the reference: 85% wide on large screens, 58px gaps, edges
-            faded, keeps moving under the pointer. Two rows so the full logo set reads easily. */}
-        <Reveal offset={40} delay={0.15} className="w-full">
-          <div
-            aria-label="Teams we have worked with"
-            className="mx-auto hidden w-full flex-col gap-4 [--logo-scale:1] md:flex 2xl:w-[85%]"
-          >
-            <Marquee speed={30} gap={58} fade={28} pauseOnHover={false} className="py-2">
-              {firstHalf.map((logo) => (
-                <ClientLogoMark key={logo.src} {...logo} />
-              ))}
-            </Marquee>
-            <Marquee
-              speed={30}
-              gap={58}
-              fade={28}
-              pauseOnHover={false}
-              direction="right"
-              className="py-2"
-            >
-              {secondHalf.map((logo) => (
-                <ClientLogoMark key={logo.src} {...logo} />
-              ))}
-            </Marquee>
-          </div>
-
-          <div
-            aria-label="Teams we have worked with"
-            className="flex flex-col gap-2 [--logo-scale:0.72] md:hidden"
-          >
-            <Marquee
-              speed={30}
+        {/* Logo ticker: every brand is in exactly one row, so all of them pass by quickly. */}
+        {rows.length > 0 ? (
+          <Reveal offset={40} delay={0.15} className="w-full">
+            <LogoTicker
+              rows={rows}
+              gap={64}
+              fade={12}
+              className="hidden gap-3 [--logo-scale:1] md:flex 2xl:mx-auto 2xl:w-[85%]"
+            />
+            <LogoTicker
+              rows={rows}
               gap={36}
-              fade={25}
-              pauseOnHover={false}
-              className="py-1.5"
-            >
-              {firstHalf.map((logo) => (
-                <ClientLogoMark key={logo.src} {...logo} />
-              ))}
-            </Marquee>
-            <Marquee
-              speed={30}
-              gap={36}
-              fade={25}
-              pauseOnHover={false}
-              direction="right"
-              className="py-1.5"
-            >
-              {secondHalf.map((logo) => (
-                <ClientLogoMark key={logo.src} {...logo} />
-              ))}
-            </Marquee>
-          </div>
-        </Reveal>
+              fade={10}
+              className="flex gap-1.5 [--logo-scale:0.72] md:hidden"
+            />
+          </Reveal>
+        ) : null}
 
         <Reveal offset={30} delay={0.2}>
           <Link

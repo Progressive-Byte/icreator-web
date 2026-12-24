@@ -6,15 +6,16 @@ import { WhoWeServe } from "@/components/sections/shared/WhoWeServe";
 import { WhySection } from "@/components/sections/WhySection";
 import { WorkSection } from "@/components/sections/WorkSection";
 import { toServiceOptions } from "@/lib/content/services-content";
-import { getHomepageContent, getServiceEntries } from "@/lib/data";
+import { getClientLogos, getHomepageContent, getServiceEntries } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata = createMetadata({ path: "/" });
 
 export default async function HomePage() {
-  const [homepage, services] = await Promise.all([
+  const [homepage, services, logos] = await Promise.all([
     getHomepageContent(),
     getServiceEntries(),
+    getClientLogos(),
   ]);
 
   return (
@@ -23,19 +24,27 @@ export default async function HomePage() {
 
       <WorkSection content={homepage.video} />
 
-      <ServicesSection services={services} />
+      <ServicesSection content={homepage.services} services={services} />
 
       {/* Partner logos, then client testimonials. */}
-      <WhoWeServe ctaLabel="Book a free consultation" />
+      <WhoWeServe
+        title={[homepage.partners.heading, homepage.partners.accent]}
+        tags={homepage.partners.tags}
+        logos={logos}
+        ctaLabel={homepage.partners.buttonLabel}
+        ctaHref={homepage.partners.buttonHref}
+      />
 
-      <ReviewsSection reviews={homepage.reviews.items} />
+      <ReviewsSection content={homepage.reviews} />
 
-      <WhySection />
+      <WhySection content={homepage.why} />
 
       {/* The footer mask (and its room below lg) comes from the site layout. */}
       <BookConsultSection
-        title={["Tell us what", "you're building."]}
-        copy="Share your goals, timing and budget range. A project lead replies within one working day."
+        eyebrow={homepage.consult.eyebrow}
+        title={[homepage.consult.heading, homepage.consult.accent]}
+        copy={homepage.consult.paragraph}
+        submitLabel={homepage.consult.buttonLabel}
         serviceOptions={toServiceOptions(services)}
         className="pb-6"
       />

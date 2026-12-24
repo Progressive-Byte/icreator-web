@@ -2,12 +2,13 @@ import type { CSSProperties } from "react";
 import { ContactForm } from "@/components/sections/contact/ContactForm";
 import { Reveal } from "@/components/ui/Reveal";
 import { darkCardStyle } from "@/components/ui/service-surfaces";
-import { whatsappHref, wechatId } from "@/lib/content/contact";
-import { siteConfig } from "@/lib/seo";
+import { whatsappLink } from "@/lib/content/prefooter-content";
+import { getPrefooterContent } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { SectionIntro, shellClass, twoLine } from "./primitives";
 
 type BookConsultSectionProps = {
+  eyebrow?: string;
   title: [string, string];
   copy: string;
   /** Service pre-selected in the form ("Not sure yet" when left out). */
@@ -20,7 +21,9 @@ type BookConsultSectionProps = {
   className?: string;
 };
 
-export function BookConsultSection({
+/** The contact details beside the form are the ones managed with the footer. */
+export async function BookConsultSection({
+  eyebrow = "Book a consult",
   title,
   copy,
   service = "Not sure yet",
@@ -30,6 +33,7 @@ export function BookConsultSection({
   gap,
   className,
 }: BookConsultSectionProps) {
+  const { email, whatsapp, wechatId } = (await getPrefooterContent()).footer;
   const customLayout = introWidth != null && gap != null;
   const layoutStyle = customLayout
     ? ({
@@ -55,7 +59,7 @@ export function BookConsultSection({
           )}
         >
           <SectionIntro
-            eyebrow="Book a consult"
+            eyebrow={eyebrow}
             title={twoLine(...title)}
             copy={copy}
             tone="dark"
@@ -64,41 +68,41 @@ export function BookConsultSection({
             copyClassName="text-body"
           />
 
-          <Reveal offset={40} delay={0.2}>
-            <div className="flex flex-col gap-3 border-t border-white/[0.12] pt-6">
-              <p className="text-[11px] font-medium uppercase leading-none tracking-[0.16em] text-white">
-                Prefer to chat?
-              </p>
-              <ul className="flex flex-col gap-3 text-copy text-[#eaeaea]">
-                <li>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="whitespace-pre transition-colors hover:text-accent"
-                  >
-                    {"WhatsApp  +852 5999 1089"}
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="transition-colors hover:text-accent"
-                  >
-                    {siteConfig.email}
-                  </a>
-                </li>
-                <li>WeChat ID: {wechatId}</li>
-              </ul>
-            </div>
-          </Reveal>
+          {email || whatsapp || wechatId ? (
+            <Reveal offset={40} delay={0.2}>
+              <div className="flex flex-col gap-3 border-t border-white/[0.12] pt-6">
+                <p className="text-[11px] font-medium uppercase leading-none tracking-[0.16em] text-white">
+                  Prefer to chat?
+                </p>
+                <ul className="flex flex-col gap-3 text-copy text-[#eaeaea]">
+                  {whatsapp ? (
+                    <li>
+                      <a
+                        href={whatsappLink(whatsapp)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="whitespace-pre transition-colors hover:text-accent"
+                      >
+                        {`WhatsApp  ${whatsapp}`}
+                      </a>
+                    </li>
+                  ) : null}
+                  {email ? (
+                    <li>
+                      <a href={`mailto:${email}`} className="transition-colors hover:text-accent">
+                        {email}
+                      </a>
+                    </li>
+                  ) : null}
+                  {wechatId ? <li>WeChat ID: {wechatId}</li> : null}
+                </ul>
+              </div>
+            </Reveal>
+          ) : null}
         </div>
 
         <Reveal offset={60} delay={0.1} className="min-w-0 flex-1">
-          <div
-            className="relative overflow-hidden rounded-[24px]"
-            style={darkCardStyle("form")}
-          >
+          <div className="relative overflow-hidden rounded-[24px]" style={darkCardStyle("form")}>
             <ContactForm
               variant="consult"
               defaultService={service}

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { HeroArt, HeroDrop, HeroRise } from "@/components/ui/HeroMotion";
+import { artBlend } from "@/components/ui/service-surfaces";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { cn } from "@/lib/utils";
 import { Breadcrumbs, accentDark, h1Class, type Crumb } from "./primitives";
@@ -38,52 +39,58 @@ export function CenteredHero({
     >
       {art ? (
         <>
-          <HeroArt
-            delay={0.3}
-            className={cn(
-              "pointer-events-none absolute hidden mix-blend-screen xl:block",
-              art.left.className ?? "left-[48px] top-[356px]",
-            )}
-          >
-            <div className="float-soft">
-              <Image
-                src={art.left.src}
-                alt=""
-                width={art.left.size}
-                height={art.left.size}
-                priority
-                style={{
-                  width: art.left.size,
-                  height: art.left.size,
-                  transform: `rotate(${art.left.rotate ?? 0}deg)`,
-                }}
-                className="object-contain"
-              />
-            </div>
-          </HeroArt>
-          <HeroArt
-            delay={0.4}
-            className={cn(
-              "pointer-events-none absolute hidden mix-blend-screen xl:block",
-              art.right.className ?? "right-[36px] top-[392px]",
-            )}
-          >
-            <div className="float-soft" style={{ animationDelay: "-3s" }}>
-              <Image
-                src={art.right.src}
-                alt=""
-                width={art.right.size}
-                height={art.right.size}
-                priority
-                style={{
-                  width: art.right.size,
-                  height: art.right.size,
-                  transform: `rotate(${art.right.rotate ?? 0}deg)`,
-                }}
-                className="object-contain"
-              />
-            </div>
-          </HeroArt>
+          {art.left.src ? (
+            <HeroArt
+              delay={0.3}
+              className={cn(
+                "pointer-events-none absolute hidden xl:block",
+                artBlend(art.left.src),
+                art.left.className ?? "left-[48px] top-[356px]",
+              )}
+            >
+              <div className="float-soft">
+                <Image
+                  src={art.left.src}
+                  alt=""
+                  width={art.left.size}
+                  height={art.left.size}
+                  priority
+                  style={{
+                    width: art.left.size,
+                    height: art.left.size,
+                    transform: `rotate(${art.left.rotate ?? 0}deg)`,
+                  }}
+                  className="object-contain"
+                />
+              </div>
+            </HeroArt>
+          ) : null}
+          {art.right.src ? (
+            <HeroArt
+              delay={0.4}
+              className={cn(
+                "pointer-events-none absolute hidden xl:block",
+                artBlend(art.right.src),
+                art.right.className ?? "right-[36px] top-[392px]",
+              )}
+            >
+              <div className="float-soft" style={{ animationDelay: "-3s" }}>
+                <Image
+                  src={art.right.src}
+                  alt=""
+                  width={art.right.size}
+                  height={art.right.size}
+                  priority
+                  style={{
+                    width: art.right.size,
+                    height: art.right.size,
+                    transform: `rotate(${art.right.rotate ?? 0}deg)`,
+                  }}
+                  className="object-contain"
+                />
+              </div>
+            </HeroArt>
+          ) : null}
         </>
       ) : null}
 
@@ -99,17 +106,18 @@ export function CenteredHero({
           stagger={0.016}
           segments={[
             { text: title[0] },
-            { text: "", break: true },
-            { text: title[1], accent: true },
+            ...(title[1]
+              ? [
+                  { text: "", break: true },
+                  { text: title[1], accent: true },
+                ]
+              : []),
           ]}
           accentClassName={accentDark}
           className={h1Class}
         />
 
-        <HeroRise
-          delay={0.3}
-          className="max-w-[600px] text-copy-lg font-light text-[#dce3ea]"
-        >
+        <HeroRise delay={0.3} className="max-w-[600px] text-copy-lg font-light text-[#dce3ea]">
           {copy}
         </HeroRise>
 

@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import {
+  defaultServiceRecords,
   serviceLimits,
   slugifyServiceSlug,
 } from "../../../lib/content/services-content";
@@ -9,6 +10,7 @@ import type { ServiceDetailContent } from "../../../types/content";
 import { Service } from "../../models/Service";
 import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
+import { siteImage } from "../../utils/image";
 import { toPublicServiceRecord, type StoredService } from "../../utils/service";
 
 const line = (max: number) => z.string().trim().max(max);
@@ -152,6 +154,8 @@ const detailContentSchema = z.object({
     maxWidth: z.number().positive().max(4000).optional(),
   }),
   included: z.object({
+    eyebrow: line(serviceLimits.eyebrow).optional(),
+    title: titleTuple.optional(),
     copy: required(serviceLimits.longCopy, "Included copy"),
     items: z.array(required(serviceLimits.includedItem, "Included item")).max(serviceLimits.includedItems),
   }),
@@ -202,16 +206,6 @@ const detailContentSchema = z.object({
   }),
 });
 
-/** Rendered through next/image, which only accepts local and Cloudinary files. Empty removes it. */
-const cardImage = z
-  .string()
-  .trim()
-  .max(serviceLimits.mediaUrl)
-  .refine(
-    (value) => value === "" || /^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/i.test(value),
-    "Upload the card image instead of linking to another site",
-  );
-
 const serviceFields = {
   slug: slugValue.optional(),
   order: z.number().int().min(0).max(10_000).optional(),
@@ -219,8 +213,20 @@ const serviceFields = {
   shortTitle: required(serviceLimits.shortTitle, "Short title"),
   exploreLabel: required(serviceLimits.exploreLabel, "Explore label"),
   description: required(serviceLimits.description, "Description"),
-  art: imageUrl,
-  cardImage: cardImage.optional(),
+  art: siteImage(serviceLimits.mediaUrl),
+  cardStyle: z.enum(["art", "cover"]).optional(),
+  cardImage: siteImage(serviceLimits.mediaUrl).optional(),
+  cardFocus: z
+    .object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) })
+    .optional(),
+  shortDescription: line(serviceLimits.shortDescription).optional(),
+  onHomepage: z.boolean().optional(),
+  homepageLink: line(serviceLimits.homepageLink)
+    .refine(
+      (value) => value === "" || /^(https?:\/\/|\/)/i.test(value),
+      "The homepage link must start with https:// or /",
+    )
+    .optional(),
   tone: z.enum(serviceTones),
   chips: z.array(required(serviceLimits.chip, "Chip")).max(serviceLimits.chips),
   recent: z.object({
@@ -233,8 +239,20 @@ const serviceFields = {
   content: detailContentSchema,
 };
 
-export const createSchema = z.object(serviceFields);
-const updateSchema = z.object(serviceFields).partial();
+/** Each design needs its picture. Partial updates that leave the design alone skip this. */
+function checkCardPicture(
+  value: { art?: string; cardStyle?: "art" | "cover"; cardImage?: string },
+  context: z.RefinementCtx,
+) {
+  if (value.cardStyle === "cover" && !value.cardImage) {
+    context.addIssue({ code: "custom", path: ["cardImage"], message: "Add the cover photo" });
+  } else if (value.cardStyle === "art" && !value.art) {
+    context.addIssue({ code: "custom", path: ["art"], message: "Add the floating image" });
+  }
+}
+
+export const createSchema = z.object(serviceFields).superRefine(checkCardPicture);
+export const updateSchema = z.object(serviceFields).partial().superRefine(checkCardPicture);
 
 function validationError(error: z.ZodError) {
   const message = error.issues
@@ -330,6 +348,21 @@ export const createService: RequestHandler = async (req, res) => {
   }
 };
 
+/** Copies the services the site shows by default into an empty database, so they can be edited. */
+export const loadDefaultServices: RequestHandler = async (_req, res) => {
+  if (await Service.exists({})) {
+    throw new HttpError(409, "There are already services in the list", "SERVICES_EXIST");
+  }
+
+  const docs = defaultServiceRecords.map((record) => {
+    const { _id, createdAt, updatedAt, ...data } = record;
+    void [_id, createdAt, updatedAt];
+    return data;
+  });
+  await Service.insertMany(docs);
+  sendSuccess(res, { created: docs.length }, 201);
+};
+
 export const updateService: RequestHandler = async (req, res) => {
   const parsed = updateSchema.safeParse(req.body);
 
@@ -352,7 +385,12 @@ export const updateService: RequestHandler = async (req, res) => {
   if (input.exploreLabel !== undefined) service.exploreLabel = input.exploreLabel;
   if (input.description !== undefined) service.description = input.description;
   if (input.art !== undefined) service.art = input.art;
+  if (input.cardStyle !== undefined) service.cardStyle = input.cardStyle;
   if (input.cardImage !== undefined) service.cardImage = input.cardImage;
+  if (input.cardFocus !== undefined) service.cardFocus = input.cardFocus;
+  if (input.shortDescription !== undefined) service.shortDescription = input.shortDescription;
+  if (input.onHomepage !== undefined) service.onHomepage = input.onHomepage;
+  if (input.homepageLink !== undefined) service.homepageLink = input.homepageLink;
   if (input.tone !== undefined) service.tone = input.tone;
   if (input.chips !== undefined) service.chips = input.chips;
 

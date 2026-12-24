@@ -86,6 +86,8 @@ async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
       />
 
       <ChecklistPanel
+        eyebrow={detail.included.eyebrow || undefined}
+        title={detail.included.title}
         copy={detail.included.copy}
         items={detail.included.items}
       />
