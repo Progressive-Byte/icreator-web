@@ -23,6 +23,8 @@ import type {
   ProjectRecord,
   ServiceInput,
   ServiceRecord,
+  ShowcasesInput,
+  ShowcasesRecord,
   UploadedImage,
 } from "@/types";
 import { getApiUrl } from "./base";
@@ -162,6 +164,17 @@ export function getAdminAbout() {
 
 export function updateAdminAbout(input: AboutInput) {
   return adminRequest<AboutRecord>("/admin/about", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function getAdminShowcases() {
+  return adminRequest<ShowcasesRecord>("/admin/showcases");
+}
+
+export function updateAdminShowcases(input: ShowcasesInput) {
+  return adminRequest<ShowcasesRecord>("/admin/showcases", {
     method: "PATCH",
     body: input,
   });

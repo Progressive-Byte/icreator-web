@@ -5,6 +5,7 @@ import type {
   HowWeWorkContent,
   MessageStatus,
   PrefooterContent,
+  ShowcasesContent,
   ProjectContent,
   ServiceDetailContent,
   ServiceRecent,
@@ -89,6 +90,13 @@ export type PrefooterRecord = {
 };
 
 export type PrefooterInput = PrefooterContent;
+
+export type ShowcasesRecord = {
+  content: ShowcasesContent;
+  updatedAt: string | null;
+};
+
+export type ShowcasesInput = ShowcasesContent;
 
 export type AdminServiceFilters = {
   q?: string;

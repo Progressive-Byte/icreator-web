@@ -7,6 +7,7 @@ import type {
   PrefooterContent,
   Project,
   ServiceRecord,
+  ShowcasesContent,
   UploadedImage,
 } from "@/types";
 import { apiRequest } from "./client";
@@ -18,6 +19,7 @@ const SERVICES_TIMEOUT_MS = 8_000;
 const HOW_WE_WORK_TIMEOUT_MS = 8_000;
 const ABOUT_TIMEOUT_MS = 8_000;
 const PREFOOTER_TIMEOUT_MS = 8_000;
+const SHOWCASES_TIMEOUT_MS = 8_000;
 
 export function getHomepage() {
   return apiRequest<HomepageContent>("/homepage", {
@@ -44,6 +46,13 @@ export function getPrefooter() {
   return apiRequest<PrefooterContent>("/prefooter", {
     next: { revalidate: 60, tags: ["prefooter"] },
     signal: AbortSignal.timeout(PREFOOTER_TIMEOUT_MS),
+  });
+}
+
+export function getShowcases() {
+  return apiRequest<ShowcasesContent>("/showcases", {
+    next: { revalidate: 60, tags: ["showcases"] },
+    signal: AbortSignal.timeout(SHOWCASES_TIMEOUT_MS),
   });
 }
 
