@@ -72,6 +72,8 @@ export const defaultHomepageContent: HomepageContent = {
     accent: "explain, launch and grow.",
     videoUrl: "https://qiniu.icreatorevent.com/3MG/icreator%20video3.mp4",
     cover: { src: "/images/hero/showreel-cover.jpg", alt: "iCreator showreel" },
+    paragraph:
+      "iCreator is a strategic growth partner for technology and innovation companies. Starting from the company's stage of growth, market opportunity and key audiences, we help clients translate complex technology, products and commercial value into a clear and credible brand positioning, core narrative and content system.",
   },
   reviews: {
     items: [
@@ -133,6 +135,17 @@ export const defaultHomepageContent: HomepageContent = {
     ],
   },
 };
+
+/**
+ * Splits the video paragraph for its two-column layout: the first sentence is the large lead
+ * (the words after its first "for" take the accent style), and the rest is supporting copy.
+ */
+export function splitVideoParagraph(paragraph: string) {
+  const text = paragraph.trim();
+  const [, first = text, rest = ""] = text.match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/) ?? [];
+  const [, lead = first, accent = ""] = first.match(/^([\s\S]+? for )([\s\S]+)$/) ?? [];
+  return { lead, accent, rest };
+}
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -256,6 +269,7 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
       accent: asText(video.accent, defaults.video.accent),
       videoUrl: asText(video.videoUrl, defaults.video.videoUrl),
       cover: asMediaFallback(video.cover, defaults.video.cover),
+      paragraph: asText(video.paragraph, defaults.video.paragraph),
     },
     reviews: {
       items: asReviewList(reviews.items, defaults.reviews.items),

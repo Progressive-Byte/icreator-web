@@ -23,7 +23,7 @@ const imagePattern = /^(https?:\/\/|\/)/i;
 /** Checks the API would reject anyway, caught before the round trip with friendlier wording. */
 export function validate(state: PrefooterContent): string | null {
   const src = state.logo.src.trim();
-  if (!src) return "Add the prefooter logo image.";
+  if (!src) return "Add the logo image.";
   if (!imagePattern.test(src)) return "The logo URL must start with https:// or /.";
   if (!Number.isFinite(state.opacity) || state.opacity < 0 || state.opacity > 1) {
     return "Opacity must be between 0 and 1.";

@@ -4,15 +4,10 @@ import { Eye, Play, Star } from "lucide-react";
 import { Marquee } from "@/components/ui/Marquee";
 import { reviewAvatarPalette, reviewInitials } from "@/components/ui/ReviewCard";
 import { cn } from "@/lib/utils";
+import { splitVideoParagraph } from "@/lib/content/homepage";
 import type { HomepageContent, HomepageReview, ProjectMedia } from "@/types";
 
 export type PreviewSection = "hero" | "video" | "reviews";
-
-const tabs: Array<{ id: PreviewSection; label: string }> = [
-  { id: "hero", label: "Hero" },
-  { id: "video", label: "Video" },
-  { id: "reviews", label: "Reviews" },
-];
 
 function PreviewImage({
   src,
@@ -110,6 +105,8 @@ function HeroPreviewBody({ content }: { content: HomepageContent["hero"] }) {
 }
 
 function VideoPreviewBody({ content }: { content: HomepageContent["video"] }) {
+  const { lead, accent, rest } = splitVideoParagraph(content.paragraph);
+
   return (
     <div className="rounded-xl bg-white px-3 py-4 text-center sm:px-4 sm:py-5">
       <p className="text-[8px] font-medium uppercase tracking-[0.16em] text-ink-muted">
@@ -146,6 +143,16 @@ function VideoPreviewBody({ content }: { content: HomepageContent["video"] }) {
           </span>
         </span>
       </div>
+
+      {lead ? (
+        <div className="mx-auto mt-4 grid max-w-[430px] grid-cols-[7fr_5fr] gap-4 text-left">
+          <p className="text-[13px] leading-[1.16] text-ink">
+            {lead}
+            <span className="italic text-[#0A8FE8]">{accent}</span>
+          </p>
+          <p className="text-[8px] font-light leading-[1.4] text-ink-soft">{rest}</p>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -249,41 +256,18 @@ function ReviewsPreviewBody({ reviews }: { reviews: HomepageReview[] }) {
 export function HomepagePreviewPanel({
   content,
   active,
-  onActiveChange,
 }: {
   content: HomepageContent;
   active: PreviewSection;
-  onActiveChange: (section: PreviewSection) => void;
 }) {
   return (
     <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02]">
       <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white/45">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white/60">
           <Eye size={12} strokeWidth={1.75} />
           Live preview
         </span>
-        <span className="text-[10px] text-white/30">Updates as you edit</span>
-      </div>
-
-      <div className="border-b border-white/[0.06] px-2 py-2">
-        <div className="flex gap-1 rounded-lg bg-white/[0.04] p-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={active === tab.id}
-              onClick={() => onActiveChange(tab.id)}
-              className={cn(
-                "flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors",
-                active === tab.id
-                  ? "bg-white/[0.12] text-white"
-                  : "text-white/45 hover:text-white",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <span className="text-[11px] text-white/55">Updates as you edit</span>
       </div>
 
       <div className="p-3">

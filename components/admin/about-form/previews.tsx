@@ -6,12 +6,6 @@ import type { AboutContent } from "@/types";
 
 export type PreviewSection = "hero" | "whoWeAre" | "team";
 
-const tabs: Array<{ id: PreviewSection; label: string }> = [
-  { id: "hero", label: "Hero" },
-  { id: "whoWeAre", label: "Who we are" },
-  { id: "team", label: "Team" },
-];
-
 function PreviewImage({
   src,
   alt,
@@ -201,41 +195,18 @@ function TeamPreviewBody({ content }: { content: AboutContent["team"] }) {
 export function AboutPreviewPanel({
   content,
   active,
-  onActiveChange,
 }: {
   content: AboutContent;
   active: PreviewSection;
-  onActiveChange: (section: PreviewSection) => void;
 }) {
   return (
     <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02]">
       <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white/45">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white/60">
           <Eye size={12} strokeWidth={1.75} />
           Live preview
         </span>
-        <span className="text-[10px] text-white/30">Updates as you edit</span>
-      </div>
-
-      <div className="border-b border-white/[0.06] px-2 py-2">
-        <div className="flex gap-1 rounded-lg bg-white/[0.04] p-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={active === tab.id}
-              onClick={() => onActiveChange(tab.id)}
-              className={cn(
-                "flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors",
-                active === tab.id
-                  ? "bg-white/[0.12] text-white"
-                  : "text-white/45 hover:text-white",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <span className="text-[11px] text-white/55">Updates as you edit</span>
       </div>
 
       <div className="p-3">

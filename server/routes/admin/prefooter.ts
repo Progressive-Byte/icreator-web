@@ -5,6 +5,7 @@ import {
   prefooterLimits,
 } from "../../../lib/content/prefooter-content";
 import { PrefooterPage } from "../../models/PrefooterPage";
+import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
 import type { PrefooterRecord } from "../../../types";
 
@@ -17,17 +18,9 @@ const imageUrl = z
   .max(prefooterLimits.mediaUrl)
   .refine((value) => /^(https?:\/\/|\/)/i.test(value), "Image URLs must start with https:// or /");
 
-const crop = z
-  .object({
-    m00: z.number().gt(0).max(1),
-    m11: z.number().gt(0).max(1),
-    m02: z.number().min(0).lt(1),
-    m12: z.number().min(0).lt(1),
-  })
-  .optional();
-
-const contentSchema = z.object({
-  logo: z.object({ src: imageUrl, alt: line(prefooterLimits.alt), crop }),
+/** Exported for tests: the body the PATCH route accepts. */
+export const contentSchema = z.object({
+  logo: z.object({ src: imageUrl, alt: line(prefooterLimits.alt), crop: cropSchema }),
   opacity: z.number().min(0, "Opacity must be between 0 and 1").max(1, "Opacity must be between 0 and 1"),
 });
 

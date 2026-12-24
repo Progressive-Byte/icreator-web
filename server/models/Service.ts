@@ -10,6 +10,7 @@ const serviceSchema = new Schema(
     exploreLabel: { type: String, required: true, trim: true },
     description: { type: String, required: true, trim: true },
     art: { type: String, required: true },
+    cardImage: { type: String, default: "" },
     tone: { type: String, enum: serviceTones, required: true },
     chips: { type: [String], default: [] },
     recent: {

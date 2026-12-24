@@ -1,10 +1,10 @@
 "use client";
 
+import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
 import {
   AddButton,
   ImageField,
   Row,
-  RowActions,
   SelectField,
   TextArea,
   TextField,
@@ -43,13 +43,15 @@ function ReviewEditor({
   const update = (patch: Partial<HomepageReview>) => onChange({ ...review, ...patch });
 
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-medium text-white">Review {index + 1}</span>
-          <RowActions index={index} count={count} onMove={onMove} onRemove={onRemove} />
-        </div>
-
+    <ListCard
+      label={`Review ${index + 1}`}
+      title={review.name}
+      thumb={review.image?.src}
+      index={index}
+      count={count}
+      onMove={onMove}
+      onRemove={onRemove}
+    >
         <Row>
           <TextField
             label="Name"
@@ -59,7 +61,7 @@ function ReviewEditor({
             required
           />
           <TextField
-            label="Designation"
+            label="Job title"
             value={review.role}
             onChange={(role) => update({ role })}
             maxLength={homepageLimits.reviewRole}
@@ -94,8 +96,7 @@ function ReviewEditor({
           onError={onError}
           previewClassName="size-16 rounded-full"
         />
-      </div>
-    </div>
+    </ListCard>
   );
 }
 
@@ -107,12 +108,7 @@ export function ReviewList({
 }: ReviewListProps) {
   return (
     <div className="flex flex-col gap-3">
-      <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
-        Reviews
-        <span className="text-[12px] font-normal tabular-nums text-white/40">
-          {items.length}/{homepageLimits.reviews}
-        </span>
-      </span>
+      <CountHeader label="Reviews" count={items.length} max={homepageLimits.reviews} />
 
       {items.map((review, index) => (
         <ReviewEditor

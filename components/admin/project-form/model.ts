@@ -1,5 +1,5 @@
 import { projectCaseTypes, projectCategories, projectSectors } from "@/lib/data/project-filters";
-import type { ProjectContent, ProjectInput, ProjectMedia, ProjectRecord } from "@/types";
+import type { ProjectContent, ProjectGalleryImage, ProjectInput, ProjectMedia, ProjectRecord } from "@/types";
 
 /** Filter options without the "All …" entry the work page puts first. */
 export const sectorOptions = projectSectors.slice(1);
@@ -11,11 +11,8 @@ export const limits = {
   summary: 280,
   tags: 4,
   heroTags: 6,
-  facts: 8,
-  highlights: 3,
-  steps: 6,
-  media: 2,
-  metrics: 4,
+  imageTags: 4,
+  gallery: 60,
 } as const;
 
 export type ProjectFormState = {
@@ -41,33 +38,10 @@ export function emptyContent(): ProjectContent {
     tags: [],
     resultLine: "",
     cover: emptyMedia(),
-    workLead: emptyMedia(),
+    imageTags: [],
     heroTags: [],
-    // The labels the case-study design uses; editors fill in the values.
-    facts: [
-      { label: "Client", value: "" },
-      { label: "Industry", value: "" },
-      { label: "Market", value: "" },
-      { label: "Services", value: "" },
-      { label: "Format", value: "" },
-    ],
-    highlights: [],
-    challenge: { eyebrow: "01 · Challenge", title: "The challenge", description: "" },
-    idea: { eyebrow: "02 · Idea", quote: "", description: "", steps: [] },
-    narrative: { eyebrow: "03 · Narrative", title: "", description: "", media: [] },
-    launch: { eyebrow: "04 · Launch", title: "", description: "", media: [] },
-    results: { eyebrow: "05 · Results", title: "What changed", description: "", metrics: [] },
-    testimonial: { quote: "", name: "", role: "", rating: 5, avatar: ["#020c13", "#1b4d7d"] },
-    nextProjectSlug: "",
+    gallery: [],
   };
-}
-
-function toLocalInput(value?: string) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
 }
 
 const str = (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback);
@@ -95,7 +69,7 @@ export function fromRecord(record?: ProjectRecord): ProjectFormState {
     summary: record.summary,
     featured: record.featured,
     order: String(record.order ?? 0),
-    publishedAt: toLocalInput(record.publishedAt),
+    publishedAt: str(record.publishedAt),
     content: {
       heroTitle: str(c.heroTitle, record.title),
       heroAccent: str(c.heroAccent),
@@ -106,17 +80,9 @@ export function fromRecord(record?: ProjectRecord): ProjectFormState {
       tags: arr<string>(c.tags),
       resultLine: str(c.resultLine),
       cover: { ...cover, src: record.coverImage || cover.src },
-      workLead: media(c.workLead),
+      imageTags: arr<string>(c.imageTags),
       heroTags: arr<string>(c.heroTags),
-      facts: c.facts ? arr(c.facts) : base.facts,
-      highlights: arr(c.highlights),
-      challenge: { ...base.challenge, ...c.challenge },
-      idea: { ...base.idea, ...c.idea, steps: arr<string>(c.idea?.steps) },
-      narrative: { ...base.narrative, ...c.narrative, media: arr<unknown>(c.narrative?.media).map(media) },
-      launch: { ...base.launch, ...c.launch, media: arr<unknown>(c.launch?.media).map(media) },
-      results: { ...base.results, ...c.results, metrics: arr(c.results?.metrics) },
-      testimonial: { ...base.testimonial, ...c.testimonial },
-      nextProjectSlug: str(c.nextProjectSlug),
+      gallery: arr<ProjectGalleryImage>(c.gallery),
     },
   };
 }
@@ -127,9 +93,16 @@ const trimMedia = (item: ProjectMedia): ProjectMedia => ({
   ...(item.crop ? { crop: item.crop } : {}),
 });
 
-const filled = (...values: string[]) => values.some((value) => value.trim() !== "");
+/** The service a project is listed under when none is picked. */
+const categoryForCaseType: Record<string, string> = {
+  "Brand programme": "Brand strategy",
+  "Launch event": "Events",
+  "PR & whitepaper": "PR & reputation",
+  "Visual & motion": "Visual & motion",
+  "Growth co-creation": "Co-creation",
+};
 
-/** Form state to API input: trims text and drops list rows the editor left completely empty. */
+/** Form state to API input: trims text and fills in what "More options" leaves empty. */
 export function toInput(state: ProjectFormState, slug: string): ProjectInput {
   const c = state.content;
   const order = Number(state.order);
@@ -140,78 +113,33 @@ export function toInput(state: ProjectFormState, slug: string): ProjectInput {
     summary: state.summary.trim(),
     featured: state.featured,
     order: Number.isFinite(order) ? order : 0,
-    publishedAt: state.publishedAt ? new Date(state.publishedAt).toISOString() : undefined,
+    publishedAt: state.publishedAt || undefined,
     content: {
-      heroTitle: c.heroTitle.trim(),
+      heroTitle: c.heroTitle.trim() || state.title.trim().slice(0, 120),
       heroAccent: c.heroAccent.trim(),
       sector: c.sector.trim(),
       sectorKey: c.sectorKey,
       caseType: c.caseType,
-      categories: c.categories,
-      tags: c.tags,
+      categories:
+        c.categories.length > 0
+          ? c.categories
+          : [categoryForCaseType[c.caseType] ?? categoryOptions[0]],
+      tags: c.tags.length > 0 ? c.tags : c.heroTags.slice(0, limits.tags),
       resultLine: c.resultLine.trim(),
-      cover: trimMedia(c.cover),
-      workLead: c.workLead ? trimMedia(c.workLead) : undefined,
+      cover: trimMedia(c.cover.src.trim() || !c.gallery[0] ? c.cover : { src: c.gallery[0].src, alt: c.gallery[0].alt }),
+      imageTags: c.imageTags,
       heroTags: c.heroTags,
-      facts: c.facts
-        // New projects start with the design's labels; a label with no value is an unused row.
-        .filter((fact) => fact.value.trim() !== "")
-        .map((fact) => ({ label: fact.label.trim(), value: fact.value.trim() })),
-      highlights: c.highlights
-        .filter((item) => filled(item.value, item.caption))
-        .map((item) => ({ value: item.value.trim(), caption: item.caption.trim() })),
-      challenge: {
-        eyebrow: c.challenge.eyebrow.trim(),
-        title: c.challenge.title.trim(),
-        description: c.challenge.description.trim(),
-      },
-      idea: {
-        eyebrow: c.idea.eyebrow.trim(),
-        quote: c.idea.quote.trim(),
-        description: c.idea.description.trim(),
-        steps: c.idea.steps.map((step) => step.trim()).filter(Boolean),
-      },
-      narrative: {
-        eyebrow: c.narrative.eyebrow.trim(),
-        title: c.narrative.title.trim(),
-        description: c.narrative.description.trim(),
-        media: c.narrative.media.filter((item) => item.src.trim()).map(trimMedia),
-      },
-      launch: {
-        eyebrow: c.launch.eyebrow.trim(),
-        title: c.launch.title.trim(),
-        description: c.launch.description.trim(),
-        media: c.launch.media.filter((item) => item.src.trim()).map(trimMedia),
-      },
-      results: {
-        eyebrow: c.results.eyebrow.trim(),
-        title: c.results.title.trim(),
-        description: c.results.description.trim(),
-        metrics: c.results.metrics
-          .filter((metric) => filled(metric.title, metric.caption))
-          .map((metric) => ({ title: metric.title.trim(), caption: metric.caption.trim() })),
-      },
-      testimonial: {
-        quote: c.testimonial.quote.trim(),
-        name: c.testimonial.name.trim(),
-        role: c.testimonial.role.trim(),
-        rating: c.testimonial.rating,
-        avatar: c.testimonial.avatar,
-      },
-      nextProjectSlug: c.nextProjectSlug,
+      gallery: c.gallery.map((item) => ({ ...item, alt: item.alt.trim() })),
     },
   };
 }
 
 /** Checks the API would reject anyway, caught before the round trip with friendlier wording. */
 export function validate(state: ProjectFormState): string | null {
-  const c = state.content;
-  if (!state.title.trim()) return "Add a title.";
-  if (!state.summary.trim()) return "Add a summary for the work card and hero.";
-  if (!c.heroTitle.trim()) return "Add a hero title.";
-  if (!c.sector.trim()) return "Add the sector label, e.g. “Large-model company”.";
-  if (c.categories.length === 0) return "Pick at least one service category, or the project won't appear under any filter.";
-  if (!c.cover.src.trim()) return "Add a cover image.";
+  if (!state.title.trim()) return "Add the project name.";
+  if (!state.summary.trim()) return "Add a summary.";
+  if (!state.content.sector.trim()) return "Add the client type, e.g. “AI company”.";
+  if (state.content.gallery.length === 0) return "Add at least one image.";
   return null;
 }
 

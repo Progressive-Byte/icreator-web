@@ -104,6 +104,7 @@ export type ServiceInput = {
   exploreLabel: string;
   description: string;
   art: string;
+  cardImage?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;

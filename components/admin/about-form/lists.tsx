@@ -1,11 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { checkColor } from "@/components/admin/editor/field-errors";
+import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
 import {
   AddButton,
   ImageField,
   Row,
-  RowActions,
   TextArea,
   TextField,
   move,
@@ -18,43 +18,6 @@ type UploadHandlers = {
   onUploadingChange: (busy: boolean) => void;
   onError: (message: string) => void;
 };
-
-function CountHeader({ label, count, max }: { label: string; count: number; max: number }) {
-  return (
-    <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
-      {label}
-      <span className="text-[12px] font-normal tabular-nums text-white/40">
-        {count}/{max}
-      </span>
-    </span>
-  );
-}
-
-function ListCard({
-  label,
-  index,
-  count,
-  onMove,
-  onRemove,
-  children,
-}: {
-  label: string;
-  index: number;
-  count: number;
-  onMove: (to: number) => void;
-  onRemove: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-white">{label}</span>
-        <RowActions index={index} count={count} onMove={onMove} onRemove={onRemove} />
-      </div>
-      {children}
-    </div>
-  );
-}
 
 export function ParagraphList({
   items,
@@ -71,13 +34,14 @@ export function ParagraphList({
         <ListCard
           key={index}
           label={`Paragraph ${index + 1}`}
+            title={paragraph}
           index={index}
           count={items.length}
           onMove={(to) => onChange(move(items, index, to))}
           onRemove={() => onChange(items.filter((_, i) => i !== index))}
         >
           <TextArea
-            label="Paragraph"
+            label="Text"
             required
             counter
             maxLength={aboutLimits.whoWeAreParagraph}
@@ -120,6 +84,8 @@ export function TeamMemberList({
           <ListCard
             key={index}
             label={`Member ${index + 1}`}
+            title={item.role}
+            thumb={item.image.src}
             index={index}
             count={items.length}
             onMove={(to) => onChange(move(items, index, to))}
@@ -135,13 +101,14 @@ export function TeamMemberList({
                 placeholder="Founder"
               />
               <TextField
-                label="Panel color"
+                label="Background color"
+                check={checkColor}
                 required
                 maxLength={aboutLimits.memberColor}
                 value={item.color}
                 onChange={(color) => update({ color })}
                 placeholder="#1872f8"
-                hint="Hex color behind the portrait."
+                hint="A color code, e.g. #1872f8."
               />
             </Row>
             <TextField

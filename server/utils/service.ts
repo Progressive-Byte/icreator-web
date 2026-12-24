@@ -17,6 +17,7 @@ export type StoredService = {
   exploreLabel?: unknown;
   description?: unknown;
   art?: unknown;
+  cardImage?: unknown;
   tone?: unknown;
   chips?: unknown;
   recent?: unknown;
@@ -95,6 +96,7 @@ export function toPublicServiceRecord(doc: StoredService): ServiceRecord {
     exploreLabel: text(doc.exploreLabel),
     description: text(doc.description),
     art: text(doc.art),
+    cardImage: text(doc.cardImage),
     tone: asTone(doc.tone),
     chips: textList(doc.chips),
     recent,

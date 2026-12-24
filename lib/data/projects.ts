@@ -23,10 +23,6 @@ function isMedia(value: unknown): value is ProjectMedia {
   return !!value && typeof (value as ProjectMedia).src === "string";
 }
 
-function isStory(value: unknown) {
-  return !!value && typeof value === "object" && typeof (value as { title?: unknown }).title === "string";
-}
-
 /** A record is usable if every field the work pages render without a guard is present. */
 function isUsableProject(value: unknown): value is Project {
   if (!value || typeof value !== "object") return false;
@@ -41,18 +37,8 @@ function isUsableProject(value: unknown): value is Project {
     Array.isArray(project.categories) &&
     Array.isArray(project.tags) &&
     Array.isArray(project.heroTags) &&
-    Array.isArray(project.facts) &&
-    Array.isArray(project.highlights) &&
-    isStory(project.challenge) &&
-    !!project.idea &&
-    Array.isArray(project.idea.steps) &&
-    isStory(project.narrative) &&
-    Array.isArray(project.narrative?.media) &&
-    isStory(project.launch) &&
-    Array.isArray(project.launch?.media) &&
-    isStory(project.results) &&
-    Array.isArray(project.results?.metrics) &&
-    !!project.testimonial
+    Array.isArray(project.imageTags) &&
+    Array.isArray(project.gallery)
   );
 }
 
@@ -77,7 +63,8 @@ async function loadProjects(): Promise<{ projects: Project[]; source: ProjectSou
         console.error(`${broken} project(s) from the API are incomplete and were skipped.`);
       }
 
-      if (usable.length > 0) {
+      // An empty list from a healthy API is real: every project was removed.
+      if (usable.length > 0 || response.length === 0) {
         // A broken record whose slug the snapshot knows is served from the snapshot instead.
         const repaired = response
           .filter((item) => !isUsableProject(item))
@@ -136,13 +123,4 @@ export async function getProjectBySlug(slug: string): Promise<Project | undefine
   }
 
   return findFallback(slug);
-}
-
-export async function getNextProject(project: Project): Promise<Project | undefined> {
-  const projects = await getAllProjects();
-
-  return (
-    projects.find((item) => item.slug === project.nextProjectSlug) ??
-    projects.find((item) => item.slug !== project.slug)
-  );
 }

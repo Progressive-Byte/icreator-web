@@ -151,6 +151,11 @@ type FooterGradientProps = {
   rotation?: number;
   /** Where the bands sit, 0–1 (footer: 0.42). */
   proportion?: number;
+  /**
+   * Furthest the wave may drift, as a share of the canvas height. Without it the drift is a
+   * fixed pixel distance, which a short canvas cannot contain.
+   */
+  maxDrift?: number;
 };
 
 const DEFAULT_COLORS = [COLORS.color1, COLORS.color2, COLORS.color3] as [RGBA, RGBA, RGBA];
@@ -160,6 +165,7 @@ export function FooterGradient({
   colors = DEFAULT_COLORS,
   rotation: rotationDeg = -114,
   proportion: proportionValue = 0.42,
+  maxDrift,
 }: FooterGradientProps) {
   const colorKey = colors.flat().join(",");
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -286,6 +292,10 @@ export function FooterGradient({
 
       if (resolution) gl.uniform2f(resolution, width, height);
       if (pixelRatio) gl.uniform1f(pixelRatio, ratio);
+      // The shader moves the wave by up to 4 × distortion, in units of 1 / 0.0005 CSS pixels.
+      if (distortion && maxDrift !== undefined) {
+        gl.uniform1f(distortion, (maxDrift * canvas.clientHeight * 0.0005) / 4);
+      }
       draw(elapsed);
     };
 
@@ -375,7 +385,7 @@ export function FooterGradient({
       gl.deleteShader(vertexShader);
       gl.deleteShader(fragmentShader);
     };
-  }, [reduceMotion, colorKey, rotationDeg, proportionValue]);
+  }, [reduceMotion, colorKey, rotationDeg, proportionValue, maxDrift]);
 
   return (
     <canvas

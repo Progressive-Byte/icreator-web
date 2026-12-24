@@ -354,6 +354,7 @@ export function toServiceEntries(records: ServiceRecord[]): ServiceEntry[] {
     description: record.description,
     image: record.art,
     art: record.art,
+    ...(record.cardImage ? { cardImage: record.cardImage } : {}),
     tone: record.tone as ServiceTone,
     chips: [...record.chips],
     recent: {

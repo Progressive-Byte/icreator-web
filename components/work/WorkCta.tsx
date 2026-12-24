@@ -3,7 +3,7 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function WorkCta() {
   return (
-    <section aria-label="Start a project" className="bg-white pt-24 pb-0 lg:pt-32">
+    <section aria-label="Start a project" className="bg-white pt-24 pb-10 sm:pb-16 lg:pt-32 lg:pb-24">
       <div className="mx-auto flex max-w-[760px] flex-col items-center px-6 text-center">
         <Reveal offset={40}>
           <p className="text-[17px] font-light text-ink-muted">

@@ -5,6 +5,7 @@ import {
   normalizeHowWeWorkContent,
 } from "../../../lib/content/how-we-work-content";
 import { HowWeWorkPage } from "../../models/HowWeWorkPage";
+import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
 import type { HowWeWorkRecord } from "../../../types";
 
@@ -19,16 +20,7 @@ const imageUrl = z
   .max(howWeWorkLimits.mediaUrl)
   .refine((value) => /^(https?:\/\/|\/)/i.test(value), "Image URLs must start with https:// or /");
 
-const crop = z
-  .object({
-    m00: z.number().gt(0).max(1),
-    m11: z.number().gt(0).max(1),
-    m02: z.number().min(0).lt(1),
-    m12: z.number().min(0).lt(1),
-  })
-  .optional();
-
-const media = z.object({ src: imageUrl, alt: line(howWeWorkLimits.alt), crop });
+const media = z.object({ src: imageUrl, alt: line(howWeWorkLimits.alt), crop: cropSchema });
 
 const link = (label: string) =>
   z
@@ -83,7 +75,8 @@ const faq = z.object({
   answer: required(howWeWorkLimits.faqAnswer, "FAQ answer"),
 });
 
-const contentSchema = z.object({
+/** Exported for tests: the body the PATCH route accepts. */
+export const contentSchema = z.object({
   hero: z.object({
     heading: required(howWeWorkLimits.heading, "Hero heading"),
     accent: line(howWeWorkLimits.accent),

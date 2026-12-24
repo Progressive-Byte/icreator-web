@@ -261,9 +261,9 @@ export function validate(state: HowWeWorkContent): string | null {
   if (problem) return problem;
 
   const plans = state.plans;
-  problem = requiredProblem(plans.navLabel, "The Plans chip label");
+  problem = requiredProblem(plans.navLabel, "The Plans name in the page menu");
   if (problem) return problem;
-  problem = requiredProblem(plans.eyebrow, "The Plans eyebrow");
+  problem = requiredProblem(plans.eyebrow, "The Plans small label");
   if (problem) return problem;
   problem = requiredProblem(plans.heading, "The Plans heading");
   if (problem) return problem;
@@ -280,13 +280,13 @@ export function validate(state: HowWeWorkContent): string | null {
     if (!plan.price.trim()) return `Add a price for plan ${index + 1}.`;
     if (!plan.priceNote.trim()) return `Add a price note for plan ${index + 1}.`;
     if (!plan.description.trim()) return `Add a description for plan ${index + 1}.`;
-    if (!plan.cta.trim()) return `Add a CTA label for plan ${index + 1}.`;
+    if (!plan.cta.trim()) return `Add a button text for plan ${index + 1}.`;
   }
 
   const alliance = state.alliance;
-  problem = requiredProblem(alliance.navLabel, "The Alliance Team chip label");
+  problem = requiredProblem(alliance.navLabel, "The Alliance Team name in the page menu");
   if (problem) return problem;
-  problem = requiredProblem(alliance.eyebrow, "The Alliance Team eyebrow");
+  problem = requiredProblem(alliance.eyebrow, "The Alliance Team small label");
   if (problem) return problem;
   problem = requiredProblem(alliance.heading, "The Alliance Team heading");
   if (problem) return problem;
@@ -304,21 +304,21 @@ export function validate(state: HowWeWorkContent): string | null {
   if (problem) return problem;
 
   const process = state.process;
-  problem = requiredProblem(process.navLabel, "The Process chip label");
+  problem = requiredProblem(process.navLabel, "The Process name in the page menu");
   if (problem) return problem;
-  problem = requiredProblem(process.eyebrow, "The Process eyebrow");
+  problem = requiredProblem(process.eyebrow, "The Process small label");
   if (problem) return problem;
   problem = requiredProblem(process.heading, "The Process heading");
   if (problem) return problem;
-  problem = requiredProblem(process.pill, "The Process pill");
+  problem = requiredProblem(process.pill, "The Process badge");
   if (problem) return problem;
   problem = stepsProblem(process.steps, "process step");
   if (problem) return problem;
 
   const growCare = state.growCare;
-  problem = requiredProblem(growCare.navLabel, "The GROW-CARE chip label");
+  problem = requiredProblem(growCare.navLabel, "The GROW-CARE name in the page menu");
   if (problem) return problem;
-  problem = requiredProblem(growCare.eyebrow, "The GROW-CARE eyebrow");
+  problem = requiredProblem(growCare.eyebrow, "The GROW-CARE small label");
   if (problem) return problem;
   problem = requiredProblem(growCare.heading, "The GROW-CARE heading");
   if (problem) return problem;
@@ -330,11 +330,11 @@ export function validate(state: HowWeWorkContent): string | null {
   if (problem) return problem;
 
   const response = state.response;
-  problem = requiredProblem(response.navLabel, "The Response chip label");
+  problem = requiredProblem(response.navLabel, "The Response name in the page menu");
   if (problem) return problem;
   problem = requiredProblem(response.statement, "The response statement");
   if (problem) return problem;
-  problem = requiredProblem(response.muted, "The response muted line");
+  problem = requiredProblem(response.muted, "The Response second sentence");
   if (problem) return problem;
   const activePoints = response.points.filter(
     (point) =>
@@ -352,19 +352,19 @@ export function validate(state: HowWeWorkContent): string | null {
   }
 
   const languages = state.languages;
-  problem = requiredProblem(languages.navLabel, "The Languages chip label");
+  problem = requiredProblem(languages.navLabel, "The Languages name in the page menu");
   if (problem) return problem;
   problem = requiredProblem(languages.heading, "The Languages heading");
   if (problem) return problem;
   problem = imageProblem(languages.image, "The languages image");
   if (problem) return problem;
-  problem = requiredProblem(languages.ctaLabel, "The languages CTA label");
+  problem = requiredProblem(languages.ctaLabel, "The languages button text");
   if (problem) return problem;
-  problem = linkProblem(languages.ctaHref, "The languages CTA link");
+  problem = linkProblem(languages.ctaHref, "The languages button link");
   if (problem) return problem;
 
   const faq = state.faq;
-  problem = requiredProblem(faq.eyebrow, "The FAQ eyebrow");
+  problem = requiredProblem(faq.eyebrow, "The FAQ small label");
   if (problem) return problem;
   problem = requiredProblem(faq.heading, "The FAQ heading");
   if (problem) return problem;
