@@ -51,7 +51,8 @@ const contentSchema = z.object({
   cover: z.object({ src: imageUrl, alt: line(300), crop: cropSchema }),
   imageTags: tagList(4),
   heroTags: tagList(6),
-  gallery: z.array(galleryImage).min(1, "Add at least one gallery image").max(60),
+  // May be empty: older projects only have a cover, and must stay editable.
+  gallery: z.array(galleryImage).max(60),
 });
 
 type ProjectContentInput = z.infer<typeof contentSchema>;

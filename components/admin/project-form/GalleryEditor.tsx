@@ -23,18 +23,26 @@ type GalleryEditorProps = {
   /** Takes an updater, because uploads finish after other edits may have been made. */
   onChange: (update: (items: ProjectGalleryImage[]) => ProjectGalleryImage[]) => void;
   max: number;
+  required?: boolean;
   onUploadingChange: (busy: boolean) => void;
   onError: (message: string) => void;
 };
 
 /** The project's image stack: bulk upload, drag to reorder, and full or half width per image. */
-export function GalleryEditor({ items, onChange, max, onUploadingChange, onError }: GalleryEditorProps) {
+export function GalleryEditor({
+  items,
+  onChange,
+  max,
+  required = true,
+  onUploadingChange,
+  onError,
+}: GalleryEditorProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [dropping, setDropping] = useState(false);
   const id = useId();
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const missing = items.length === 0 ? "Add at least one image." : null;
+  const missing = required && items.length === 0 ? "Add at least one image." : null;
   const flagged = useFieldError(id, missing);
   const error = uploadError ?? flagged;
   const room = max - items.length;
