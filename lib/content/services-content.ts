@@ -1,5 +1,6 @@
 import { serviceTones } from "../../types/content";
 import type {
+  ServiceCover,
   ServiceDetail,
   ServiceDetailContent,
   ServiceEntry,
@@ -8,6 +9,7 @@ import type {
   ServiceTone,
 } from "../../types/content";
 import { serviceDetails } from "./service-details";
+import { serviceAreaNotes } from "./about";
 import { services } from "./services";
 
 /** Limits shared by the admin form validation and the API schema. */
@@ -17,6 +19,8 @@ export const serviceLimits = {
   shortTitle: 80,
   exploreLabel: 120,
   description: 600,
+  shortDescription: 160,
+  homepageLink: 300,
   chips: 8,
   chip: 40,
   recentProject: 100,
@@ -51,6 +55,29 @@ export const serviceLimits = {
   mediaUrl: 800,
   alt: 300,
 } as const;
+
+/** Heading of the checklist panel until a service has its own. */
+export const defaultIncludedTitle: [string, string] = ["What you get", "at the end."];
+
+/** What a service had before these became editable; used until a value is saved. */
+function cardDefaults(slug: string, description: string) {
+  return {
+    shortDescription: serviceAreaNotes[slug] ?? description,
+    onHomepage: slug !== "content-system",
+    homepageLink: slug === "growth-co-creation" ? "/how-we-work" : "/services",
+  };
+}
+
+/** The photo of a card that uses the photo design, if it has one. */
+export function serviceCover({
+  cardStyle,
+  cardImage,
+  cardFocus,
+}: Pick<ServiceRecord, "cardStyle" | "cardImage" | "cardFocus">): ServiceCover | undefined {
+  // Cards saved before there was a choice used their photo whenever they had one.
+  if (!cardImage || cardStyle === "art") return undefined;
+  return { src: cardImage, focus: cardFocus ?? { x: 50, y: 50 } };
+}
 
 function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -133,6 +160,8 @@ function buildDefaultServiceRecords(): ServiceRecord[] {
       exploreLabel: entry.exploreLabel,
       description: entry.description,
       art: entry.art,
+      cardStyle: "art",
+      ...cardDefaults(entry.id, entry.description),
       tone: entry.tone,
       chips: [...entry.chips],
       recent,
@@ -343,6 +372,13 @@ export function normalizeServiceRecords(value: unknown): ServiceRecord[] {
   return sortServiceRecords(usable);
 }
 
+const defaultsFor = (record: ServiceRecord) => cardDefaults(record.slug, record.description);
+
+function coverField(record: ServiceRecord) {
+  const cover = serviceCover(record);
+  return cover ? { cover } : {};
+}
+
 /** Maps service records into the public list shape used by existing site components. */
 export function toServiceEntries(records: ServiceRecord[]): ServiceEntry[] {
   return sortServiceRecords(records).map((record, index) => ({
@@ -354,7 +390,10 @@ export function toServiceEntries(records: ServiceRecord[]): ServiceEntry[] {
     description: record.description,
     image: record.art,
     art: record.art,
-    ...(record.cardImage ? { cardImage: record.cardImage } : {}),
+    ...coverField(record),
+    shortDescription: record.shortDescription?.trim() || defaultsFor(record).shortDescription,
+    onHomepage: record.onHomepage ?? defaultsFor(record).onHomepage,
+    homepageLink: record.homepageLink?.trim() || defaultsFor(record).homepageLink,
     tone: record.tone as ServiceTone,
     chips: [...record.chips],
     recent: {

@@ -80,7 +80,7 @@ npm run db:seed:services
 
 The service seed upserts the six starting services by slug into MongoDB.
 
-The `/work` pages read projects from `GET /api/projects` and revalidate every 60 seconds. The `/services` pages read the managed services from `GET /api/services`. The `/how-we-work` page reads its managed sections from `GET /api/how-we-work`, falling back to the bundled defaults when no document has been saved yet. The `/about` page reads its hero, Who we are section and team content from `GET /api/about`, with the same fallback. The decorative prefooter logo and its opacity come from `GET /api/prefooter`, and the hero text of `/work` from `GET /api/showcases`.
+The `/work` pages read projects from `GET /api/projects` and revalidate every 60 seconds. The `/services` pages read the managed services from `GET /api/services`. The `/how-we-work` page reads its managed sections from `GET /api/how-we-work`, falling back to the bundled defaults when no document has been saved yet. The `/about` page reads its sections from `GET /api/about`, with the same fallback; the partner logos on it and on the homepage come from `GET /api/client-logos`. The footer (text, contact details, links) and its two logos come from `GET /api/prefooter`, and the hero text of `/work` from `GET /api/showcases`.
 
 ## Development
 
@@ -114,17 +114,20 @@ The admin panel lives at `/admin` and is protected by JWT auth against the `User
 
 4. Start the app and API (`npm run dev:full`), open http://localhost:3000/admin and sign in.
 
-From the panel you can manage homepage content, the How We Work page (sections, plans, lists and images with a live preview panel), the About page (hero, Who we are section and team content), the prefooter logo and opacity, portfolio projects and services (create, edit, delete, upload images), and read contact enquiries, with filters for new/read/archived messages.
+From the panel you can manage homepage content, the How We Work page (sections, plans, lists and images with a live preview panel), the About page (every section; its offices are also shown on /contact), the partner logos shared by the homepage and About, the Contact page (texts, form choices, direct contact card and FAQ), the footer (text, contact details, links and logo), portfolio projects and services (create, edit, delete, upload images), and read contact enquiries, with filters for new/read/archived messages.
 
 ## API
 
 | Method | Route                  | Purpose                    |
 | ------ | ---------------------- | -------------------------- |
 | GET    | `/api/health`          | Service health and uptime  |
-| GET    | `/api/homepage`        | Homepage content (hero, video, reviews) |
+| GET    | `/api/homepage`        | Homepage content (all sections) |
 | GET    | `/api/how-we-work`     | How We Work page content (all sections) |
 | GET    | `/api/about`           | About page content (hero, Who we are, team) |
-| GET    | `/api/prefooter`       | Prefooter logo image and opacity |
+| GET    | `/api/contact-page`    | Contact page, without the offices |
+| GET    | `/api/client-logos`    | Partner logos |
+| GET    | `/api/prefooter`       | Footer content and logos|
+| GET    | `/api/services-page`   | Text of the /services page |
 | GET    | `/api/showcases`       | Showcases page hero text   |
 | GET    | `/api/services`        | List services with their detail content |
 | GET    | `/api/services/:slug`  | Single service by slug     |
@@ -149,8 +152,15 @@ Admin routes require `Authorization: Bearer <token>` from `POST /api/auth/login`
 | PATCH  | `/api/admin/how-we-work`     | Update How We Work content         |
 | GET    | `/api/admin/about`           | About content for the editor       |
 | PATCH  | `/api/admin/about`           | Update About content               |
-| GET    | `/api/admin/prefooter`       | Prefooter logo and opacity         |
-| PATCH  | `/api/admin/prefooter`       | Update prefooter logo and opacity  |
+| GET    | `/api/admin/contact-page`    | Contact page                       |
+| PATCH  | `/api/admin/contact-page`    | Update the Contact page            |
+| GET    | `/api/admin/client-logos`    | Partner logos                      |
+| PATCH  | `/api/admin/client-logos`    | Update the partner logos           |
+| GET    | `/api/admin/prefooter`       | Footer content and logos           |
+| PATCH  | `/api/admin/prefooter`       | Update footer content and logos    |
+| GET    | `/api/admin/services-page`   | Text of the /services page         |
+| PATCH  | `/api/admin/services-page`   | Update the /services page          |
+| POST   | `/api/admin/services/defaults` | Copy the built-in services into an empty database |
 | GET    | `/api/admin/showcases`       | Showcases page hero text           |
 | PATCH  | `/api/admin/showcases`       | Update the Showcases page hero     |
 | GET    | `/api/admin/services`        | List services (`q`, page)           |

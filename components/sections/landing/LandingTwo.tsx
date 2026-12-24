@@ -1,10 +1,13 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { ContactForm } from "@/components/sections/contact/ContactForm";
-import { WeChatQr, WhatsAppQr } from "@/components/sections/contact/WeChatQr";
+import { ContactQr } from "@/components/sections/contact/ContactQr";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
-import { directChannels, wechatId, whatsappHref } from "@/lib/content/contact";
+import { contactRows } from "@/lib/content/contact-page-content";
+import { whatsappLink } from "@/lib/content/prefooter-content";
+import { getContactPageContent } from "@/lib/data";
+import type { ContactPageContent } from "@/types";
 import { LandingMoments, type MomentItem } from "./LandingMoments";
 
 const animationIntents = [
@@ -17,7 +20,9 @@ const animationIntents = [
 ] as const;
 
 /** The light "Your project lead" card beside the enquiry form. */
-function LeadCard() {
+function LeadCard({ content }: { content: ContactPageContent["direct"] }) {
+  const { whatsapp, whatsappQr, wechatId, wechatQr, hours } = content;
+
   return (
     <aside
       aria-label="Direct contact"
@@ -39,66 +44,73 @@ function LeadCard() {
       </div>
 
       <ul className="flex flex-col text-[13px] leading-[1.4]">
-        {directChannels.map((channel) => (
-          <li key={channel.label} className="flex items-start gap-4 border-b border-[#e8e8e6] py-4">
-            <span className="w-[90px] shrink-0 text-[#666]">{channel.label}</span>
+        {contactRows(content).map((row, index) => (
+          <li key={index} className="flex items-start gap-4 border-b border-[#e8e8e6] py-4">
+            <span className="w-[90px] shrink-0 text-[#666]">{row.label}</span>
             <span className="flex min-w-0 flex-1 flex-col items-end text-right">
-              {channel.links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="break-all text-[#222] decoration-[#e62040]/60 underline-offset-4 transition-colors hover:text-[#e62040] hover:underline"
-                >
-                  {link.value}
-                </a>
-              ))}
+              <a
+                href={row.href}
+                className="break-all text-[#222] decoration-[#e62040]/60 underline-offset-4 transition-colors hover:text-[#e62040] hover:underline"
+              >
+                {row.value}
+              </a>
             </span>
           </li>
         ))}
       </ul>
 
-      <a
-        href={whatsappHref}
-        target="_blank"
-        rel="noreferrer"
-        className="group btn-fx inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111] px-4 py-3 text-[14px] leading-none text-white hover:bg-black hover:shadow-[0_12px_24px_-12px_rgba(17,17,17,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111]"
-      >
-        Chat on WhatsApp
-        <ArrowUpRight
-          aria-hidden
-          size={15}
-          strokeWidth={1.75}
-          className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-        />
-      </a>
+      {whatsapp ? (
+        <a
+          href={whatsappLink(whatsapp)}
+          target="_blank"
+          rel="noreferrer"
+          className="group btn-fx inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111] px-4 py-3 text-[14px] leading-none text-white hover:bg-black hover:shadow-[0_12px_24px_-12px_rgba(17,17,17,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111]"
+        >
+          Chat on WhatsApp
+          <ArrowUpRight
+            aria-hidden
+            size={15}
+            strokeWidth={1.75}
+            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </a>
+      ) : null}
 
-      <div className="flex items-center gap-5">
-        <WeChatQr />
-        <div className="flex min-w-0 flex-col gap-1.5 leading-[1.4]">
-          <p className="text-[16px] font-medium text-[#222]">WeChat</p>
-          <p className="text-[14px] text-[#777]">ID:{wechatId}</p>
+      {wechatQr.src || wechatId ? (
+        <div className="flex items-center gap-5">
+          {wechatQr.src ? <ContactQr src={wechatQr.src} label="WeChat QR code" /> : null}
+          <div className="flex min-w-0 flex-col gap-1.5 leading-[1.4]">
+            <p className="text-[16px] font-medium text-[#222]">WeChat</p>
+            {wechatId ? <p className="text-[14px] text-[#777]">ID: {wechatId}</p> : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      <div className="flex items-center gap-5">
-        <WhatsAppQr />
-        <div className="flex min-w-0 flex-col gap-1.5 leading-[1.4]">
-          <p className="text-[16px] font-medium text-[#222]">WhatsApp</p>
-          <p className="text-[14px] text-[#777]">Scan to start a chat</p>
+      {whatsappQr.src ? (
+        <div className="flex items-center gap-5">
+          <ContactQr src={whatsappQr.src} label="WhatsApp QR code" />
+          <div className="flex min-w-0 flex-col gap-1.5 leading-[1.4]">
+            <p className="text-[16px] font-medium text-[#222]">WhatsApp</p>
+            <p className="text-[14px] text-[#777]">Scan to start a chat</p>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <p className="text-[12px] leading-[1.4] text-[#777]">
-        Business days, 09:00–19:00
-        <br />
-        Time zone confirmed per project
+        {hours.split(" · ").map((part, index) => (
+          <span key={index} className="block first-letter:uppercase">
+            {part}
+          </span>
+        ))}
       </p>
     </aside>
   );
 }
 
 /** "Have a Story to Tell?": the white editorial enquiry block of landing page 2. */
-export function LandingTwoEnquiry() {
+export async function LandingTwoEnquiry() {
+  const { form, direct } = await getContactPageContent();
+
   return (
     <section id="contact" aria-label="Project enquiry" className="mt-6 bg-white">
       {/* 1280px content column (80px margins in the 1440 frame), centred on wider screens. */}
@@ -133,10 +145,16 @@ export function LandingTwoEnquiry() {
 
         <div className="mt-12 grid grid-cols-1 gap-7 lg:mt-[82px] xl:grid-cols-[minmax(0,1fr)_400px] xl:items-stretch">
           <Reveal offset={60} delay={0.05} amount={0.1} className="flex min-w-0">
-            <ContactForm theme="light" intents={animationIntents} title={null} />
+            <ContactForm
+              theme="light"
+              intents={animationIntents}
+              timeframes={form.timeframes}
+              directEmail={direct.email}
+              title={null}
+            />
           </Reveal>
           <Reveal offset={60} delay={0.15} amount={0.1}>
-            <LeadCard />
+            <LeadCard content={direct} />
           </Reveal>
         </div>
 

@@ -1,4 +1,6 @@
 export * from "./about";
+export * from "./client-logos";
+export * from "./contact-page";
 export * from "./homepage";
 export * from "./how-we-work";
 export * from "./posts";
@@ -6,4 +8,5 @@ export * from "./prefooter";
 export * from "./project-filters";
 export * from "./projects";
 export * from "./services";
+export * from "./services-page";
 export * from "./showcases";

@@ -9,8 +9,14 @@ const serviceSchema = new Schema(
     shortTitle: { type: String, required: true, trim: true },
     exploreLabel: { type: String, required: true, trim: true },
     description: { type: String, required: true, trim: true },
-    art: { type: String, required: true },
+    // Empty only when the card uses the photo design.
+    art: { type: String, default: "" },
+    cardStyle: { type: String, enum: ["art", "cover"] },
     cardImage: { type: String, default: "" },
+    cardFocus: { type: Schema.Types.Mixed, default: undefined },
+    shortDescription: { type: String, default: "" },
+    onHomepage: { type: Boolean },
+    homepageLink: { type: String, default: "" },
     tone: { type: String, enum: serviceTones, required: true },
     chips: { type: [String], default: [] },
     recent: {

@@ -7,9 +7,11 @@ import { useEffect, useState } from "react";
 import { refreshServices } from "@/app/admin/(panel)/services/actions";
 import { EditorForm, Section } from "@/components/admin/editor/EditorForm";
 import { MoreOptions } from "@/components/admin/editor/ListCard";
-import { checkSlug } from "@/components/admin/editor/field-errors";
+import { checkFile, checkSlug } from "@/components/admin/editor/field-errors";
 import { useEditor } from "@/components/admin/editor/useEditor";
 import {
+  CheckField,
+  Hint,
   PairList,
   Row,
   SelectField,
@@ -18,6 +20,8 @@ import {
   TextArea,
   TextField,
 } from "@/components/admin/project-form/fields";
+import { CardDesign } from "@/components/admin/service-form/CardDesign";
+import { ServicePreview, type ServicePreviewSection } from "@/components/admin/service-form/preview";
 import { ContentImageField, NumberField } from "@/components/admin/service-form/fields";
 import {
   CaseList,
@@ -40,13 +44,12 @@ import {
   listAdminServices,
   updateAdminService,
 } from "@/lib/api/admin";
-import { serviceLimits, slugifyServiceSlug } from "@/lib/content/services-content";
+import { defaultIncludedTitle, serviceLimits, slugifyServiceSlug } from "@/lib/content/services-content";
 import { projectCategories } from "@/lib/data/project-filters";
-import { serviceTones } from "@/types/content";
-import type { ServiceFeature, ServiceRecord, ServiceTone } from "@/types";
+import type { ServiceFeature, ServiceRecord } from "@/types";
 
 /** The services list card, then the service page from top to bottom. */
-const sections = [
+const sections: { id: ServicePreviewSection; label: string }[] = [
   { id: "card", label: "Card" },
   { id: "hero", label: "Top of page" },
   { id: "why", label: "Why" },
@@ -59,12 +62,7 @@ const sections = [
   { id: "pairs", label: "Related" },
   { id: "consult", label: "Contact form" },
   { id: "settings", label: "Settings" },
-] as const;
-
-const toneOptions = serviceTones.map((tone) => ({
-  value: tone,
-  label: tone.charAt(0).toUpperCase() + tone.slice(1),
-}));
+];
 
 const featureKindOptions = [
   { value: "moments", label: "Moments (image cards)" },
@@ -180,6 +178,11 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
   }
 
   const feature = content.feature;
+  const included = {
+    ...content.included,
+    eyebrow: content.included.eyebrow ?? "",
+    title: content.included.title ?? defaultIncludedTitle,
+  };
 
   return (
     <EditorForm
@@ -189,12 +192,21 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
       saveLabel={record ? "Save changes" : "Create service"}
       sections={sections}
       editor={editor}
+      preview={(active) => (
+        <ServicePreview form={form} slug={slug} services={serviceList} active={active} />
+      )}
     >
       <Section
         id="card"
         title="Card"
-        description="How the service appears on the Services page, the homepage and About."
+        description="One card, used everywhere: the homepage, Services, About, related services and the top of the service page."
       >
+        <CardDesign
+          form={form}
+          onChange={(fields) => setForm((current) => ({ ...current, ...fields }))}
+          onUploadingChange={uploadHandlers.onUploadingChange}
+          onError={uploadHandlers.onError}
+        />
         <TextField
           label="Title"
           required
@@ -232,85 +244,75 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
           rows={3}
           value={form.description}
           onChange={(value) => set("description", value)}
-          hint="Shown on the /services row and the hero on the homepage Services card."
+          hint="Shown beside the card on the Services page."
         />
         <TagInput
           label="Tags"
           max={serviceLimits.chips}
           value={form.chips}
           onChange={(value) => set("chips", value)}
-          hint="Short feature tags under the row description."
+          hint="Shown on the homepage card and on the Services page."
         />
-        <ContentImageField
-          label="Card image"
-          src={form.cardImage}
-          onChange={(media) => set("cardImage", media.src)}
-          previewClassName="aspect-[33/23] w-full sm:w-72"
-          hint="The whole card on the Services page. Best at 1980 × 1380 px. Empty uses the built-in design."
-          onUploadingChange={uploadHandlers.onUploadingChange}
-          onError={uploadHandlers.onError}
-        />
-        <MoreOptions label="Small artwork and built-in card design">
+        <MoreOptions label="Homepage and About settings">
+          <CheckField
+            label="Show this service on the homepage"
+            checked={form.onHomepage}
+            onChange={(value) => set("onHomepage", value)}
+          />
+          <TextField
+            label="Homepage card goes to"
+            check={checkFile}
+            maxLength={serviceLimits.homepageLink}
+            value={form.homepageLink}
+            onChange={(value) => set("homepageLink", value)}
+            placeholder="/services"
+            hint={`A page. For this service's own page use /services/${slug || "…"}.`}
+          />
+          <TextArea
+            label="Short description"
+            maxLength={serviceLimits.shortDescription}
+            counter
+            rows={2}
+            value={form.shortDescription}
+            onChange={(value) => set("shortDescription", value)}
+            hint="On the small cards of the About page. Empty uses the description above."
+          />
+        </MoreOptions>
+        <MoreOptions label="Recent project badge">
+          <Hint>
+            The small label in the corner of the picture on the Services page. Leave the project or
+            the picture empty to hide it.
+          </Hint>
+          <Row>
+            <TextField
+              label="Project"
+              maxLength={serviceLimits.recentProject}
+              value={form.recent.project}
+              onChange={(project) => set("recent", { ...form.recent, project })}
+              placeholder="New positioning"
+            />
+            <TextField
+              label="Company"
+              maxLength={serviceLimits.recentCompany}
+              value={form.recent.company}
+              onChange={(company) => set("recent", { ...form.recent, company })}
+              placeholder="AI infrastructure startup"
+            />
+          </Row>
           <ContentImageField
-            label="Small artwork"
-            src={form.art.src}
-            onChange={(media) => set("art", { src: media.src, alt: "" })}
-            required
-            previewClassName="size-24 rounded-lg"
-            hint="A transparent picture used on the homepage, the About page and the service page."
+            label="Small picture"
+            src={form.recent.thumb.src}
+            crop={form.recent.thumb.crop}
+            onChange={(media) =>
+              set("recent", {
+                ...form.recent,
+                thumb: { src: media.src, alt: "", ...(media.crop ? { crop: media.crop } : {}) },
+              })
+            }
+            previewClassName="aspect-square w-24"
             onUploadingChange={uploadHandlers.onUploadingChange}
             onError={uploadHandlers.onError}
           />
-          <SelectField
-            label="Color theme"
-            required
-            value={form.tone}
-            options={toneOptions}
-            onChange={(value) => set("tone", value as ServiceTone)}
-            hint="Background color behind the small artwork."
-          />
-          {form.cardImage ? null : (
-            <>
-              <Row>
-                <TextField
-                  label="Recent project"
-                  required={!form.cardImage}
-                  maxLength={serviceLimits.recentProject}
-                  value={form.recent.project}
-                  onChange={(project) => set("recent", { ...form.recent, project })}
-                  placeholder="New positioning"
-                />
-                <TextField
-                  label="Recent company"
-                  required={!form.cardImage}
-                  maxLength={serviceLimits.recentCompany}
-                  value={form.recent.company}
-                  onChange={(company) => set("recent", { ...form.recent, company })}
-                  placeholder="AI infrastructure startup"
-                />
-              </Row>
-              <ContentImageField
-                label="Recent thumbnail"
-                src={form.recent.thumb.src}
-                crop={form.recent.thumb.crop}
-                onChange={(media) =>
-                  set("recent", {
-                    ...form.recent,
-                    thumb: {
-                      src: media.src,
-                      alt: "",
-                      ...(media.crop ? { crop: media.crop } : {}),
-                    },
-                  })
-                }
-                required={!form.cardImage}
-                previewClassName="aspect-square w-24"
-                hint="The small picture in the corner of the card."
-                onUploadingChange={uploadHandlers.onUploadingChange}
-                onError={uploadHandlers.onError}
-              />
-            </>
-          )}
         </MoreOptions>
       </Section>
 
@@ -432,7 +434,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
             onChange={(value) => updateContent("hero", { ...content.hero, artSize: value })}
             min={1}
             max={2000}
-            hint="Desktop pixel size of the artwork on the hero card. Leave empty for the normal size (360)."
+            hint="Size of the floating image at the top of the page. Leave empty for the normal size (360)."
           />
         </MoreOptions>
       </Section>
@@ -478,6 +480,33 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
       </Section>
 
       <Section id="included" title="What's included" description="The checklist panel.">
+        <TextField
+          label="Small label above the heading"
+          maxLength={serviceLimits.eyebrow}
+          value={included.eyebrow}
+          onChange={(eyebrow) => updateContent("included", { ...included, eyebrow })}
+          hint="Empty uses “What’s included”."
+        />
+        <Row>
+          <TextField
+            label="Heading"
+            required
+            maxLength={serviceLimits.sectionTitle}
+            value={included.title[0]}
+            onChange={(value) =>
+              updateContent("included", { ...included, title: [value, included.title[1]] })
+            }
+          />
+          <TextField
+            label="Heading, second line"
+            maxLength={serviceLimits.sectionTitle}
+            value={included.title[1]}
+            onChange={(value) =>
+              updateContent("included", { ...included, title: [included.title[0], value] })
+            }
+            hint="Shown in blue italic. Optional."
+          />
+        </Row>
         <TextArea
           label="Text"
           required

@@ -1,10 +1,15 @@
 import type {
   AboutContent,
+  ClientLogosContent,
   ContactMessage,
+  ContactPageContent,
   HomepageContent,
   HowWeWorkContent,
   MessageStatus,
   PrefooterContent,
+  ImageFocus,
+  ServiceCardStyle,
+  ServicesPageContent,
   ShowcasesContent,
   ProjectContent,
   ServiceDetailContent,
@@ -84,6 +89,20 @@ export type AboutRecord = {
 
 export type AboutInput = AboutContent;
 
+export type ContactPageRecord = {
+  content: ContactPageContent;
+  updatedAt: string | null;
+};
+
+export type ContactPageInput = ContactPageContent;
+
+export type ClientLogosRecord = {
+  content: ClientLogosContent;
+  updatedAt: string | null;
+};
+
+export type ClientLogosInput = ClientLogosContent;
+
 export type PrefooterRecord = {
   content: PrefooterContent;
   updatedAt: string | null;
@@ -97,6 +116,13 @@ export type ShowcasesRecord = {
 };
 
 export type ShowcasesInput = ShowcasesContent;
+
+export type ServicesPageRecord = {
+  content: ServicesPageContent;
+  updatedAt: string | null;
+};
+
+export type ServicesPageInput = ServicesPageContent;
 
 export type AdminServiceFilters = {
   q?: string;
@@ -112,7 +138,12 @@ export type ServiceInput = {
   exploreLabel: string;
   description: string;
   art: string;
+  cardStyle?: ServiceCardStyle;
   cardImage?: string;
+  cardFocus?: ImageFocus;
+  shortDescription?: string;
+  onHomepage?: boolean;
+  homepageLink?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;

@@ -13,12 +13,12 @@ import {
 import { FigmaImage } from "@/components/ui/FigmaImage";
 import { MediaReveal } from "@/components/ui/MediaReveal";
 import { Reveal } from "@/components/ui/Reveal";
-import { darkCardStyle, serviceSurfaces } from "@/components/ui/service-surfaces";
+import { ServiceCover } from "@/components/ui/ServiceCover";
+import { artBlend, darkCardStyle, serviceSurfaces } from "@/components/ui/service-surfaces";
 import { TextReveal } from "@/components/ui/TextReveal";
-import { beliefs, serviceAreaNotes } from "@/lib/content/about";
 import type { TextSegment } from "@/lib/split-text";
 import { cn } from "@/lib/utils";
-import type { AboutContent, ServiceEntry } from "@/types";
+import type { AboutBeliefContent, AboutContent, ServiceEntry } from "@/types";
 
 const inner =
   "mx-auto flex w-shell flex-col px-2 sm:px-8 lg:px-[max(72px,calc((100%_-_1296px)/2))]";
@@ -125,9 +125,9 @@ export function WhoWeAreSection({ content }: { content: AboutContent["whoWeAre"]
   );
 }
 
-export function BeliefsSection() {
+export function BeliefsSection({ content }: { content: AboutContent["beliefs"] }) {
   return (
-    <section aria-label="What we believe" className="bg-white">
+    <section aria-label={content.eyebrow} className="bg-white">
       <div
         className={cn(
           shellClass,
@@ -135,40 +135,27 @@ export function BeliefsSection() {
         )}
       >
         <SectionIntro
-          eyebrow="What we believe"
-          title={twoLine("Three things", "we hold on to.")}
+          eyebrow={content.eyebrow}
+          title={twoLine(content.heading, content.accent)}
           tone="dark"
           align="center"
         />
-        <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
-          {beliefs.map((belief, index) => (
-            <li key={belief.title}>
+        <ul
+          className={cn(
+            "grid gap-4 md:gap-6",
+            content.items.length === 2 || content.items.length === 4
+              ? "md:grid-cols-2"
+              : "md:grid-cols-3",
+          )}
+        >
+          {content.items.map((belief, index) => (
+            <li key={index}>
               <Reveal offset={50} delay={0.06 * index} className="h-full">
-                <article
-                  className="relative isolate flex h-full flex-col gap-4 overflow-hidden rounded-[14px] border border-white/[0.07] px-8 py-9 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none"
-                  style={darkCardStyle("belief")}
-                >
-                  <span
-                    aria-hidden
-                    className="bg-glow-line pointer-events-none absolute top-0 left-8 h-px w-[150px]"
-                  />
-                  <Image
-                    src={belief.icon}
-                    alt=""
-                    width={176}
-                    height={176}
-                    className="size-[88px] object-contain mix-blend-screen"
-                  />
-                  <div className="flex flex-col gap-2.5 pt-2">
-                    <p className="text-[14px] font-medium leading-[1.45] text-accent">
-                      {String(index + 1).padStart(2, "0")}
-                    </p>
-                    <h3 className="text-[28px] font-normal leading-[1.2] tracking-[-0.01em] text-white">
-                      {belief.title}
-                    </h3>
-                    <p className="text-copy font-light text-body">{belief.description}</p>
-                  </div>
-                </article>
+                <BeliefCard
+                  belief={belief}
+                  index={index}
+                  besidePhoto={content.items.some((item) => item.cardStyle === "cover")}
+                />
               </Reveal>
             </li>
           ))}
@@ -178,14 +165,80 @@ export function BeliefsSection() {
   );
 }
 
-export function ServiceAreasSection({ services }: { services: ServiceEntry[] }) {
+/** A belief with a floating object above the text, or with the text at the foot of a photo. */
+function BeliefCard({
+  belief,
+  index,
+  besidePhoto,
+}: {
+  belief: AboutBeliefContent;
+  index: number;
+  /** Photo cards keep their text at the bottom, so the others in the row follow. */
+  besidePhoto: boolean;
+}) {
+  const photo = belief.cardStyle === "cover" ? belief.photo : "";
+
   return (
-    <section aria-label="What we do" className="bg-white">
+    <article
+      className="group relative isolate flex h-full flex-col gap-4 overflow-hidden rounded-[14px] border border-white/[0.07] transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none"
+      style={darkCardStyle("belief")}
+    >
+      {photo ? (
+        <ServiceCover
+          cover={{ src: photo, focus: belief.focus }}
+          tone="blue"
+          sizes="(min-width: 1280px) 416px, (min-width: 768px) 32vw, 92vw"
+        />
+      ) : null}
+      <span
+        aria-hidden
+        className="bg-glow-line pointer-events-none absolute top-0 left-8 h-px w-[150px]"
+      />
+      {photo ? <div aria-hidden className="min-h-[180px] flex-1" /> : null}
+      {!photo && belief.image.src ? (
+        <Image
+          src={belief.image.src}
+          alt=""
+          width={176}
+          height={176}
+          className={cn("mx-8 mt-9 size-[88px] object-contain", artBlend(belief.image.src))}
+        />
+      ) : null}
+      {/* The shade is as tall as the text, so any photo keeps it readable. */}
+      <div
+        className={cn(
+          "relative flex flex-col gap-2.5 px-8 pb-9",
+          photo
+            ? "bg-[linear-gradient(0deg,rgba(2,12,19,0.9)_0%,rgba(2,12,19,0.84)_calc(100%-96px),rgba(2,12,19,0)_100%)] pt-24"
+            : cn("pt-2", besidePhoto && "mt-auto"),
+        )}
+      >
+        <p className="text-[14px] font-medium leading-[1.45] text-accent">
+          {String(index + 1).padStart(2, "0")}
+        </p>
+        <h3 className="text-[28px] font-normal leading-[1.2] tracking-[-0.01em] text-white">
+          {belief.title}
+        </h3>
+        <p className="text-copy font-light text-body">{belief.description}</p>
+      </div>
+    </article>
+  );
+}
+
+export function ServiceAreasSection({
+  content,
+  services,
+}: {
+  content: AboutContent["serviceAreas"];
+  services: ServiceEntry[];
+}) {
+  return (
+    <section aria-label={content.eyebrow} className="bg-white">
       <div className={cn(inner, "gap-14 pt-24 pb-12 lg:pt-32 lg:pb-16")}>
         <SectionIntro
-          eyebrow="What we do"
-          title={twoLine("One team,", "six service areas.")}
-          copy="Five specialist areas plus custom growth co-creation, all coordinated by one project lead."
+          eyebrow={content.eyebrow}
+          title={twoLine(content.heading, content.accent)}
+          copy={content.copy}
           layout="split"
           headingGapClassName="gap-5"
         />
@@ -200,22 +253,38 @@ export function ServiceAreasSection({ services }: { services: ServiceEntry[] }) 
                   className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-[#f3f6f9] transition-[translate,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_18px_36px_-20px_rgba(3,13,20,0.35)] focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A8FE8]"
                 >
                   <div
-                    className="relative isolate flex h-[180px] w-[240px] max-w-none shrink-0 items-center justify-center overflow-hidden bg-[#05070c]"
-                    style={{ backgroundImage: serviceSurfaces[service.tone] }}
+                    className={cn(
+                      "relative isolate flex h-[180px] max-w-none shrink-0 items-center justify-center overflow-hidden",
+                      service.cover ? "w-full bg-[#dfe5ea]" : "w-[240px] bg-[#05070c]",
+                    )}
+                    style={
+                      service.cover ? undefined : { backgroundImage: serviceSurfaces[service.tone] }
+                    }
                   >
-                    <Image
-                      src={service.art}
-                      alt=""
-                      width={1024}
-                      height={1024}
-                      sizes="200px"
-                      className="pointer-events-none absolute max-w-none object-contain mix-blend-screen"
-                      style={
-                        service.tone === "green"
-                          ? { width: 145, height: 145, left: 47.5, top: 14.6 }
-                          : { width: 116, height: 116, left: 62, top: 32 }
-                      }
-                    />
+                    {service.cover ? (
+                      <ServiceCover
+                        cover={service.cover}
+                        tone={service.tone}
+                        sizes="(min-width: 1280px) 220px, (min-width: 768px) 32vw, 48vw"
+                      />
+                    ) : service.art ? (
+                      <Image
+                        src={service.art}
+                        alt=""
+                        width={1024}
+                        height={1024}
+                        sizes="200px"
+                        className={cn(
+                          "pointer-events-none absolute max-w-none object-contain",
+                          artBlend(service.art),
+                        )}
+                        style={
+                          service.tone === "green"
+                            ? { width: 145, height: 145, left: 47.5, top: 14.6 }
+                            : { width: 116, height: 116, left: 62, top: 32 }
+                        }
+                      />
+                    ) : null}
                   </div>
                   <div className="flex flex-1 flex-col gap-2 px-[22px] pt-[22px] pb-[26px]">
                     <p className="flex items-center justify-between text-[14px] font-medium leading-[1.45] text-[#0071d6]">
@@ -226,14 +295,15 @@ export function ServiceAreasSection({ services }: { services: ServiceEntry[] }) 
                       />
                     </p>
                     <h3 className="whitespace-pre-line text-[21px] font-normal leading-[1.2] tracking-[-0.01em] text-navy">
-                      {service.id === "growth-co-creation"
+                      {/* These two break badly in the narrow card on their own. */}
+                      {service.title === "Growth co-creation"
                         ? "Growth\nco\u2011creation"
-                        : service.id === "content-system"
+                        : service.title === "Content system"
                           ? "Content\nsystem"
                           : service.title}
                     </h3>
                     <p className="text-[14px] leading-[1.45] text-ink-soft">
-                      {serviceAreaNotes[service.id] ?? service.description}
+                      {service.shortDescription}
                     </p>
                   </div>
                 </Link>
@@ -263,25 +333,43 @@ export function TeamSection({ content }: { content: AboutContent["team"] }) {
             each other. From lg up they sit in one row of five. */}
         <ul className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
           {content.members.map((member, index) => (
-            <li key={`${member.role}-${index}`} className="w-[64%] max-w-[260px] shrink-0 snap-start sm:w-[36%] lg:w-auto lg:max-w-none">
+            <li
+              key={`${member.role}-${index}`}
+              className="w-[64%] max-w-[260px] shrink-0 snap-start sm:w-[36%] lg:w-auto lg:max-w-none"
+            >
               <Reveal offset={50} delay={0.05 * index} className="group flex flex-col gap-4">
-                <div
-                  className="relative aspect-[230.4/368] w-full overflow-hidden rounded-[14px]"
-                  style={{ backgroundColor: member.color }}
-                >
-                  <FigmaImage
-                    src={member.image.src}
-                    alt={member.image.alt || member.role}
-                    crop={member.image.crop}
-                    sizes="(min-width: 1024px) 231px, (min-width: 640px) 36vw, 64vw"
-                    className="transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-                  />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0"
-                    style={{ backgroundColor: member.color, opacity: 0.2 }}
-                  />
-                </div>
+                {member.cardStyle === "cover" && member.photo ? (
+                  <div className="relative aspect-[230.4/368] w-full overflow-hidden rounded-[14px] bg-[#dfe5ea]">
+                    <Image
+                      src={member.photo}
+                      alt={member.role}
+                      fill
+                      sizes="(min-width: 1024px) 231px, (min-width: 640px) 36vw, 64vw"
+                      style={{ objectPosition: `${member.focus.x}% ${member.focus.y}%` }}
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="relative aspect-[230.4/368] w-full overflow-hidden rounded-[14px]"
+                    style={{ backgroundColor: member.color }}
+                  >
+                    {member.image.src ? (
+                      <FigmaImage
+                        src={member.image.src}
+                        alt={member.image.alt || member.role}
+                        crop={member.image.crop}
+                        sizes="(min-width: 1024px) 231px, (min-width: 640px) 36vw, 64vw"
+                        className="transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+                      />
+                    ) : null}
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0"
+                      style={{ backgroundColor: member.color, opacity: 0.2 }}
+                    />
+                  </div>
+                )}
                 <div className="flex flex-col gap-1">
                   <h3 className="text-[19px] leading-[1.2] tracking-[-0.01em] text-navy sm:text-[22px]">
                     {member.role}

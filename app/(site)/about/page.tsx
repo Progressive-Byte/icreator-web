@@ -8,7 +8,7 @@ import {
 } from "@/components/sections/about/AboutSections";
 import { OfficesSection } from "@/components/sections/contact/OfficesSection";
 import { WhoWeServe } from "@/components/sections/shared/WhoWeServe";
-import { getAboutContent, getServiceEntries } from "@/lib/data";
+import { getAboutContent, getClientLogos, getServiceEntries } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
@@ -19,20 +19,27 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default async function AboutPage() {
-  const [content, services] = await Promise.all([getAboutContent(), getServiceEntries()]);
+  const [content, services, logos] = await Promise.all([
+    getAboutContent(),
+    getServiceEntries(),
+    getClientLogos(),
+  ]);
 
   return (
     <div>
       <AboutHero content={content.hero} />
       <WhoWeAreSection content={content.whoWeAre} />
-      <BeliefsSection />
-      <ServiceAreasSection services={services} />
-      <TeamSection content={content.team} />
-      <OfficesSection className="mt-0" />
+      {content.beliefs.items.length > 0 ? <BeliefsSection content={content.beliefs} /> : null}
+      <ServiceAreasSection content={content.serviceAreas} services={services} />
+      {content.team.members.length > 0 ? <TeamSection content={content.team} /> : null}
+      {content.offices.items.length > 0 ? (
+        <OfficesSection content={content.offices} className="mt-0" />
+      ) : null}
       <WhoWeServe
-        title={["From one-person AI companies", "to hard-tech teams."]}
-        showSegments={false}
-        ctaLabel="Start a conversation"
+        title={[content.partners.heading, content.partners.accent]}
+        logos={logos}
+        ctaLabel={content.partners.buttonLabel}
+        ctaHref={content.partners.buttonHref}
         variant="about"
       />
     </div>

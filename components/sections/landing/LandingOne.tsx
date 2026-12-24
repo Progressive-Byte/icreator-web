@@ -4,7 +4,7 @@ import { BorderBeam } from "@/components/ui/BorderBeam";
 import { HeroRise } from "@/components/ui/HeroMotion";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
-import { wechatId } from "@/lib/content/contact";
+import { getContactPageContent } from "@/lib/data";
 import { LandingFilm } from "./LandingFilm";
 import { LandingMoments, type MomentItem } from "./LandingMoments";
 
@@ -73,7 +73,9 @@ export function LandingOneHero() {
 }
 
 /** Landing page 1 contact block: the enquiry form and the direct-contact card. */
-export function LandingOneContact() {
+export async function LandingOneContact() {
+  const { form, direct } = await getContactPageContent();
+
   return (
     <section
       id="contact"
@@ -113,16 +115,20 @@ export function LandingOneContact() {
 
       <Reveal offset={60} delay={0.1} amount={0.1}>
         <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
-          <ContactForm className="bg-landing-card" />
+          <ContactForm
+            className="bg-landing-card"
+            intents={form.topics}
+            timeframes={form.timeframes}
+            directEmail={direct.email}
+          />
 
           <DirectContact
-            lead={{
+            content={{
+              ...direct,
               name: "Your project lead",
               role: "iCreator · New business",
-              image: "/images/landing/lp1/avatar.png",
-              alt: "iCreator project lead",
+              photo: { src: "/images/landing/lp1/avatar.png", alt: "" },
             }}
-            wechatLabel={`ID:${wechatId}`}
             className="bg-landing-card"
           />
         </div>

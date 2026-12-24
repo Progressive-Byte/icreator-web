@@ -4,30 +4,10 @@ import { cacheLife } from "next/cache";
 import { FooterGradient } from "@/components/ui/FooterGradient";
 import { Reveal } from "@/components/ui/Reveal";
 import { buttonStyles } from "@/components/ui/Button";
+import { phoneLink, whatsappLink } from "@/lib/content/prefooter-content";
+import { getPrefooterContent, getServiceEntries } from "@/lib/data";
 import { EASE_FOOTER } from "@/lib/motion";
 import { siteConfig } from "@/lib/seo";
-
-const services = [
-  { label: "Brand strategy & narrative", href: "/services/brand-strategy-narrative" },
-  { label: "PR & reputation", href: "/services/pr-reputation" },
-  { label: "Event marketing", href: "/services/event-marketing" },
-  { label: "Content system", href: "/services/content-system" },
-  { label: "Visual & motion", href: "/services/visual-motion" },
-  { label: "Growth co-creation", href: "/services/growth-co-creation" },
-];
-
-const company = [
-  { label: "Work", href: "/work" },
-  { label: "How we work", href: "/how-we-work" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
-const socials = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/" },
-  { label: "Instagram", href: "https://www.instagram.com/" },
-  { label: "WeChat", href: "https://www.wechat.com/" },
-];
 
 async function getCopyrightYear() {
   "use cache";
@@ -36,62 +16,77 @@ async function getCopyrightYear() {
 }
 
 export async function SiteFooter() {
-  const year = await getCopyrightYear();
+  const [year, { footer, wordmark }, services] = await Promise.all([
+    getCopyrightYear(),
+    getPrefooterContent(),
+    getServiceEntries(),
+  ]);
 
   return (
     <footer className="relative isolate overflow-hidden bg-[linear-gradient(#fff_2px,var(--color-navy)_2px)]">
       {/* The white 2px above stops navy showing as a hairline when the seam lands mid-pixel. */}
       {/* The wave stays behind the mask and logo: it is solid navy before the heading starts,
           so the light text below never lands on white. Heights follow the padding below. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[250px] sm:h-[278px] lg:h-[520px]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[250px] sm:h-[278px] lg:h-[520px]"
+      >
         <FooterGradient maxDrift={0.25} />
       </div>
 
       <div className="relative z-10 mx-auto flex w-[90%] max-w-[1400px] flex-col pt-32 pb-8 lg:pt-80">
         <Reveal offset={150} duration={1} ease={EASE_FOOTER} className="flex justify-center">
           <Image
-            src="/footer-logo.svg"
+            src={wordmark.src}
             alt={siteConfig.name}
             width={1200}
             height={148}
-            className="h-auto w-[300px] sm:w-[493px]"
+            className="h-auto max-h-28 w-[300px] object-contain sm:w-[493px]"
           />
         </Reveal>
 
         <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)] lg:gap-10">
           <Reveal offset={150} duration={1} delay={0.05} ease={EASE_FOOTER}>
             <h2 className="text-[2.5rem] font-medium leading-[1.05] tracking-[-0.02em] text-white">
-              Have a brand
-              <br />
-              <span className="italic text-accent">to build?</span>
+              {footer.heading}
+              {footer.accent ? (
+                <>
+                  <br />
+                  <span className="italic text-accent">{footer.accent}</span>
+                </>
+              ) : null}
             </h2>
-            <p className="mt-2 max-w-[460px] text-copy font-light text-body">
-              Tell us what you need. We reply within one working day.
-            </p>
+            {footer.paragraph ? (
+              <p className="mt-2 max-w-[460px] text-copy font-light text-body">
+                {footer.paragraph}
+              </p>
+            ) : null}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
-                href="/contact"
+                href={footer.buttonHref}
                 className={buttonStyles({
                   variant: "cta",
                   size: "md",
-                  className: "h-[46px] w-[150px] rounded-lg px-0",
+                  className: "h-[46px] min-w-[150px] rounded-lg px-4",
                 })}
               >
-                Start a project
+                {footer.buttonLabel}
               </Link>
-              <a
-                href="https://wa.me/85259991089"
-                target="_blank"
-                rel="noreferrer"
-                className={buttonStyles({
-                  variant: "secondary",
-                  size: "md",
-                  className:
-                    "h-[46px] w-[183px] rounded-lg border-white/[0.16] bg-white/[0.07] px-0 text-white hover:bg-white/[0.12]",
-                })}
-              >
-                Chat on WhatsApp
-              </a>
+              {footer.whatsapp ? (
+                <a
+                  href={whatsappLink(footer.whatsapp)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={buttonStyles({
+                    variant: "secondary",
+                    size: "md",
+                    className:
+                      "h-[46px] w-[183px] rounded-lg border-white/[0.16] bg-white/[0.07] px-0 text-white hover:bg-white/[0.12]",
+                  })}
+                >
+                  Chat on WhatsApp
+                </a>
+              ) : null}
             </div>
           </Reveal>
 
@@ -101,10 +96,13 @@ export async function SiteFooter() {
                 Services
               </p>
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
-                {services.map((item) => (
-                  <li key={item.label}>
-                    <Link href={item.href} className="transition-colors hover:text-white">
-                      {item.label}
+                {services.map((service) => (
+                  <li key={service.id}>
+                    <Link
+                      href={`/services/${service.id}`}
+                      className="transition-colors hover:text-white"
+                    >
+                      {service.title}
                     </Link>
                   </li>
                 ))}
@@ -116,8 +114,8 @@ export async function SiteFooter() {
                 Company
               </p>
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
-                {company.map((item) => (
-                  <li key={item.label}>
+                {footer.companyLinks.map((item, index) => (
+                  <li key={index}>
                     <Link href={item.href} className="transition-colors hover:text-white">
                       {item.label}
                     </Link>
@@ -131,35 +129,36 @@ export async function SiteFooter() {
                 Connect
               </p>
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
-                <li>
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="transition-colors hover:text-white"
-                  >
-                    {siteConfig.email}
-                  </a>
-                </li>
-                <li>
-                  <a href="tel:+85259991089" className="transition-colors hover:text-white">
-                    +852 5999 1089
-                  </a>
-                </li>
-                <li>
-                  <a href="tel:+8615817271964" className="transition-colors hover:text-white">
-                    +86 15817271964
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://wa.me/85259991089"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="transition-colors hover:text-white"
-                  >
-                    WhatsApp
-                  </a>
-                </li>
-                <li className="text-mist/70">WeChat</li>
+                {footer.email ? (
+                  <li>
+                    <a
+                      href={`mailto:${footer.email}`}
+                      className="transition-colors hover:text-white"
+                    >
+                      {footer.email}
+                    </a>
+                  </li>
+                ) : null}
+                {footer.phones.map((phone, index) => (
+                  <li key={index}>
+                    <a href={phoneLink(phone)} className="transition-colors hover:text-white">
+                      {phone}
+                    </a>
+                  </li>
+                ))}
+                {footer.whatsapp ? (
+                  <li>
+                    <a
+                      href={whatsappLink(footer.whatsapp)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition-colors hover:text-white"
+                    >
+                      WhatsApp
+                    </a>
+                  </li>
+                ) : null}
+                {footer.wechatId ? <li className="text-mist/70">WeChat</li> : null}
               </ul>
             </Reveal>
 
@@ -168,26 +167,12 @@ export async function SiteFooter() {
                 Offices
               </p>
               <div className="mt-5 space-y-4 text-[13px] leading-relaxed text-body">
-                <div>
-                  <p className="text-[15px] text-mist/90">Hong Kong</p>
-                  <p className="mt-1">
-                    Flat B3, 10/F Loyong Court
-                    <br />
-                    Commercial Building, 212-220 Lockhart Road,
-                    <br />
-                    Wan Chai, HK
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[15px] text-mist/90">Shenzhen</p>
-                  <p className="mt-1">
-                    20E, Huaduyuan Building, #3002
-                    <br />
-                    Dongmen South Road, Nanhu Street,
-                    <br />
-                    Luohu District, Shenzhen PRC
-                  </p>
-                </div>
+                {footer.offices.map((office, index) => (
+                  <div key={index}>
+                    <p className="text-[15px] text-mist/90">{office.city}</p>
+                    <p className="mt-1 whitespace-pre-line">{office.address}</p>
+                  </div>
+                ))}
               </div>
             </Reveal>
           </div>
@@ -201,15 +186,15 @@ export async function SiteFooter() {
           className="mt-10 flex flex-col gap-5 text-xs text-mist/70 sm:flex-row sm:items-center sm:justify-between lg:mt-12"
         >
           <p>
-            © {year} {siteConfig.name}. All rights reserved.
+            © {year} {footer.copyright}
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/privacy" className="transition-colors hover:text-white">
               Privacy policy
             </Link>
-            {socials.map((social) => (
+            {footer.socialLinks.map((social, index) => (
               <a
-                key={social.label}
+                key={index}
                 href={social.href}
                 target="_blank"
                 rel="noreferrer"

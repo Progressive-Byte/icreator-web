@@ -5,3 +5,7 @@ export type ImageCrop = {
   m02: number;
   m12: number;
 };
+
+/** next/image only loads the site's own files and Cloudinary uploads. */
+export const isSiteImage = (src: string) =>
+  /^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/i.test(src.trim());

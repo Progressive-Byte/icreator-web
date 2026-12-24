@@ -3,6 +3,10 @@ import { clearAdminSession, getAdminToken } from "@/lib/admin/session";
 import type {
   AboutInput,
   AboutRecord,
+  ClientLogosInput,
+  ClientLogosRecord,
+  ContactPageInput,
+  ContactPageRecord,
   AdminLoginResponse,
   AdminMessageFilters,
   AdminProjectFilters,
@@ -23,6 +27,8 @@ import type {
   ProjectRecord,
   ServiceInput,
   ServiceRecord,
+  ServicesPageInput,
+  ServicesPageRecord,
   ShowcasesInput,
   ShowcasesRecord,
   UploadedImage,
@@ -169,6 +175,28 @@ export function updateAdminAbout(input: AboutInput) {
   });
 }
 
+export function getAdminContactPage() {
+  return adminRequest<ContactPageRecord>("/admin/contact-page");
+}
+
+export function updateAdminContactPage(input: ContactPageInput) {
+  return adminRequest<ContactPageRecord>("/admin/contact-page", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function getAdminClientLogos() {
+  return adminRequest<ClientLogosRecord>("/admin/client-logos");
+}
+
+export function updateAdminClientLogos(input: ClientLogosInput) {
+  return adminRequest<ClientLogosRecord>("/admin/client-logos", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
 export function getAdminShowcases() {
   return adminRequest<ShowcasesRecord>("/admin/showcases");
 }
@@ -178,6 +206,22 @@ export function updateAdminShowcases(input: ShowcasesInput) {
     method: "PATCH",
     body: input,
   });
+}
+
+export function getAdminServicesPage() {
+  return adminRequest<ServicesPageRecord>("/admin/services-page");
+}
+
+export function updateAdminServicesPage(input: ServicesPageInput) {
+  return adminRequest<ServicesPageRecord>("/admin/services-page", {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+/** Copies the site's built-in services into an empty database. */
+export function loadDefaultServices() {
+  return adminRequest<{ created: number }>("/admin/services/defaults", { method: "POST" });
 }
 
 export function getAdminPrefooter() {
@@ -276,12 +320,13 @@ export function deleteAdminService(id: string) {
   return adminRequest<{ id: string }>(`/admin/services/${id}`, { method: "DELETE" });
 }
 
-export function uploadAdminImages(files: File[]) {
+/** `keepEdges` skips the server's trimming of transparent edges, which would cut into logos. */
+export function uploadAdminImages(files: File[], { keepEdges = false } = {}) {
   const formData = new FormData();
 
   for (const file of files) {
     formData.append("files", file);
   }
 
-  return adminRequest<UploadedImage[]>("/uploads", { method: "POST", body: formData });
+  return adminRequest<UploadedImage[]>(`/uploads${keepEdges ? "?keepEdges=1" : ""}`, { method: "POST", body: formData });
 }

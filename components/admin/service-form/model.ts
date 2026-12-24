@@ -1,11 +1,15 @@
 import {
   cloneServiceDetailContent,
   emptyServiceDetailContent,
+  toServiceEntries,
 } from "@/lib/content/services-content";
+import { isSiteImage } from "@/lib/image-crop";
 import type {
   DetailFaq,
   DetailPoint,
+  ImageFocus,
   ProjectMedia,
+  ServiceCardStyle,
   ServiceCase,
   ServiceFeature,
   ServiceInput,
@@ -21,7 +25,12 @@ export type ServiceFormState = {
   exploreLabel: string;
   description: string;
   art: ProjectMedia;
+  cardStyle: ServiceCardStyle;
   cardImage: string;
+  cardFocus: ImageFocus;
+  shortDescription: string;
+  onHomepage: boolean;
+  homepageLink: string;
   tone: ServiceTone;
   chips: string[];
   recent: {
@@ -155,7 +164,12 @@ export function fromRecord(record?: ServiceRecord | null): ServiceFormState {
       exploreLabel: "",
       description: "",
       art: emptyMedia(),
+      cardStyle: "art",
       cardImage: "",
+      cardFocus: { x: 50, y: 50 },
+      shortDescription: "",
+      onHomepage: true,
+      homepageLink: "/services",
       tone: "blue",
       chips: [],
       recent: { project: "", company: "", thumb: emptyMedia() },
@@ -163,6 +177,8 @@ export function fromRecord(record?: ServiceRecord | null): ServiceFormState {
     };
   }
 
+  // Settings never saved on this service show what the site uses for them.
+  const [entry] = toServiceEntries([record]);
   const thumbCrop = record.recent.thumbCrop ? { ...record.recent.thumbCrop } : undefined;
 
   return {
@@ -173,7 +189,12 @@ export function fromRecord(record?: ServiceRecord | null): ServiceFormState {
     exploreLabel: record.exploreLabel,
     description: record.description,
     art: { src: record.art, alt: "" },
+    cardStyle: entry.cover ? "cover" : "art",
     cardImage: record.cardImage ?? "",
+    cardFocus: record.cardFocus ?? { x: 50, y: 50 },
+    shortDescription: entry.shortDescription,
+    onHomepage: entry.onHomepage,
+    homepageLink: entry.homepageLink,
     tone: record.tone,
     chips: [...record.chips],
     recent: {
@@ -312,7 +333,12 @@ export function toInput(state: ServiceFormState, slug: string): ServiceInput {
     exploreLabel: state.exploreLabel.trim(),
     description: state.description.trim(),
     art: state.art.src.trim(),
+    cardStyle: state.cardStyle,
     cardImage: state.cardImage.trim(),
+    cardFocus: state.cardFocus,
+    shortDescription: state.shortDescription.trim(),
+    onHomepage: state.onHomepage,
+    homepageLink: state.homepageLink.trim(),
     tone: state.tone,
     chips: cleanStrings(state.chips),
     recent: {
@@ -342,6 +368,10 @@ export function toInput(state: ServiceFormState, slug: string): ServiceInput {
         ...(c.why.maxWidth !== undefined ? { maxWidth: c.why.maxWidth } : {}),
       },
       included: {
+        ...(c.included.eyebrow?.trim() ? { eyebrow: c.included.eyebrow.trim() } : {}),
+        ...(c.included.title
+          ? { title: [c.included.title[0].trim(), c.included.title[1].trim()] as [string, string] }
+          : {}),
         copy: c.included.copy.trim(),
         items: cleanStrings(c.included.items),
       },
@@ -488,15 +518,19 @@ export function validate(state: ServiceFormState, slug: string): string | null {
   if (!state.exploreLabel.trim()) return "Add the text after “Explore”.";
   if (!state.description.trim()) return "Add a description for the service row.";
 
-  const artProblem = imageProblem(state.art.src, "The service artwork");
-  if (artProblem) return artProblem;
-  // The recent project is part of the built-in card design, which a card image replaces.
-  if (!state.cardImage.trim()) {
-    if (!state.recent.project.trim()) return "Add the recent project.";
-    if (!state.recent.company.trim()) return "Add the recent company.";
-    const thumbProblem = imageProblem(state.recent.thumb.src, "The recent thumbnail");
-    if (thumbProblem) return thumbProblem;
+  const picture = state.cardStyle === "cover" ? state.cardImage : state.art.src;
+  if (!picture.trim()) {
+    return state.cardStyle === "cover" ? "Add the card photo." : "Add the floating image.";
   }
+  // The other design's picture is kept too, so both must be files the site can show.
+  if ([state.cardImage, state.art.src].some((src) => src.trim() && !isSiteImage(src))) {
+    return "Upload the card picture instead of linking to another site.";
+  }
+  if (state.homepageLink.trim() && !imagePattern.test(state.homepageLink.trim())) {
+    return "The homepage card link must be a page like /services or a full web address.";
+  }
+  const thumbProblem = optionalImageProblem(state.recent.thumb.src, "The recent project picture");
+  if (thumbProblem) return thumbProblem;
 
   const c = state.content;
   if (!c.workCategory.trim()) return "Add the work category.";
@@ -521,6 +555,7 @@ export function validate(state: ServiceFormState, slug: string): string | null {
     return "Why max width must be a positive number.";
   }
 
+  if (c.included.title && !c.included.title[0].trim()) return "Add the heading of “What's included”.";
   if (!c.included.copy.trim()) return "Add the included text.";
   const featureMsg = featureProblem(c.feature);
   if (featureMsg) return featureMsg;

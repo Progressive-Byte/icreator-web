@@ -69,9 +69,11 @@ export const uploadImages: RequestHandler = async (req, res) => {
 
   // Strip transparent margins (e.g. design-tool exports with padding and rounded corners) so
   // covers fill their frames instead of showing a strip along the edges.
+  // Logos ask to skip this: their transparent edges are part of the artwork.
+  const keepEdges = req.query.keepEdges === "1";
   const buffers = await Promise.all(
     files.map((file) =>
-      trimTransparentMargin(file.buffer).catch((error: unknown) => {
+      keepEdges ? file.buffer : trimTransparentMargin(file.buffer).catch((error: unknown) => {
         logger.error("Could not trim the uploaded image; uploading it unchanged", error);
         return file.buffer;
       }),

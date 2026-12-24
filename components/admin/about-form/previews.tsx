@@ -1,20 +1,15 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { PreviewFrame, PreviewIntro } from "@/components/admin/editor/preview";
+import { ServiceCover } from "@/components/ui/ServiceCover";
+import { artBlend, darkCardStyle } from "@/components/ui/service-surfaces";
+import { isSiteImage } from "@/lib/image-crop";
 import { cn } from "@/lib/utils";
 import type { AboutContent } from "@/types";
 
-export type PreviewSection = "hero" | "whoWeAre" | "team";
+export type PreviewSection = keyof AboutContent;
 
-function PreviewImage({
-  src,
-  alt,
-  className,
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-}) {
+function PreviewImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
   if (!src.trim()) return null;
 
   return (
@@ -139,7 +134,12 @@ function WhoWeArePreviewBody({ content }: { content: AboutContent["whoWeAre"] })
 
 function TeamPreviewBody({ content }: { content: AboutContent["team"] }) {
   const members = content.members.filter(
-    (member) => member.role.trim() || member.tag.trim() || member.bio.trim() || member.image.src.trim(),
+    (member) =>
+      member.role.trim() ||
+      member.tag.trim() ||
+      member.bio.trim() ||
+      member.image.src.trim() ||
+      member.photo.trim(),
   );
 
   return (
@@ -159,25 +159,39 @@ function TeamPreviewBody({ content }: { content: AboutContent["team"] }) {
 
       {members.length > 0 ? (
         <div className="mt-3 grid grid-cols-3 gap-2">
-          {members.slice(0, 6).map((member, index) => (
+          {members.map((member, index) => (
             <div key={index} className="flex flex-col gap-1">
-              <div
-                className="relative aspect-[230/368] overflow-hidden rounded-md"
-                style={{ backgroundColor: member.color || "#1872f8" }}
-              >
-                {member.image.src.trim() ? (
-                  <PreviewImage
-                    src={member.image.src}
-                    alt={member.image.alt || member.role}
-                    className="h-full w-full object-cover"
+              {member.cardStyle === "cover" ? (
+                <div className="aspect-[230/368] overflow-hidden rounded-md bg-[#dfe5ea]">
+                  {member.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={member.photo}
+                      alt=""
+                      style={{ objectPosition: `${member.focus.x}% ${member.focus.y}%` }}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : null}
+                </div>
+              ) : (
+                <div
+                  className="relative aspect-[230/368] overflow-hidden rounded-md"
+                  style={{ backgroundColor: member.color || "#1872f8" }}
+                >
+                  {member.image.src.trim() ? (
+                    <PreviewImage
+                      src={member.image.src}
+                      alt={member.image.alt || member.role}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : null}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0"
+                    style={{ backgroundColor: member.color || "#1872f8", opacity: 0.2 }}
                   />
-                ) : null}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0"
-                  style={{ backgroundColor: member.color || "#1872f8", opacity: 0.2 }}
-                />
-              </div>
+                </div>
+              )}
               <p className="text-[8px] font-medium leading-[1.2] text-navy">
                 {member.role || "Role"}
               </p>
@@ -192,6 +206,108 @@ function TeamPreviewBody({ content }: { content: AboutContent["team"] }) {
   );
 }
 
+function BeliefsPreviewBody({ content }: { content: AboutContent["beliefs"] }) {
+  return (
+    <div className="bg-sweep rounded-xl px-3 py-6">
+      <div className="text-center">
+        <PreviewIntro {...content} dark />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {content.items.map((item, index) => {
+          const cover = item.cardStyle === "cover";
+          return (
+            <div
+              key={index}
+              className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-lg border border-white/[0.1] wrap-anywhere"
+              style={darkCardStyle("belief")}
+            >
+              {cover && isSiteImage(item.photo) ? (
+                <ServiceCover
+                  cover={{ src: item.photo, focus: item.focus }}
+                  tone="blue"
+                  sizes="160px"
+                />
+              ) : null}
+              {cover ? (
+                <div className="min-h-16 flex-1" />
+              ) : item.image.src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={item.image.src}
+                  alt=""
+                  className={cn("mx-3 mt-3 size-10 object-contain", artBlend(item.image.src))}
+                />
+              ) : null}
+              <div
+                className={cn(
+                  "relative px-3 pb-3",
+                  cover
+                    ? "bg-[linear-gradient(0deg,rgba(2,12,19,0.9)_0%,rgba(2,12,19,0.84)_calc(100%-32px),rgba(2,12,19,0)_100%)] pt-8"
+                    : "pt-2",
+                )}
+              >
+                <p className="text-[8px] text-accent">{String(index + 1).padStart(2, "0")}</p>
+                <p className="mt-0.5 text-[12px] leading-[1.2] text-white">
+                  {item.title || "Title"}
+                </p>
+                <p className="mt-1 text-[8px] leading-[1.45] text-body">{item.description}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ServiceAreasPreviewBody({ content }: { content: AboutContent["serviceAreas"] }) {
+  return (
+    <div className="rounded-xl bg-white px-4 py-6">
+      <PreviewIntro {...content} text={content.copy} />
+      <div className="mt-4 rounded-lg border border-dashed border-navy/20 py-5 text-center text-[10px] text-ink-soft">
+        Service cards
+      </div>
+    </div>
+  );
+}
+
+function OfficesPreviewBody({ content }: { content: AboutContent["offices"] }) {
+  return (
+    <div className="bg-sweep rounded-xl px-3 py-6">
+      <PreviewIntro {...content} text={content.copy} dark />
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {content.items.map((office, index) => (
+          <div
+            key={index}
+            className="min-w-0 rounded-lg border border-white/[0.12] bg-white/[0.04] p-1.5 wrap-anywhere"
+          >
+            <div className="h-16 overflow-hidden rounded-md bg-white/[0.06]">
+              <PreviewImage src={office.image.src} alt="" className="h-full w-full object-cover" />
+            </div>
+            <p className="mt-2 text-[12px] text-white">{office.city || "City"}</p>
+            <p className="mt-0.5 text-[8px] leading-[1.45] text-[#dce3ea]">{office.address}</p>
+            <p className="mt-1 text-[8px] text-white">{office.phone}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PartnersPreviewBody({ content }: { content: AboutContent["partners"] }) {
+  return (
+    <div className="rounded-xl bg-white px-4 py-6 text-center">
+      <PreviewIntro heading={content.heading} accent={content.accent} />
+      <div className="mt-4 rounded-lg border border-dashed border-navy/20 py-4 text-[10px] text-ink-soft">
+        Partner logos
+      </div>
+      <span className="hero-cta mt-4 inline-flex h-6 items-center rounded-md px-3 text-[9px] font-medium text-white">
+        {content.buttonLabel || "Button text"}
+      </span>
+    </div>
+  );
+}
+
 export function AboutPreviewPanel({
   content,
   active,
@@ -200,24 +316,16 @@ export function AboutPreviewPanel({
   active: PreviewSection;
 }) {
   return (
-    <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02]">
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white/60">
-          <Eye size={12} strokeWidth={1.75} />
-          Live preview
-        </span>
-        <span className="text-[11px] text-white/55">Updates as you edit</span>
-      </div>
-
-      <div className="p-3">
-        {active === "hero" ? (
-          <HeroPreviewBody content={content.hero} />
-        ) : active === "whoWeAre" ? (
-          <WhoWeArePreviewBody content={content.whoWeAre} />
-        ) : (
-          <TeamPreviewBody content={content.team} />
-        )}
-      </div>
-    </div>
+    <PreviewFrame>
+      {active === "hero" ? <HeroPreviewBody content={content.hero} /> : null}
+      {active === "whoWeAre" ? <WhoWeArePreviewBody content={content.whoWeAre} /> : null}
+      {active === "beliefs" ? <BeliefsPreviewBody content={content.beliefs} /> : null}
+      {active === "serviceAreas" ? (
+        <ServiceAreasPreviewBody content={content.serviceAreas} />
+      ) : null}
+      {active === "team" ? <TeamPreviewBody content={content.team} /> : null}
+      {active === "offices" ? <OfficesPreviewBody content={content.offices} /> : null}
+      {active === "partners" ? <PartnersPreviewBody content={content.partners} /> : null}
+    </PreviewFrame>
   );
 }

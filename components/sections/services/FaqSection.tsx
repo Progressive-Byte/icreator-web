@@ -1,6 +1,14 @@
 import { FaqBlock } from "@/components/sections/shared/FaqBlock";
-import { faqs } from "@/lib/content/services";
+import type { ServicesPageContent } from "@/types";
 
-export function FaqSection() {
-  return <FaqBlock faqs={faqs} layout="wide" />;
+export function FaqSection({ content }: { content: ServicesPageContent["faq"] }) {
+  return (
+    <FaqBlock
+      faqs={content.items}
+      eyebrow={content.eyebrow}
+      title={[content.heading, content.accent]}
+      copy={content.paragraph}
+      layout="wide"
+    />
+  );
 }

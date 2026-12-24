@@ -1,6 +1,14 @@
 import { FaqBlock } from "@/components/sections/shared/FaqBlock";
-import { contactFaqs } from "@/lib/content/contact";
+import type { ContactPageContent } from "@/types";
 
-export function ContactFaq() {
-  return <FaqBlock faqs={contactFaqs} title={["Before", "you send."]} wechatHref="#direct-contact" />;
+export function ContactFaq({ content }: { content: ContactPageContent["faq"] }) {
+  return (
+    <FaqBlock
+      faqs={content.items}
+      eyebrow={content.eyebrow}
+      title={[content.heading, content.accent]}
+      copy={content.paragraph}
+      wechatHref="#direct-contact"
+    />
+  );
 }

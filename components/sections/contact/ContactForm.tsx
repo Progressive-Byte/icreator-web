@@ -379,6 +379,10 @@ type ContactFormProps = {
   theme?: ContactFormTheme;
   /** Options of the "What is this about?" picker. */
   intents?: readonly string[];
+  /** Options of the "When do you want to start?" selector. */
+  timeframes?: readonly string[];
+  /** For "Email us directly" after sending; empty hides it. */
+  directEmail?: string;
   /** Options of the "Service" selector; defaults to the shared static list. */
   serviceOptions?: readonly string[];
   /** Visible form heading; the light form has none. */
@@ -393,6 +397,8 @@ export function ContactForm({
   className,
   theme: themeName = "dark",
   intents = contactIntents,
+  timeframes = contactTimeframes,
+  directEmail = siteConfig.email,
   serviceOptions = contactServiceOptions,
   title = "Tell us about your project",
 }: ContactFormProps = {}) {
@@ -563,13 +569,15 @@ export function ContactForm({
               >
                 Send another enquiry
               </button>
+              {directEmail ? (
               <a
-                href={`mailto:${siteConfig.email}`}
+                href={`mailto:${directEmail}`}
                 className={cn("group inline-flex items-center gap-2 text-[14px] font-medium transition-colors", t.link)}
               >
                 <Mail size={15} strokeWidth={1.75} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
                 Email us directly
               </a>
+              ) : null}
             </div>
           </motion.div>
         ) : (
@@ -713,7 +721,7 @@ export function ContactForm({
                     value={timeframe}
                     onChange={setTimeframe}
                     placeholder="Choose a timeframe"
-                    options={contactTimeframes}
+                    options={timeframes}
                   />
                 </Field>
               )}

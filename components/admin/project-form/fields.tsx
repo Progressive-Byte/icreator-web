@@ -250,6 +250,34 @@ export function TagInput({
   );
 }
 
+/** One yes/no setting. */
+export function CheckField({
+  label,
+  checked,
+  onChange,
+  hint,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  hint?: ReactNode;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 text-[14px] text-white">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#0A8FE8]"
+      />
+      <span className="flex flex-col gap-0.5">
+        {label}
+        {hint ? <Hint>{hint}</Hint> : null}
+      </span>
+    </label>
+  );
+}
+
 export function CheckboxGroup({
   label,
   options,
@@ -346,6 +374,7 @@ export function PairList<T extends Record<string, string>>({
   onChange,
   keys,
   placeholders,
+  check,
   max,
   addLabel,
   widths = "sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
@@ -356,6 +385,8 @@ export function PairList<T extends Record<string, string>>({
   onChange: (items: T[]) => void;
   keys: [keyof T & string, keyof T & string];
   placeholders: [string, string];
+  /** Format check for the second field. */
+  check?: (value: string) => string | null;
   max: number;
   addLabel: string;
   widths?: string;
@@ -383,7 +414,15 @@ export function PairList<T extends Record<string, string>>({
                     }
                     placeholder={placeholders[k]}
                     label={`${label} ${index + 1} ${placeholders[k]}`}
-                    missing={!item[key].trim() && keys.some((other) => item[other].trim())}
+                    problem={
+                      !item[key].trim()
+                        ? keys.some((other) => item[other].trim())
+                          ? EMPTY
+                          : null
+                        : k === 1
+                          ? (check?.(item[key]) ?? null)
+                          : null
+                    }
                   />
                 ))}
               </div>
@@ -408,16 +447,16 @@ function PairInput({
   onChange,
   placeholder,
   label,
-  missing,
+  problem,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
   label: string;
-  missing: boolean;
+  problem: string | null;
 }) {
   const id = useId();
-  const error = useFieldError(id, missing ? EMPTY : null);
+  const error = useFieldError(id, problem);
   return (
     <div className="flex flex-col gap-1.5">
       <input
@@ -426,7 +465,7 @@ function PairInput({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        data-problem={missing ? "" : undefined}
+        data-problem={problem ? "" : undefined}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         className={adminInput}
@@ -506,6 +545,7 @@ export function ImageField({
   onChange,
   required,
   showAlt = true,
+  keepEdges,
   onUploadingChange,
   onError,
   previewClassName = "aspect-[16/9] w-40",
@@ -516,6 +556,8 @@ export function ImageField({
   onChange: (value: ProjectMedia) => void;
   required?: boolean;
   showAlt?: boolean;
+  /** For pictures with a transparent background, which uploads would otherwise crop. */
+  keepEdges?: boolean;
   previewClassName?: string;
 } & UploadState) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -545,7 +587,7 @@ export function ImageField({
     onUploadingChange(true);
 
     try {
-      const [image] = await uploadAdminImages([await prepareImage(file)]);
+      const [image] = await uploadAdminImages([await prepareImage(file)], { keepEdges });
       if (image) setSrc(image.url);
     } catch (failure) {
       const message = failure instanceof Error ? failure.message : "Upload failed.";
@@ -588,7 +630,7 @@ export function ImageField({
         >
           {value.src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={value.src} alt="" className="h-full w-full object-cover" />
+            <img src={value.src} alt="" className={cn("h-full w-full", keepEdges ? "object-contain" : "object-cover")} />
           ) : (
             <Upload size={18} strokeWidth={1.75} className="text-white/60" />
           )}

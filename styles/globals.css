@@ -482,6 +482,22 @@
   }
 }
 
+/* Photo service cards: a slow push in, in place of the floating object. */
+@keyframes cover-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@layer components {
+  .cover-drift {
+    animation: cover-drift 16s ease-in-out infinite alternate;
+  }
+}
+
 @keyframes hero-enter {
   from {
     opacity: 0;
@@ -642,6 +658,7 @@
   .hero-enter,
   .hero-drop,
   .float-soft,
+  .cover-drift,
   .btn-glow,
   .btn-glow::before,
   .dot-blink,

@@ -2,7 +2,9 @@ import type { FaqEntry, ServiceEntry, Situation, WorkModel } from "../../types/c
 
 export type { FaqEntry, ServiceEntry, ServiceTone, Situation, WorkModel } from "../../types/content";
 
-export const services: ServiceEntry[] = [
+type BundledService = Omit<ServiceEntry, "shortDescription" | "onHomepage" | "homepageLink">;
+
+export const services: BundledService[] = [
   {
     id: "brand-strategy-narrative",
     index: "01",
