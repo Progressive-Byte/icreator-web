@@ -93,18 +93,18 @@ export function DirectContact({
         </a>
 
         <div className="flex items-center gap-4">
-          <WeChatQr />
-          <div className="flex flex-col gap-1">
-            <p className="text-[16px] font-medium leading-[1.5] text-white">WeChat</p>
-            <p className="text-[14px] leading-[1.45] text-body">{wechatLabel}</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
           <WhatsAppQr />
           <div className="flex flex-col gap-1">
             <p className="text-[16px] font-medium leading-[1.5] text-white">WhatsApp</p>
             <p className="text-[14px] leading-[1.45] text-body">Scan to start a chat</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <WeChatQr />
+          <div className="flex flex-col gap-1">
+            <p className="text-[16px] font-medium leading-[1.5] text-white">WeChat</p>
+            <p className="text-[14px] leading-[1.45] text-body">{wechatLabel}</p>
           </div>
         </div>
       </div>

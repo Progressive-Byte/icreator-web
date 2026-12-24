@@ -1,11 +1,11 @@
 import { services } from "@/lib/content/services";
 
 export const contactIntents = [
-  "New project",
-  "Monthly plan",
-  "Co-creation",
-  "Launch or event",
-  "Media & press",
+  "Brand",
+  "Marketing",
+  "Video",
+  "Design",
+  "Exhibition",
 ] as const;
 
 export type ContactIntent = (typeof contactIntents)[number];
@@ -29,7 +29,6 @@ export const directChannels: { label: string; links: ContactLink[] }[] = [
     label: "Email",
     links: [
       { value: "iCreatorBrand@gmail.com", href: "mailto:iCreatorBrand@gmail.com" },
-      { value: "Winnie@dhmaster.com", href: "mailto:Winnie@dhmaster.com" },
     ],
   },
   {

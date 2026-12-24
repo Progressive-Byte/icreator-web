@@ -402,7 +402,7 @@ export function ContactForm({
   const t = themes[themeName];
   const reduceMotion = useReducedMotion();
   const nameRef = useRef<HTMLInputElement>(null);
-  const [pickedIntent, setIntent] = useState<string>(intents[0] ?? "New project");
+  const [pickedIntent, setIntent] = useState<string>(intents[0] ?? "");
   const intent: string = isConsult ? consultIntent : pickedIntent;
   const [service, setService] = useState(defaultService);
   const [timeframe, setTimeframe] = useState("");

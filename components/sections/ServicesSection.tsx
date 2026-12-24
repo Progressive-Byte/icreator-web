@@ -4,6 +4,9 @@ import { TextReveal } from "@/components/ui/TextReveal";
 import type { ServiceEntry } from "@/types";
 
 export function ServicesSection({ services }: { services: ServiceEntry[] }) {
+  // Content system keeps its own page but has no card on the homepage.
+  const cards = services.filter((service) => service.id !== "content-system");
+
   return (
     <section id="services" aria-label="Services" className="relative isolate">
       <div className="bg-sweep mx-auto w-shell rounded-[24px] pt-20 pb-24 sm:pt-28 lg:pt-[132px] lg:pb-32">
@@ -35,7 +38,7 @@ export function ServicesSection({ services }: { services: ServiceEntry[] }) {
         </div>
 
         <div className="mx-auto mt-8 w-full max-w-[1262px] px-4 sm:px-0 lg:mt-12 lg:px-10">
-          {services.map((service, index) => (
+          {cards.map((service, index) => (
             <ServiceShowcaseCard
               key={service.id}
               title={service.title}
@@ -43,6 +46,11 @@ export function ServicesSection({ services }: { services: ServiceEntry[] }) {
               chips={service.chips}
               tone={service.tone}
               index={index}
+              // Co-creation is the custom plan, so it leads to how we work instead of contact.
+              {...(service.id === "growth-co-creation" && {
+                href: "/how-we-work",
+                hoverLabel: "See how we work",
+              })}
             />
           ))}
         </div>

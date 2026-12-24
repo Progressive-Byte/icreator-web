@@ -42,6 +42,9 @@ type ServiceShowcaseCardProps = {
   chips: string[];
   tone: ServiceTone;
   index: number;
+  href?: string;
+  /** Text of the pill that follows the cursor. */
+  hoverLabel?: string;
   className?: string;
 };
 
@@ -51,6 +54,8 @@ export function ServiceShowcaseCard({
   chips,
   tone,
   index,
+  href = "/contact",
+  hoverLabel = "Get Free Consultation",
   className,
 }: ServiceShowcaseCardProps) {
   // true on the client only, so the portal target (document.body) exists.
@@ -118,7 +123,7 @@ export function ServiceShowcaseCard({
       transition={
         reduceMotion ? { duration: 0 } : { duration: 1, ease: EASE_FOOTER }
       }
-      href="/contact"
+      href={href}
       onPointerEnter={positionPill}
       onPointerMove={positionPill}
       onPointerLeave={() => setHovering(false)}
@@ -189,7 +194,7 @@ export function ServiceShowcaseCard({
                 hovering ? "scale-100 opacity-100" : "scale-50 opacity-0",
               )}
             >
-              <span className="relative z-10">Get Free Consultation</span>
+              <span className="relative z-10">{hoverLabel}</span>
               {hovering && <BorderBeam duration={3} />}
             </div>
           </div>,
