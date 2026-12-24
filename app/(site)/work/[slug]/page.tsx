@@ -46,15 +46,17 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   return (
     <>
       <CaseStudyHero project={project} />
-      <section aria-label="Project images" className="bg-white pt-6 pb-4 sm:pt-10 lg:pb-24">
-        {/* Figma: 1200px beside a 1392px hero (83.6% of the page), growing to the 1312px of the
-            About page hero image on large screens. */}
-        <ProjectGallery
-          images={project.gallery}
-          title={project.title}
-          className="mx-auto w-shell sm:px-8 lg:w-[83.62%] lg:max-w-[1312px] lg:px-0"
-        />
-      </section>
+      {project.gallery.length > 0 ? (
+        <section aria-label="Project images" className="bg-white pt-6 pb-4 sm:pt-10 lg:pb-24">
+          {/* Figma: 1200px beside a 1392px hero (83.6% of the page), growing to the 1312px of the
+              About page hero image on large screens. */}
+          <ProjectGallery
+            images={project.gallery}
+            title={project.title}
+            className="mx-auto w-shell sm:px-8 lg:w-[83.62%] lg:max-w-[1312px] lg:px-0"
+          />
+        </section>
+      ) : null}
     </>
   );
 }

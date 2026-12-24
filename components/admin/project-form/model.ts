@@ -139,7 +139,9 @@ export function validate(state: ProjectFormState): string | null {
   if (!state.title.trim()) return "Add the project name.";
   if (!state.summary.trim()) return "Add a summary.";
   if (!state.content.sector.trim()) return "Add the client type, e.g. “AI company”.";
-  if (state.content.gallery.length === 0) return "Add at least one image.";
+  if (state.content.gallery.length === 0 && !state.content.cover.src.trim()) {
+    return "Add at least one image.";
+  }
   return null;
 }
 

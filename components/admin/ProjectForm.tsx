@@ -163,8 +163,22 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
 
         <section aria-label="Images" className={cn(adminPanel, "p-5 sm:p-6")}>
           <h2 className="mb-4 text-[17px] font-medium text-white">Images</h2>
+          <div className="mb-6">
+            <ImageField
+              label="Cover image"
+              value={content.cover}
+              onChange={(value) => setContent("cover", value)}
+              showAlt={false}
+              previewClassName="aspect-[4/3] w-40"
+              hint="The picture on the Showcases page. Empty uses the first project page image."
+              {...uploadHandlers}
+            />
+          </div>
+          <p className="mb-3 text-[13px] font-medium text-mist">Project page images</p>
           <GalleryEditor
             items={content.gallery}
+            // A project can go without page images as long as its card has a cover.
+            required={!content.cover.src.trim()}
             onChange={(update) =>
               setForm((current) => ({
                 ...current,
@@ -181,15 +195,6 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
             <p className="text-[13px] text-white/60">
               All optional. Anything left empty is filled in for you.
             </p>
-            <ImageField
-              label="Cover image"
-              value={content.cover}
-              onChange={(value) => setContent("cover", value)}
-              showAlt={false}
-              previewClassName="aspect-[4/3] w-40"
-              hint="The picture on the Work page. Empty uses the first image."
-              {...uploadHandlers}
-            />
             <TagInput
               label="Labels on the cover"
               max={limits.imageTags}
