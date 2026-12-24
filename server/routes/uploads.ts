@@ -24,7 +24,8 @@ const upload = multer({
 
 export const uploadLimiter = rateLimit({
   windowMs: 60_000,
-  limit: 30,
+  // The gallery uploader sends one file per request, up to 60 for a project.
+  limit: 120,
   standardHeaders: "draft-8",
   legacyHeaders: false,
 });

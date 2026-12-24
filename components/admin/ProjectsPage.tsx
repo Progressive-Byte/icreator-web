@@ -1,281 +1,34 @@
 "use client";
 
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { PageHeader } from "@/components/admin/PageHeader";
-import { FeaturedBadge } from "@/components/admin/StatusBadge";
-import { adminInput, adminPanel, adminTableCell, adminTableHead } from "@/components/admin/styles";
-import { buttonStyles } from "@/components/ui/Button";
-import { deleteAdminProject, listAdminProjects } from "@/lib/api/admin";
-import { cn, formatDate } from "@/lib/utils";
-import type { Paginated, ProjectRecord } from "@/types";
+import { refreshProjects } from "@/app/admin/(panel)/projects/actions";
+import { RecordList } from "@/components/admin/RecordList";
+import { deleteAdminProject, listAdminProjects, updateAdminProject } from "@/lib/api/admin";
+import type { ProjectRecord } from "@/types";
 
 export function ProjectsPage() {
-  const [data, setData] = useState<Paginated<ProjectRecord> | null>(null);
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [page, setPage] = useState(1);
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const requestKey = `${debouncedQuery}\u0000${page}`;
-  const loading = loadedKey !== requestKey;
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(query);
-      setPage(1);
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  useEffect(() => {
-    let active = true;
-
-    listAdminProjects({ q: debouncedQuery, page, pageSize: 20 })
-      .then((result) => {
-        if (active) {
-          setData(result);
-          setError(null);
-        }
-      })
-      .catch((loadError: unknown) => {
-        if (active) {
-          setError(loadError instanceof Error ? loadError.message : "Could not load projects.");
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoadedKey(requestKey);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [debouncedQuery, page, requestKey]);
-
-  async function handleDelete(project: ProjectRecord) {
-    if (!window.confirm(`Delete "${project.title}"? This cannot be undone.`)) {
-      return;
-    }
-
-    setDeletingId(project._id);
-
-    try {
-      await deleteAdminProject(project._id);
-
-      if (data && data.items.length === 1 && page > 1) {
-        setPage((current) => current - 1);
-      } else {
-        setData((current) =>
-          current
-            ? {
-                ...current,
-                items: current.items.filter((item) => item._id !== project._id),
-                total: Math.max(current.total - 1, 0),
-              }
-            : current,
-        );
-      }
-    } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Could not delete the project.");
-    } finally {
-      setDeletingId(null);
-    }
-  }
-
-  const totalPages = data ? Math.max(Math.ceil(data.total / data.pageSize), 1) : 1;
-
   return (
-    <>
-      <PageHeader
-        title="Projects"
-        description="Create, edit and remove the projects stored in MongoDB."
-        action={
-          <Link
-            href="/admin/projects/new"
-            className={buttonStyles({
-              variant: "cta",
-              size: "md",
-              className: "h-10 gap-2 text-[13px]",
-            })}
-          >
-            <Plus size={16} strokeWidth={2} />
-            New project
-          </Link>
-        }
-      />
-
-      <div className="mb-4 flex items-center gap-3">
-        <div className="relative w-full max-w-sm">
-          <Search
-            size={16}
-            strokeWidth={1.75}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search projects…"
-            className={cn(adminInput, "pl-9")}
-            aria-label="Search projects"
-          />
-        </div>
-        {data ? <span className="text-[13px] text-white/40">{data.total} total</span> : null}
-      </div>
-
-      {error ? (
-        <p className="mb-4 rounded-lg border border-[#ff8a8a]/30 bg-[#ff8a8a]/10 px-4 py-3 text-[13px] text-[#ff8a8a]">
-          {error}
-        </p>
-      ) : null}
-
-      <div className={cn(adminPanel, "overflow-hidden")}>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse">
-            <thead>
-              <tr className="border-b border-white/[0.08]">
-                <th className={adminTableHead}>Project</th>
-                <th className={adminTableHead}>Order</th>
-                <th className={adminTableHead}>Status</th>
-                <th className={adminTableHead}>Updated</th>
-                <th className={cn(adminTableHead, "text-right")}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && !data ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-[13px] text-white/40">
-                    Loading projects…
-                  </td>
-                </tr>
-              ) : data && data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center">
-                    <p className="text-[13px] text-white/40">
-                      {query ? "No projects match that search." : "No projects yet."}
-                    </p>
-                    {!query ? (
-                      <Link
-                        href="/admin/projects/new"
-                        className={buttonStyles({
-                          variant: "cta",
-                          size: "md",
-                          className: "mt-4 h-10 text-[13px]",
-                        })}
-                      >
-                        Create your first project
-                      </Link>
-                    ) : null}
-                  </td>
-                </tr>
-              ) : (
-                data?.items.map((project) => (
-                  <tr
-                    key={project._id}
-                    className="border-b border-white/[0.06] last:border-0 hover:bg-white/[0.02]"
-                  >
-                    <td className={adminTableCell}>
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/10 bg-white/[0.04]">
-                          {project.coverImage ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={project.coverImage}
-                              alt=""
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <span className="text-[10px] uppercase tracking-wide text-white/30">
-                              None
-                            </span>
-                          )}
-                        </span>
-                        <span className="min-w-0">
-                          <Link
-                            href={`/admin/projects/${project._id}`}
-                            className="block truncate text-[14px] font-medium text-white hover:text-accent"
-                          >
-                            {project.title}
-                          </Link>
-                          <span className="mt-0.5 block truncate text-[12px] text-white/40">
-                            /{project.slug}
-                            {project.content?.sector ? ` · ${project.content.sector}` : ""}
-                            {project.content?.caseType ? ` · ${project.content.caseType}` : ""}
-                          </span>
-                        </span>
-                      </div>
-                    </td>
-                    <td className={cn(adminTableCell, "tabular-nums")}>{project.order}</td>
-                    <td className={adminTableCell}>
-                      <FeaturedBadge featured={project.featured} />
-                    </td>
-                    <td className={cn(adminTableCell, "text-[13px] text-white/50")}>
-                      {formatDate(project.updatedAt)}
-                    </td>
-                    <td className={cn(adminTableCell, "text-right")}>
-                      <div className="inline-flex items-center gap-1">
-                        <Link
-                          href={`/admin/projects/${project._id}`}
-                          className="rounded-md p-2 text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white"
-                          aria-label={`Edit ${project.title}`}
-                        >
-                          <Pencil size={16} strokeWidth={1.75} />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => void handleDelete(project)}
-                          disabled={deletingId === project._id}
-                          className="rounded-md p-2 text-white/50 transition-colors hover:bg-[#ff8a8a]/10 hover:text-[#ff8a8a] disabled:opacity-40"
-                          aria-label={`Delete ${project.title}`}
-                        >
-                          <Trash2 size={16} strokeWidth={1.75} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex flex-col gap-3 border-t border-white/[0.08] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-[12px] text-white/40">
-            {data ? `Page ${data.page} of ${totalPages}` : " "}
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPage((current) => Math.max(current - 1, 1))}
-              disabled={page <= 1 || loading}
-              className={buttonStyles({
-                variant: "secondary",
-                size: "md",
-                className: "h-9 px-4 text-[13px]",
-              })}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
-              disabled={page >= totalPages || loading}
-              className={buttonStyles({
-                variant: "secondary",
-                size: "md",
-                className: "h-9 px-4 text-[13px]",
-              })}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      </div>
-    </>
+    <RecordList<ProjectRecord>
+      title="Projects"
+      description="The projects on the Work page. Click one to edit it."
+      noun="project"
+      basePath="/admin/projects"
+      load={listAdminProjects}
+      remove={deleteAdminProject}
+      saveOrder={(id, order) => updateAdminProject(id, { order })}
+      refresh={refreshProjects}
+      thumb={(project) => (
+        <span className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-white/[0.06]">
+          {project.coverImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={project.coverImage} alt="" draggable={false} className="h-full w-full object-cover" />
+          ) : null}
+        </span>
+      )}
+      detail={(project) =>
+        [project.content?.sector, project.content?.caseType, project.featured ? "Featured" : ""]
+          .filter(Boolean)
+          .join(" · ")
+      }
+    />
   );
 }

@@ -1,7 +1,7 @@
 import { CenteredHero } from "@/components/sections/shared/CenteredHero";
-import { services } from "@/lib/content/services";
+import type { ServiceEntry } from "@/types";
 
-export function ServicesHero() {
+export function ServicesHero({ services }: { services: ServiceEntry[] }) {
   return (
     <CenteredHero
       ariaLabel="Services"

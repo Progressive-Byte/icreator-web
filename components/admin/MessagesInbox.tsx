@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { toast } from "@/components/admin/toast";
 import { adminInput, adminPanel } from "@/components/admin/styles";
 import { buttonStyles } from "@/components/ui/Button";
 import {
@@ -119,7 +120,7 @@ export function MessagesInbox() {
       })
       .catch((loadError: unknown) => {
         if (active) {
-          setError(loadError instanceof Error ? loadError.message : "Could not load the message.");
+          toast.error(loadError instanceof Error ? loadError.message : "Could not load the message.");
           setSelectedId(null);
         }
       });
@@ -167,7 +168,6 @@ export function MessagesInbox() {
 
   async function changeStatus(message: ContactMessage, next: MessageStatus) {
     setBusy(next);
-    setError(null);
 
     try {
       const updated = await updateMessageStatus(message._id, next);
@@ -182,7 +182,7 @@ export function MessagesInbox() {
       );
       setRefresh((current) => current + 1);
     } catch (statusError) {
-      setError(statusError instanceof Error ? statusError.message : "Could not update the message.");
+      toast.error(statusError instanceof Error ? statusError.message : "Could not update the message.");
     } finally {
       setBusy(null);
     }
@@ -194,7 +194,6 @@ export function MessagesInbox() {
     }
 
     setBusy("delete");
-    setError(null);
 
     try {
       await deleteAdminMessage(message._id);
@@ -207,7 +206,7 @@ export function MessagesInbox() {
 
       setRefresh((current) => current + 1);
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Could not delete the message.");
+      toast.error(deleteError instanceof Error ? deleteError.message : "Could not delete the message.");
     } finally {
       setBusy(null);
     }
@@ -227,7 +226,7 @@ export function MessagesInbox() {
     <>
       <PageHeader
         title="Messages"
-        description="Every enquiry submitted through the contact form, stored in MongoDB."
+        description="Enquiries sent from the contact form."
       />
 
       {error ? (
@@ -261,7 +260,7 @@ export function MessagesInbox() {
                   >
                     {tab.label}
                     {count !== null ? (
-                      <span className={cn("tabular-nums", active ? "text-ink/50" : "text-white/35")}>
+                      <span className={cn("tabular-nums", active ? "text-ink/50" : "text-white/60")}>
                         {count}
                       </span>
                     ) : null}
@@ -274,7 +273,7 @@ export function MessagesInbox() {
               <Search
                 size={15}
                 strokeWidth={1.75}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/60"
               />
               <input
                 type="search"
@@ -289,11 +288,11 @@ export function MessagesInbox() {
 
           <div className="min-h-[240px] flex-1 overflow-y-auto lg:max-h-[calc(100vh-320px)]">
             {loading && !data ? (
-              <p className="px-4 py-12 text-center text-[13px] text-white/40">Loading messages…</p>
+              <p className="px-4 py-12 text-center text-[13px] text-white/60">Loading messages…</p>
             ) : data && data.items.length === 0 ? (
               <div className="px-4 py-12 text-center">
                 <Mail size={22} strokeWidth={1.5} className="mx-auto text-white/25" />
-                <p className="mt-3 text-[13px] text-white/40">
+                <p className="mt-3 text-[13px] text-white/60">
                   {debouncedQuery
                     ? "No messages match that search."
                     : status === "all"
@@ -320,7 +319,7 @@ export function MessagesInbox() {
                           <span className="truncate text-[13px] font-medium text-white">
                             {message.name}
                           </span>
-                          <span className="shrink-0 text-[11px] text-white/35">
+                          <span className="shrink-0 text-[11px] text-white/60">
                             {formatDate(message.createdAt)}
                           </span>
                         </span>
@@ -330,7 +329,7 @@ export function MessagesInbox() {
                             <StatusBadge status="new" className="shrink-0" />
                           ) : null}
                         </span>
-                        <span className="line-clamp-1 text-[12px] text-white/35">
+                        <span className="line-clamp-1 text-[12px] text-white/60">
                           {message.message}
                         </span>
                       </button>
@@ -342,7 +341,7 @@ export function MessagesInbox() {
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] px-3 py-2.5">
-            <span className="text-[11px] text-white/35">
+            <span className="text-[11px] text-white/60">
               {data ? `${data.total} message${data.total === 1 ? "" : "s"}` : " "}
             </span>
             <div className="flex items-center gap-1.5">
@@ -358,7 +357,7 @@ export function MessagesInbox() {
               >
                 Prev
               </button>
-              <span className="px-1 text-[11px] tabular-nums text-white/40">
+              <span className="px-1 text-[11px] tabular-nums text-white/60">
                 {data ? `${data.page}/${totalPages}` : "–"}
               </span>
               <button
@@ -379,7 +378,7 @@ export function MessagesInbox() {
 
         <section className={cn(adminPanel, "min-h-[420px] p-5 sm:p-6")}>
           {detailLoading ? (
-            <div className="flex h-full min-h-[320px] items-center justify-center text-[13px] text-white/40">
+            <div className="flex h-full min-h-[320px] items-center justify-center text-[13px] text-white/60">
               Loading message…
             </div>
           ) : selected ? (
@@ -424,7 +423,7 @@ export function MessagesInbox() {
                   ) : null}
                 </div>
 
-                <p className="text-[12px] text-white/35">
+                <p className="text-[12px] text-white/60">
                   Received {new Date(selected.createdAt).toLocaleString()}
                 </p>
               </div>
@@ -437,13 +436,13 @@ export function MessagesInbox() {
                 <dl className="mt-6 grid gap-x-6 gap-y-2 text-[12px] sm:grid-cols-2">
                   {selected.timeframe ? (
                     <div className="flex justify-between gap-3 border-b border-white/[0.06] pb-2">
-                      <dt className="text-white/40">Timeframe</dt>
+                      <dt className="text-white/60">Timeframe</dt>
                       <dd className="text-white/70">{selected.timeframe}</dd>
                     </div>
                   ) : null}
                   {selected.company ? (
                     <div className="flex justify-between gap-3 border-b border-white/[0.06] pb-2">
-                      <dt className="text-white/40">Company</dt>
+                      <dt className="text-white/60">Company</dt>
                       <dd className="text-right text-white/70">{selected.company}</dd>
                     </div>
                   ) : null}
@@ -499,7 +498,7 @@ export function MessagesInbox() {
             <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
               <Mail size={26} strokeWidth={1.5} className="text-white/25" />
               <p className="mt-3 text-[14px] text-body">Select an enquiry to read it.</p>
-              <p className="mt-1 text-[12px] text-white/35">
+              <p className="mt-1 text-[12px] text-white/60">
                 New messages are marked as read when you open them.
               </p>
             </div>

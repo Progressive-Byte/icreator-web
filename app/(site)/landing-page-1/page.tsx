@@ -17,8 +17,7 @@ export const metadata = createMetadata({
 
 export default function LandingPageOne() {
   return (
-    // The Figma frames are set in Inter, like the other designed pages.
-    <div className="font-inter">
+    <div>
       <LandingOneHero />
       <LandingOneContact />
       {/* The footer mask (and its room below lg) comes from the site layout. */}

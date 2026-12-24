@@ -1,26 +1,6 @@
-import type { ImageCrop } from "@/lib/image-crop";
+import type { FaqEntry, ServiceEntry, Situation, WorkModel } from "../../types/content";
 
-export type ServiceTone = "blue" | "magenta" | "green" | "violet" | "orange" | "gold";
-
-export type ServiceEntry = {
-  id: string;
-  index: string;
-  title: string;
-  shortTitle: string;
-  exploreLabel: string;
-  description: string;
-  image: string;
-  /** Glass 3D object (1024², transparent PNG). */
-  art: string;
-  tone: ServiceTone;
-  chips: string[];
-  recent: {
-    project: string;
-    company: string;
-    thumb: string;
-    thumbCrop?: ImageCrop;
-  };
-};
+export type { FaqEntry, ServiceEntry, ServiceTone, Situation, WorkModel } from "../../types/content";
 
 export const services: ServiceEntry[] = [
   {
@@ -139,12 +119,6 @@ export const services: ServiceEntry[] = [
   },
 ];
 
-export type Situation = {
-  title: string;
-  description: string;
-  suggest: string[];
-};
-
 export const situations: Situation[] = [
   {
     title: "Launching a new product or model",
@@ -169,14 +143,6 @@ export const situations: Situation[] = [
   },
 ];
 
-export type WorkModel = {
-  index: string;
-  title: string;
-  description: string;
-  note: string;
-  core?: boolean;
-};
-
 export const workModels: WorkModel[] = [
   {
     index: "01",
@@ -200,11 +166,6 @@ export const workModels: WorkModel[] = [
     core: true,
   },
 ];
-
-export type FaqEntry = {
-  question: string;
-  answer: string;
-};
 
 export const faqs: FaqEntry[] = [
   {

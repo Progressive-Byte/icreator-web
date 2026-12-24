@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
 import type { Project } from "@/types";
@@ -10,9 +9,10 @@ type CaseStudyHeroProps = {
 
 export function CaseStudyHero({ project }: CaseStudyHeroProps) {
   return (
-    <section className="relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] bg-hero-sweep px-4 pt-32 pb-4 sm:mt-7 sm:px-8 sm:pt-40 sm:pb-8 lg:mt-6 lg:px-10 lg:pt-[168px] lg:pb-10">
-      <div className="mx-auto flex w-full max-w-[1312px] flex-col gap-10 lg:gap-16">
-        <div className="px-2 sm:px-4 lg:px-8">
+    <section className="relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] bg-hero-sweep px-4 pt-32 pb-24 sm:mt-7 sm:px-8 sm:pt-40 lg:mt-6 lg:min-h-[500px] lg:px-0 lg:pt-[168px] lg:pb-10">
+      {/* Figma: 1248px of a 1392px hero, 1.04 times the width of the images below it. */}
+      <div className="mx-auto w-full lg:w-[89.66%] lg:max-w-[1364px]">
+        <div className="px-2 sm:px-4 lg:px-0">
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(0,400px)] lg:items-end lg:justify-between">
             <div>
               <Reveal offset={30}>
@@ -47,8 +47,9 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
                 stagger={0.01}
                 segments={[
                   { text: project.heroTitle },
-                  { text: "", break: true },
-                  { text: project.heroAccent, accent: true },
+                  ...(project.heroAccent
+                    ? [{ text: "", break: true }, { text: project.heroAccent, accent: true }]
+                    : []),
                 ]}
                 className="mt-6 text-[2.75rem] font-normal leading-none tracking-[-0.04em] text-white sm:text-[3.75rem] lg:text-[4.5rem]"
               />
@@ -75,25 +76,6 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
             </Reveal>
           </div>
         </div>
-
-        <Reveal offset={80} blur delay={0.15} amount={0.15}>
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] bg-navy-deep sm:aspect-[16/9] lg:aspect-[1312/660]">
-            {project.cover.src ? (
-              <FigmaImage
-                src={project.cover.src}
-                alt={project.cover.alt}
-                crop={project.cover.crop}
-                priority
-                sizes="(min-width: 1440px) 1312px, 92vw"
-              />
-            ) : (
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(135deg,#020C13_0%,#1B4D7D_100%)]"
-              />
-            )}
-          </div>
-        </Reveal>
       </div>
     </section>
   );

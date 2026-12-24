@@ -162,7 +162,7 @@ function SelectField({
   name: string;
   value: string;
   placeholder: string;
-  options: string[];
+  options: readonly string[];
   onChange: (value: string) => void;
   required?: boolean;
 }) {
@@ -379,6 +379,8 @@ type ContactFormProps = {
   theme?: ContactFormTheme;
   /** Options of the "What is this about?" picker. */
   intents?: readonly string[];
+  /** Options of the "Service" selector; defaults to the shared static list. */
+  serviceOptions?: readonly string[];
   /** Visible form heading; the light form has none. */
   title?: string | null;
 };
@@ -391,6 +393,7 @@ export function ContactForm({
   className,
   theme: themeName = "dark",
   intents = contactIntents,
+  serviceOptions = contactServiceOptions,
   title = "Tell us about your project",
 }: ContactFormProps = {}) {
   const id = useId();
@@ -399,7 +402,7 @@ export function ContactForm({
   const t = themes[themeName];
   const reduceMotion = useReducedMotion();
   const nameRef = useRef<HTMLInputElement>(null);
-  const [pickedIntent, setIntent] = useState<string>(intents[0] ?? "New project");
+  const [pickedIntent, setIntent] = useState<string>(intents[0] ?? "");
   const intent: string = isConsult ? consultIntent : pickedIntent;
   const [service, setService] = useState(defaultService);
   const [timeframe, setTimeframe] = useState("");
@@ -697,7 +700,7 @@ export function ContactForm({
                     }
                   }}
                   placeholder="Choose a service"
-                  options={contactServiceOptions}
+                  options={serviceOptions}
                   required
                 />
               </Field>

@@ -1,8 +1,17 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Crop, Plus, Upload, X } from "lucide-react";
-import { useId, useRef, useState, type ReactNode } from "react";
-import { adminInput, adminLabel, adminPanel, adminTextarea } from "@/components/admin/styles";
+import { Plus, Upload, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
+import {
+  checkFile,
+  EMPTY,
+  FieldError,
+  useFieldError,
+} from "@/components/admin/editor/field-errors";
+import { RowActions } from "@/components/admin/editor/RowActions";
+import { acceptedImageTypes, prepareImage } from "@/components/admin/project-form/prepare-image";
+import { adminInput, adminLabel, adminTextarea } from "@/components/admin/styles";
 import { buttonStyles } from "@/components/ui/Button";
 import { uploadAdminImages } from "@/lib/api/admin";
 import { cn } from "@/lib/utils";
@@ -12,32 +21,12 @@ import type { ProjectMedia } from "@/types";
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 
-export function Section({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string;
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className={cn(adminPanel, "scroll-mt-24 p-5 sm:p-6")}>
-      <h2 className="text-[15px] font-medium text-white">{title}</h2>
-      {description ? <p className="mt-1 text-[13px] text-white/45">{description}</p> : null}
-      <div className="mt-5 flex flex-col gap-5">{children}</div>
-    </section>
-  );
-}
-
 export function Row({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2">{children}</div>;
 }
 
 export function Hint({ children }: { children: ReactNode }) {
-  return <span className="text-[12px] font-normal text-white/40">{children}</span>;
+  return <span className="text-[12px] font-normal leading-[1.45] text-white/60">{children}</span>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -53,10 +42,14 @@ type TextProps = {
   maxLength?: number;
   required?: boolean;
   counter?: boolean;
+  /** Returns what is wrong with a filled-in value, or null. */
+  check?: (value: string) => string | null;
 };
 
-export function TextField({ label, value, onChange, hint, placeholder, maxLength, required }: TextProps) {
+export function TextField({ label, value, onChange, hint, placeholder, maxLength, required, check }: TextProps) {
   const id = useId();
+  const problem = required && !value.trim() ? EMPTY : (check?.(value) ?? null);
+  const error = useFieldError(id, problem);
   return (
     <label className={adminLabel} htmlFor={id}>
       <span>
@@ -70,8 +63,12 @@ export function TextField({ label, value, onChange, hint, placeholder, maxLength
         placeholder={placeholder}
         maxLength={maxLength}
         required={required}
+        data-problem={problem ? "" : undefined}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={adminInput}
       />
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
       {hint ? <Hint>{hint}</Hint> : null}
     </label>
   );
@@ -89,6 +86,8 @@ export function TextArea({
   rows = 4,
 }: TextProps & { rows?: number }) {
   const id = useId();
+  const problem = required && !value.trim() ? EMPTY : null;
+  const error = useFieldError(id, problem);
   return (
     <label className={adminLabel} htmlFor={id}>
       <span>
@@ -103,12 +102,16 @@ export function TextArea({
         maxLength={maxLength}
         required={required}
         rows={rows}
+        data-problem={problem ? "" : undefined}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={adminTextarea}
       />
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
       <span className="flex items-start justify-between gap-3">
         {hint ? <Hint>{hint}</Hint> : <span />}
         {counter && maxLength ? (
-          <span className="shrink-0 text-[12px] font-normal tabular-nums text-white/40">
+          <span className="shrink-0 text-[12px] font-normal tabular-nums text-white/55">
             {value.length}/{maxLength}
           </span>
         ) : null}
@@ -133,6 +136,8 @@ export function SelectField({
   required?: boolean;
 }) {
   const id = useId();
+  const problem = required && !value.trim() ? "Choose an option." : null;
+  const error = useFieldError(id, problem);
   return (
     <label className={adminLabel} htmlFor={id}>
       <span>
@@ -143,6 +148,9 @@ export function SelectField({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        data-problem={problem ? "" : undefined}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={cn(adminInput, "cursor-pointer [&>option]:bg-navy")}
       >
         {options.map((option) => {
@@ -154,6 +162,7 @@ export function SelectField({
           );
         })}
       </select>
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
       {hint ? <Hint>{hint}</Hint> : null}
     </label>
   );
@@ -233,7 +242,7 @@ export function TagInput({
       </div>
       <span className="flex justify-between gap-3">
         {hint ? <Hint>{hint}</Hint> : <span />}
-        <span className="text-[12px] font-normal tabular-nums text-white/40">
+        <span className="text-[12px] font-normal tabular-nums text-white/55">
           {value.length}/{max}
         </span>
       </span>
@@ -256,6 +265,9 @@ export function CheckboxGroup({
   hint?: ReactNode;
   required?: boolean;
 }) {
+  const id = useId();
+  const problem = required && value.length === 0 ? "Pick at least one." : null;
+  const error = useFieldError(id, problem);
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-[13px] font-medium text-mist">
@@ -263,7 +275,7 @@ export function CheckboxGroup({
         {required ? <span className="text-accent"> *</span> : null}
       </legend>
       <div className="flex flex-wrap gap-2">
-        {options.map((option) => {
+        {options.map((option, index) => {
           const checked = value.includes(option);
           return (
             <label
@@ -278,6 +290,8 @@ export function CheckboxGroup({
               <input
                 type="checkbox"
                 checked={checked}
+                id={index === 0 ? id : undefined}
+                data-problem={index === 0 && problem ? "" : undefined}
                 onChange={(event) =>
                   onChange(
                     event.target.checked
@@ -293,6 +307,7 @@ export function CheckboxGroup({
           );
         })}
       </div>
+      {error ? <FieldError>{error}</FieldError> : null}
       {hint ? <Hint>{hint}</Hint> : null}
     </fieldset>
   );
@@ -302,48 +317,20 @@ export function CheckboxGroup({
 /* Repeatable rows                                                     */
 /* ------------------------------------------------------------------ */
 
-function move<T>(items: T[], from: number, to: number) {
+export function move<T>(items: T[], from: number, to: number) {
   const next = [...items];
   const [item] = next.splice(from, 1);
   next.splice(to, 0, item);
   return next;
 }
 
-function RowActions({
-  index,
-  count,
-  onMove,
-  onRemove,
-}: {
-  index: number;
-  count: number;
-  onMove: (to: number) => void;
-  onRemove: () => void;
-}) {
-  const button =
-    "rounded-md p-1.5 text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white disabled:pointer-events-none disabled:opacity-25";
-  return (
-    <div className="flex shrink-0 items-center">
-      <button type="button" className={button} disabled={index === 0} onClick={() => onMove(index - 1)} aria-label="Move up">
-        <ArrowUp size={14} strokeWidth={1.75} />
-      </button>
-      <button type="button" className={button} disabled={index === count - 1} onClick={() => onMove(index + 1)} aria-label="Move down">
-        <ArrowDown size={14} strokeWidth={1.75} />
-      </button>
-      <button type="button" className={cn(button, "hover:text-[#ff8a8a]")} onClick={onRemove} aria-label="Remove">
-        <X size={14} strokeWidth={2} />
-      </button>
-    </div>
-  );
-}
-
-function AddButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
+export function AddButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 self-start rounded-md px-2 py-1.5 text-[13px] font-medium text-accent transition-colors hover:bg-white/[0.05] disabled:pointer-events-none disabled:text-white/30"
+      className="inline-flex h-10 items-center gap-1.5 self-start rounded-lg border border-white/15 px-3.5 text-[13px] font-medium text-white transition-colors hover:border-white/35 hover:bg-white/[0.05] disabled:pointer-events-none disabled:text-white/30"
     >
       <Plus size={14} strokeWidth={2} />
       {label}
@@ -378,7 +365,7 @@ export function PairList<T extends Record<string, string>>({
     <div className="flex flex-col gap-2">
       <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
         {label}
-        <span className="text-[12px] font-normal tabular-nums text-white/40">
+        <span className="text-[12px] font-normal tabular-nums text-white/55">
           {items.length}/{max}
         </span>
       </span>
@@ -388,15 +375,15 @@ export function PairList<T extends Record<string, string>>({
             <li key={index} className="flex items-center gap-2">
               <div className={cn("grid flex-1 gap-2", widths)}>
                 {keys.map((key, k) => (
-                  <input
+                  <PairInput
                     key={key}
                     value={item[key]}
-                    onChange={(event) =>
-                      onChange(items.map((row, i) => (i === index ? { ...row, [key]: event.target.value } : row)))
+                    onChange={(value) =>
+                      onChange(items.map((row, i) => (i === index ? { ...row, [key]: value } : row)))
                     }
                     placeholder={placeholders[k]}
-                    aria-label={`${label} ${index + 1} ${placeholders[k]}`}
-                    className={adminInput}
+                    label={`${label} ${index + 1} ${placeholders[k]}`}
+                    missing={!item[key].trim() && keys.some((other) => item[other].trim())}
                   />
                 ))}
               </div>
@@ -412,6 +399,39 @@ export function PairList<T extends Record<string, string>>({
       ) : null}
       <AddButton label={addLabel} disabled={items.length >= max} onClick={() => onChange([...items, blank])} />
       {hint ? <Hint>{hint}</Hint> : null}
+    </div>
+  );
+}
+
+function PairInput({
+  value,
+  onChange,
+  placeholder,
+  label,
+  missing,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  label: string;
+  missing: boolean;
+}) {
+  const id = useId();
+  const error = useFieldError(id, missing ? EMPTY : null);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <input
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        data-problem={missing ? "" : undefined}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={adminInput}
+      />
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
     </div>
   );
 }
@@ -438,7 +458,7 @@ export function StringList({
     <div className="flex flex-col gap-2">
       <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
         {label}
-        <span className="text-[12px] font-normal tabular-nums text-white/40">
+        <span className="text-[12px] font-normal tabular-nums text-white/55">
           {items.length}/{max}
         </span>
       </span>
@@ -478,16 +498,14 @@ export function StringList({
 
 type UploadState = { onUploadingChange: (busy: boolean) => void; onError: (message: string) => void };
 
-/**
- * One image: preview, URL, upload to Cloudinary and alt text. Seeded images carry a crop taken
- * from the Figma design; it is kept while the image is unchanged and dropped when it is replaced.
- */
+/** One image: picture, upload and description. Pasting a link is possible but folded away. */
 export function ImageField({
   label,
   hint,
   value,
   onChange,
   required,
+  showAlt = true,
   onUploadingChange,
   onError,
   previewClassName = "aspect-[16/9] w-40",
@@ -497,27 +515,42 @@ export function ImageField({
   value: ProjectMedia;
   onChange: (value: ProjectMedia) => void;
   required?: boolean;
+  showAlt?: boolean;
   previewClassName?: string;
 } & UploadState) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  const urlId = useId();
+  const [showLink, setShowLink] = useState(false);
   const altId = useId();
+  const id = useId();
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const problem = required && !value.src.trim() ? "Add an image." : checkFile(value.src);
+  const flagged = useFieldError(id, problem);
+  const error = uploadError ?? flagged;
+  const latest = useRef(value);
 
-  const setSrc = (src: string) => onChange({ src, alt: value.alt });
+  useEffect(() => {
+    latest.current = value;
+  }, [value]);
+
+  // Seeded images carry a crop from the design; it only fits the image it was made for.
+  const setSrc = (src: string) => onChange({ src, alt: latest.current.alt });
 
   async function upload(files: FileList | null) {
     const file = files?.[0];
     if (!file) return;
 
+    setUploadError(null);
     setUploading(true);
     onUploadingChange(true);
 
     try {
-      const [image] = await uploadAdminImages([file]);
+      const [image] = await uploadAdminImages([await prepareImage(file)]);
       if (image) setSrc(image.url);
-    } catch (error) {
-      onError(error instanceof Error ? error.message : "Upload failed.");
+    } catch (failure) {
+      const message = failure instanceof Error ? failure.message : "Upload failed.";
+      setUploadError(message);
+      onError(message);
     } finally {
       setUploading(false);
       onUploadingChange(false);
@@ -525,16 +558,31 @@ export function ImageField({
     }
   }
 
+  const textButton =
+    "text-[13px] font-medium text-white/60 underline-offset-2 transition-colors hover:text-white hover:underline";
+
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[13px] font-medium text-mist">
         {label}
         {required ? <span className="text-accent"> *</span> : null}
       </span>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <span
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+          id={id}
+          data-problem={problem ? "" : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          aria-label={`${value.src ? "Replace" : "Upload"} ${label}`}
           className={cn(
-            "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.04]",
+            "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white/[0.04] transition-colors hover:border-accent focus-visible:border-accent",
+            error
+              ? "border-[#ff8a8a]"
+              : value.src
+                ? "border-white/10"
+                : "border-dashed border-white/30",
             previewClassName,
           )}
         >
@@ -542,67 +590,77 @@ export function ImageField({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value.src} alt="" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-[11px] uppercase tracking-wide text-white/30">No image</span>
+            <Upload size={18} strokeWidth={1.75} className="text-white/60" />
           )}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <input
-            id={urlId}
-            value={value.src}
-            onChange={(event) => setSrc(event.target.value)}
-            className={adminInput}
-            placeholder="https://res.cloudinary.com/… or /images/…"
-            aria-label={`${label} URL`}
-          />
-          <input
-            id={altId}
-            value={value.alt}
-            onChange={(event) => onChange({ ...value, alt: event.target.value })}
-            className={adminInput}
-            maxLength={300}
-            placeholder="Alt text: what the image shows"
-            aria-label={`${label} alt text`}
-          />
-          <div className="flex flex-wrap items-center gap-2">
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className={buttonStyles({ variant: "secondary", size: "md", className: "h-9 gap-2 px-3 text-[12px]" })}
+              className={buttonStyles({ variant: "secondary", size: "md", className: "h-9 gap-2 px-3.5 text-[13px]" })}
             >
               <Upload size={14} strokeWidth={1.75} />
-              {uploading ? "Uploading…" : value.src ? "Replace" : "Upload"}
+              {uploading ? "Uploading…" : value.src ? "Replace" : "Upload image"}
             </button>
             {value.src ? (
               <button
                 type="button"
                 onClick={() => onChange({ src: "", alt: "" })}
-                className="text-[12px] font-medium text-white/45 transition-colors hover:text-[#ff8a8a]"
+                className={cn(textButton, "hover:text-[#ff8a8a]")}
               >
                 Remove
               </button>
             ) : null}
             {value.crop ? (
-              <span className="inline-flex items-center gap-1.5 text-[12px] text-white/45">
-                <Crop size={12} strokeWidth={1.75} />
-                Framed as in the design
-                <button
-                  type="button"
-                  onClick={() => onChange({ src: value.src, alt: value.alt })}
-                  className="font-medium text-white/60 underline-offset-2 hover:text-white hover:underline"
-                >
-                  Use full image
-                </button>
-              </span>
+              <button
+                type="button"
+                onClick={() => onChange({ src: value.src, alt: value.alt })}
+                className={textButton}
+              >
+                Undo design crop
+              </button>
             ) : null}
+            <button
+              type="button"
+              aria-expanded={showLink}
+              onClick={() => setShowLink((open) => !open)}
+              className={textButton}
+            >
+              Use a link
+            </button>
           </div>
+          {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
+          {showLink ? (
+            <input
+              value={value.src}
+              onChange={(event) => setSrc(event.target.value)}
+              className={adminInput}
+              placeholder="https://res.cloudinary.com/…"
+              aria-label={`${label} link`}
+            />
+          ) : null}
+          {showAlt && value.src ? (
+            <label className={adminLabel} htmlFor={altId}>
+              Describe the image
+              <input
+                id={altId}
+                value={value.alt}
+                onChange={(event) => onChange({ ...value, alt: event.target.value })}
+                className={adminInput}
+                maxLength={300}
+                placeholder="What it shows, for screen readers and search"
+              />
+            </label>
+          ) : null}
           {hint ? <Hint>{hint}</Hint> : null}
         </div>
         <input
           ref={fileRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
-          className="sr-only"
+          accept={acceptedImageTypes.join(",")}
+          className="hidden"
           onChange={(event) => void upload(event.target.files)}
         />
       </div>
@@ -610,7 +668,7 @@ export function ImageField({
   );
 }
 
-/** Up to `max` images for a case-study media row. */
+/** An ordered set of images, added several at a time. */
 export function MediaList({
   label,
   hint,
@@ -626,40 +684,82 @@ export function MediaList({
   onChange: (items: ProjectMedia[]) => void;
   max: number;
 } & UploadState) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const latest = useRef(items);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    latest.current = items;
+  }, [items]);
+
+  async function add(list: FileList | null) {
+    const files = Array.from(list ?? []).slice(0, max - items.length);
+    if (fileRef.current) fileRef.current.value = "";
+    if (files.length === 0) return;
+
+    setUploadError(null);
+    setUploading(true);
+    onUploadingChange(true);
+    try {
+      // One request each: together they could exceed the host's request size limit.
+      for (const file of files) {
+        const [image] = await uploadAdminImages([await prepareImage(file)]);
+        if (image) {
+          latest.current = [...latest.current, { src: image.url, alt: "" }];
+          onChange(latest.current);
+        }
+      }
+    } catch (failure) {
+      const message = failure instanceof Error ? failure.message : "Upload failed.";
+      setUploadError(message);
+      onError(message);
+    } finally {
+      setUploading(false);
+      onUploadingChange(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col gap-3">
-      <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
-        {label}
-        <span className="text-[12px] font-normal tabular-nums text-white/40">
-          {items.length}/{max}
-        </span>
-      </span>
+    <div className="flex flex-col gap-2">
+      <CountHeader label={label} count={items.length} max={max} />
+      {hint ? <Hint>{hint}</Hint> : null}
       {items.map((item, index) => (
-        <div key={index} className="flex items-start gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
-          <div className="min-w-0 flex-1">
-            <ImageField
-              label={`Image ${index + 1}`}
-              value={item}
-              onChange={(next) => onChange(items.map((row, i) => (i === index ? next : row)))}
-              onUploadingChange={onUploadingChange}
-              onError={onError}
-              previewClassName="aspect-[4/3] w-32"
-            />
-          </div>
-          <RowActions
-            index={index}
-            count={items.length}
-            onMove={(to) => onChange(move(items, index, to))}
-            onRemove={() => onChange(items.filter((_, i) => i !== index))}
+        <ListCard
+          key={index}
+          label={`Image ${index + 1}`}
+          title={item.alt.trim() || (item.src ? `Image ${index + 1}` : "")}
+          thumb={item.src}
+          index={index}
+          count={items.length}
+          onMove={(to) => onChange(move(items, index, to))}
+          onRemove={() => onChange(items.filter((_, i) => i !== index))}
+        >
+          <ImageField
+            label="Image"
+            value={item}
+            onChange={(next) => onChange(latest.current.map((row, i) => (i === index ? next : row)))}
+            onUploadingChange={onUploadingChange}
+            onError={onError}
+            previewClassName="aspect-[4/3] w-40"
           />
-        </div>
+        </ListCard>
       ))}
       <AddButton
-        label="Add image"
-        disabled={items.length >= max}
-        onClick={() => onChange([...items, { src: "", alt: "" }])}
+        label={uploading ? "Uploading…" : "Add images"}
+        disabled={uploading || items.length >= max}
+        onClick={() => fileRef.current?.click()}
       />
-      {hint ? <Hint>{hint}</Hint> : null}
+      {uploadError ? <FieldError>{uploadError}</FieldError> : null}
+      <input
+        ref={fileRef}
+        type="file"
+        multiple
+        accept={acceptedImageTypes.join(",")}
+        className="hidden"
+        aria-label={`Add to ${label}`}
+        onChange={(event) => void add(event.target.files)}
+      />
     </div>
   );
 }

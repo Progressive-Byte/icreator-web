@@ -1,22 +1,26 @@
+import Image from "next/image";
 import { Star } from "lucide-react";
-import type { ReactNode } from "react";
 import { BorderBeam } from "@/components/ui/BorderBeam";
 import { cn } from "@/lib/utils";
-
-export type Review = {
-  /** Wrap the key phrases in <strong>: they render in white, the rest in muted grey. */
-  quote: ReactNode;
-  name: string;
-  role: string;
-  avatar: [string, string];
-};
+import type { HomepageReview } from "@/types";
 
 type ReviewCardProps = {
-  review: Review;
+  review: HomepageReview;
   /** Offsets the border light so neighbouring cards are not in step. */
   index?: number;
   className?: string;
 };
+
+export const reviewAvatarPalette: Array<[string, string]> = [
+  ["#3A5E7E", "#9DB4C8"],
+  ["#2E5A52", "#9DC8BC"],
+  ["#5E4B3A", "#C8B49D"],
+  ["#6E3A55", "#C89DB4"],
+  ["#3A3E7E", "#A59DC8"],
+  ["#4A4A4A", "#BDBDBD"],
+  ["#1F4E6E", "#8FC1E0"],
+  ["#5A3A7E", "#B49DC8"],
+];
 
 /** Thin blue line used on the top and bottom edge of each card. */
 function Highlighter({ className }: { className?: string }) {
@@ -31,9 +35,11 @@ function Highlighter({ className }: { className?: string }) {
   );
 }
 
-function initials(name: string) {
+export function reviewInitials(name: string) {
   return name
-    .split(" ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
     .map((part) => part[0])
     .slice(0, 2)
     .join("")
@@ -41,7 +47,8 @@ function initials(name: string) {
 }
 
 export function ReviewCard({ review, index = 0, className }: ReviewCardProps) {
-  const { quote, name, role, avatar } = review;
+  const { quote, name, role, rating, image } = review;
+  const [from, to] = reviewAvatarPalette[index % reviewAvatarPalette.length];
 
   return (
     <article
@@ -54,30 +61,43 @@ export function ReviewCard({ review, index = 0, className }: ReviewCardProps) {
       <Highlighter className="edge-drift top-[-1px]" />
 
       <div className="flex flex-col gap-6">
-        <div className="flex gap-[6px]" role="img" aria-label="5 out of 5 stars">
+        <div className="flex gap-[6px]" role="img" aria-label={`${rating} out of 5 stars`}>
           {Array.from({ length: 5 }).map((_, star) => (
             <Star
               key={star}
               aria-hidden
               strokeWidth={0}
-              className="size-[19px] fill-[#FFC83D] text-[#FFC83D]"
+              className={cn(
+                "size-[19px]",
+                star < rating ? "fill-[#FFC83D] text-[#FFC83D]" : "fill-white/15 text-white/15",
+              )}
             />
           ))}
         </div>
 
-        <p className="text-[16px] font-light leading-[1.4] text-[#b5bbbf] sm:text-[18px] [&_strong]:font-light [&_strong]:text-white">
+        <p className="whitespace-pre-line text-[16px] font-light leading-[1.4] text-[#b5bbbf] sm:text-[18px]">
           {quote}
         </p>
       </div>
 
       <div className="flex items-center gap-[18px]">
-        <span
-          aria-hidden
-          className="flex size-[55px] shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white/90"
-          style={{ backgroundImage: `linear-gradient(135deg, ${avatar[0]}, ${avatar[1]})` }}
-        >
-          {initials(name)}
-        </span>
+        {image?.src ? (
+          <Image
+            src={image.src}
+            alt={image.alt || name}
+            width={55}
+            height={55}
+            className="size-[55px] shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className="flex size-[55px] shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white/90"
+            style={{ backgroundImage: `linear-gradient(135deg, ${from}, ${to})` }}
+          >
+            {reviewInitials(name)}
+          </span>
+        )}
         <p className="text-[14px] font-medium leading-[1.4] text-white">
           {name}
           <br />

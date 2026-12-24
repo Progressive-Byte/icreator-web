@@ -39,8 +39,13 @@ export async function SiteFooter() {
   const year = await getCopyrightYear();
 
   return (
-    <footer className="relative isolate overflow-hidden bg-navy">
-      <FooterGradient className="pointer-events-none absolute inset-0 h-full w-full" />
+    <footer className="relative isolate overflow-hidden bg-[linear-gradient(#fff_2px,var(--color-navy)_2px)]">
+      {/* The white 2px above stops navy showing as a hairline when the seam lands mid-pixel. */}
+      {/* The wave stays behind the mask and logo: it is solid navy before the heading starts,
+          so the light text below never lands on white. Heights follow the padding below. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[250px] sm:h-[278px] lg:h-[520px]">
+        <FooterGradient maxDrift={0.25} />
+      </div>
 
       <div className="relative z-10 mx-auto flex w-[90%] max-w-[1400px] flex-col pt-32 pb-8 lg:pt-80">
         <Reveal offset={150} duration={1} ease={EASE_FOOTER} className="flex justify-center">

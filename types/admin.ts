@@ -1,4 +1,15 @@
-import type { ContactMessage, MessageStatus, ProjectContent } from "./content";
+import type {
+  AboutContent,
+  ContactMessage,
+  HomepageContent,
+  HowWeWorkContent,
+  MessageStatus,
+  PrefooterContent,
+  ProjectContent,
+  ServiceDetailContent,
+  ServiceRecent,
+  ServiceTone,
+} from "./content";
 
 export type AdminUser = {
   _id: string;
@@ -49,6 +60,55 @@ export type AdminProjectFilters = {
   q?: string;
   page?: number;
   pageSize?: number;
+};
+
+export type HomepageRecord = {
+  content: HomepageContent;
+  updatedAt: string | null;
+};
+
+export type HomepageInput = HomepageContent;
+
+export type HowWeWorkRecord = {
+  content: HowWeWorkContent;
+  updatedAt: string | null;
+};
+
+export type HowWeWorkInput = HowWeWorkContent;
+
+export type AboutRecord = {
+  content: AboutContent;
+  updatedAt: string | null;
+};
+
+export type AboutInput = AboutContent;
+
+export type PrefooterRecord = {
+  content: PrefooterContent;
+  updatedAt: string | null;
+};
+
+export type PrefooterInput = PrefooterContent;
+
+export type AdminServiceFilters = {
+  q?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type ServiceInput = {
+  slug?: string;
+  order?: number;
+  title: string;
+  shortTitle: string;
+  exploreLabel: string;
+  description: string;
+  art: string;
+  cardImage?: string;
+  tone: ServiceTone;
+  chips: string[];
+  recent: ServiceRecent;
+  content: ServiceDetailContent;
 };
 
 export type AdminStats = {

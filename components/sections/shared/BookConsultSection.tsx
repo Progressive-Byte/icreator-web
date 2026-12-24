@@ -12,6 +12,7 @@ type BookConsultSectionProps = {
   copy: string;
   /** Service pre-selected in the form ("Not sure yet" when left out). */
   service?: string;
+  serviceOptions?: readonly string[];
   submitLabel?: string;
   /** Desktop width of the intro column and gap before the form (Figma layout). */
   introWidth?: number;
@@ -23,6 +24,7 @@ export function BookConsultSection({
   title,
   copy,
   service = "Not sure yet",
+  serviceOptions,
   submitLabel = "Book a call",
   introWidth,
   gap,
@@ -100,6 +102,7 @@ export function BookConsultSection({
             <ContactForm
               variant="consult"
               defaultService={service}
+              serviceOptions={serviceOptions}
               submitLabel={submitLabel}
               className="border-white/[0.12] bg-transparent backdrop-blur-none hover:border-white/[0.18]"
             />

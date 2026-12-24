@@ -12,6 +12,7 @@
     "start:server": "node dist/server/index.js",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:projects": "tsx scripts/seed-projects.ts",
+    "db:seed:services": "tsx scripts/seed-services.ts",
     "snapshot:projects": "tsx --env-file-if-exists=.env scripts/snapshot-projects.ts",
     "db:copy": "tsx --env-file-if-exists=.env scripts/copy-db.ts",
     "admin:create": "tsx scripts/create-admin.ts",

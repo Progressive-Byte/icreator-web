@@ -28,7 +28,6 @@ async function fetchData<T>(url: string): Promise<T> {
 
 async function main() {
   const list = await fetchData<Project[]>(`${apiUrl}/projects?limit=100`);
-  if (list.length === 0) throw new Error("The API returned no projects; keeping the current fallback.");
 
   // Fetch each project on its own as well, so the snapshot holds exactly what detail pages get.
   const projects: Project[] = [];
