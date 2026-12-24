@@ -1,7 +1,7 @@
 import { WorkCta } from "@/components/work/WorkCta";
 import { WorkGrid } from "@/components/work/WorkGrid";
 import { WorkHero } from "@/components/work/WorkHero";
-import { getAllProjects } from "@/lib/data";
+import { getAllProjects, getShowcasesContent } from "@/lib/data";
 import { createMetadata } from "@/lib/seo";
 
 export const metadata = createMetadata({
@@ -12,11 +12,11 @@ export const metadata = createMetadata({
 });
 
 export default async function WorkPage() {
-  const projects = await getAllProjects();
+  const [projects, content] = await Promise.all([getAllProjects(), getShowcasesContent()]);
 
   return (
     <>
-      <WorkHero />
+      <WorkHero content={content} />
       <WorkGrid projects={projects} />
       <WorkCta />
     </>

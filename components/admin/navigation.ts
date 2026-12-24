@@ -1,6 +1,7 @@
 import {
   Briefcase,
   FolderKanban,
+  GalleryHorizontalEnd,
   Home,
   Inbox,
   Info,
@@ -24,6 +25,7 @@ export const contentLinks: AdminLink[] = [
 
 export const pageLinks: AdminLink[] = [
   { href: "/admin/homepage", label: "Homepage", icon: Home, description: "Intro, video and reviews" },
+  { href: "/admin/showcases", label: "Showcases", icon: GalleryHorizontalEnd, description: "Text at the top of the Showcases page" },
   { href: "/admin/how-we-work", label: "How we work", icon: Workflow, description: "Plans, process and FAQ" },
   { href: "/admin/about", label: "About", icon: Info, description: "Company story and team" },
   { href: "/admin/prefooter", label: "Footer logo", icon: Sparkles, description: "The logo above the footer" },

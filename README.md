@@ -80,7 +80,7 @@ npm run db:seed:services
 
 The service seed upserts the six starting services by slug into MongoDB.
 
-The `/work` pages read projects from `GET /api/projects` and revalidate every 60 seconds. The `/services` pages read the managed services from `GET /api/services`. The `/how-we-work` page reads its managed sections from `GET /api/how-we-work`, falling back to the bundled defaults when no document has been saved yet. The `/about` page reads its hero, Who we are section and team content from `GET /api/about`, with the same fallback. The decorative prefooter logo and its opacity come from `GET /api/prefooter`.
+The `/work` pages read projects from `GET /api/projects` and revalidate every 60 seconds. The `/services` pages read the managed services from `GET /api/services`. The `/how-we-work` page reads its managed sections from `GET /api/how-we-work`, falling back to the bundled defaults when no document has been saved yet. The `/about` page reads its hero, Who we are section and team content from `GET /api/about`, with the same fallback. The decorative prefooter logo and its opacity come from `GET /api/prefooter`, and the hero text of `/work` from `GET /api/showcases`.
 
 ## Development
 
@@ -125,6 +125,7 @@ From the panel you can manage homepage content, the How We Work page (sections, 
 | GET    | `/api/how-we-work`     | How We Work page content (all sections) |
 | GET    | `/api/about`           | About page content (hero, Who we are, team) |
 | GET    | `/api/prefooter`       | Prefooter logo image and opacity |
+| GET    | `/api/showcases`       | Showcases page hero text   |
 | GET    | `/api/services`        | List services with their detail content |
 | GET    | `/api/services/:slug`  | Single service by slug     |
 | GET    | `/api/projects`        | List portfolio projects    |
@@ -150,6 +151,8 @@ Admin routes require `Authorization: Bearer <token>` from `POST /api/auth/login`
 | PATCH  | `/api/admin/about`           | Update About content               |
 | GET    | `/api/admin/prefooter`       | Prefooter logo and opacity         |
 | PATCH  | `/api/admin/prefooter`       | Update prefooter logo and opacity  |
+| GET    | `/api/admin/showcases`       | Showcases page hero text           |
+| PATCH  | `/api/admin/showcases`       | Update the Showcases page hero     |
 | GET    | `/api/admin/services`        | List services (`q`, page)           |
 | GET    | `/api/admin/services/:id`    | Single service                      |
 | POST   | `/api/admin/services`        | Create a service                    |

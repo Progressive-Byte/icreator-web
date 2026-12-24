@@ -6,3 +6,4 @@ export * from "./prefooter";
 export * from "./project-filters";
 export * from "./projects";
 export * from "./services";
+export * from "./showcases";

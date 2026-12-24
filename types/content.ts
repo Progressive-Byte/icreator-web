@@ -91,6 +91,15 @@ export type HomepageContent = {
   };
 };
 
+/** Hero text of the Showcases page (/work). */
+export type ShowcasesContent = {
+  eyebrow: string;
+  heading: string;
+  /** Second heading line, in blue italic. May be empty. */
+  accent: string;
+  paragraph: string;
+};
+
 export type PrefooterContent = {
   logo: ProjectMedia;
   opacity: number;
