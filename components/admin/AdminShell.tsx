@@ -54,14 +54,23 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <nav aria-label="Admin" className="mt-6 flex gap-1 overflow-x-auto [scrollbar-width:none] lg:flex-col lg:gap-6 lg:overflow-visible">
+          <nav
+            aria-label="Admin"
+            className="mt-6 flex gap-1 overflow-x-auto [scrollbar-width:none] lg:flex-col lg:gap-6 lg:overflow-visible"
+          >
             {groups.map((group) => (
-              <div key={group.label ?? "overview"} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5">
+              <div
+                key={group.label ?? "overview"}
+                className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5"
+              >
                 {group.label ? (
-                  <p className="hidden px-3 pb-1 text-[12px] font-medium text-white/55 lg:block">{group.label}</p>
+                  <p className="hidden px-3 pb-1 text-[12px] font-medium text-white/55 lg:block">
+                    {group.label}
+                  </p>
                 ) : null}
                 {group.links.map(({ href, label, icon: Icon }) => {
-                  const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
+                  const active =
+                    pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
 
                   return (
                     <Link

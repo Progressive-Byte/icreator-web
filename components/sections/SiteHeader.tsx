@@ -1,11 +1,13 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { stripLocale } from "@/lib/i18n/config";
+import { Suspense, useState } from "react";
 import { buttonStyles } from "@/components/ui/Button";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
 import { DURATION, EASE_APPEAR, EASE_OUT_EXPO } from "@/lib/motion";
@@ -23,14 +25,58 @@ const links: NavLink[] = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function SiteHeader() {
-  const reduceMotion = useReducedMotion();
-  const pathname = usePathname() ?? "";
-  const [menuOpen, setMenuOpen] = useState(false);
+type NavItemProps = { link: NavLink; className: string; onClick?: () => void };
 
-  const isActive = (link: NavLink) =>
-    !link.external &&
-    (link.href === pathname || (link.href !== "/" && pathname.startsWith(`${link.href}/`)));
+/**
+ * The current page is only known inside Suspense: without it, pages with a slug fail to
+ * re-render after their content is edited. The link itself is there from the start.
+ */
+function NavItem({ link, ...props }: NavItemProps) {
+  const t = useT();
+  if (link.external) {
+    return (
+      <a href={link.href} target="_blank" rel="noopener noreferrer" {...props}>
+        {t(link.label)}
+      </a>
+    );
+  }
+
+  return (
+    <Suspense
+      fallback={
+        <Link href={link.href} {...props}>
+          {t(link.label)}
+        </Link>
+      }
+    >
+      <PageLink link={link} {...props} />
+    </Suspense>
+  );
+}
+
+function PageLink({ link, className, onClick }: NavItemProps) {
+  const t = useT();
+  // The address has no "/en", but the path known while prerendering does.
+  const pathname = stripLocale(usePathname() ?? "");
+  const active =
+    link.href === pathname || (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+
+  return (
+    <Link
+      href={link.href}
+      aria-current={active ? "page" : undefined}
+      onClick={onClick}
+      className={cn(className, active && "text-accent")}
+    >
+      {t(link.label)}
+    </Link>
+  );
+}
+
+export function SiteHeader() {
+  const t = useT();
+  const reduceMotion = useReducedMotion();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="fixed inset-x-0 top-4 z-50 sm:top-6">
@@ -53,45 +99,20 @@ export function SiteHeader() {
         </Link>
 
         <nav
-          aria-label="Primary"
+          aria-label={t("Primary")}
           className="hidden items-center gap-[36.8px] text-[15px] font-medium leading-[1.4] text-[#eaeaea] xl:absolute xl:left-1/2 xl:ml-[4.7px] xl:flex xl:-translate-x-1/2"
         >
-          {links.map((link) => {
-            const active = isActive(link);
-            const linkClassName = cn(
-              "whitespace-nowrap transition-colors hover:text-accent",
-              active && "text-accent",
-            );
-
-            if (link.external) {
-              return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClassName}
-                >
-                  {link.label}
-                </a>
-              );
-            }
-
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={linkClassName}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+          {links.map((link) => (
+            <NavItem
+              key={link.href}
+              link={link}
+              className="whitespace-nowrap transition-colors hover:text-accent"
+            />
+          ))}
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-7">
-          <LanguageSwitch />
+          <LanguageSwitch className="hidden sm:flex" />
           <Link
             href="/contact"
             className={buttonStyles({
@@ -101,13 +122,13 @@ export function SiteHeader() {
                 "h-10 w-auto whitespace-nowrap px-3 text-[13px] font-semibold min-[400px]:px-4 min-[400px]:text-sm sm:h-[46px] sm:w-[150px] sm:px-0 sm:text-[15px]",
             })}
           >
-            Start a project
+            {t("Start a project")}
           </Link>
           <button
             type="button"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={t(menuOpen ? "Close menu" : "Open menu")}
             onClick={() => setMenuOpen((open) => !open)}
             className="flex size-10 items-center sm:-ml-4 justify-center rounded-full text-white transition-colors hover:bg-white/10 xl:hidden"
           >
@@ -120,7 +141,7 @@ export function SiteHeader() {
         {menuOpen ? (
           <motion.nav
             id="mobile-nav"
-            aria-label="Mobile"
+            aria-label={t("Mobile")}
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
@@ -128,38 +149,17 @@ export function SiteHeader() {
             className="mx-auto mt-2 w-shell rounded-[16px] border border-white/[0.07] bg-[#020C13]/90 p-3 backdrop-blur-xl xl:hidden"
           >
             <ul className="flex flex-col">
-              {links.map((link) => {
-                const active = isActive(link);
-                const className = cn(
-                  "block rounded-[10px] px-4 py-3 text-nav font-medium text-white transition-colors hover:bg-white/[0.06] hover:text-accent",
-                  active && "text-accent",
-                );
-                return (
-                  <li key={link.href}>
-                    {link.external ? (
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={className}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {link.label}
-                      </a>
-                    ) : (
-                      <Link
-                        href={link.href}
-                        aria-current={active ? "page" : undefined}
-                        className={className}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {link.label}
-                      </Link>
-                    )}
-                  </li>
-                );
-              })}
+              {links.map((link) => (
+                <li key={link.href}>
+                  <NavItem
+                    link={link}
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-[10px] px-4 py-3 text-nav font-medium text-white transition-colors hover:bg-white/[0.06] hover:text-accent"
+                  />
+                </li>
+              ))}
             </ul>
+            <LanguageSwitch className="mx-4 mt-2 mb-1 flex sm:hidden" />
           </motion.nav>
         ) : null}
       </AnimatePresence>

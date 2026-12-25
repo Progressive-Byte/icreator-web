@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import Link from "@/components/i18n/LocaleLink";
 import type { CSSProperties } from "react";
 import { Tag } from "@/components/sections/shared/primitives";
 import { ServiceVisual } from "@/components/sections/shared/ServiceBlocks";
@@ -29,7 +29,8 @@ type ServiceRowProps = {
  * One service on /services. The whole row is a single link to the service page;
  * hover only zooms the visual slightly and nudges the arrow, so the click target reads clearly.
  */
-export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
+export async function ServiceRow({ service, total, reversed }: ServiceRowProps) {
+  const t = await getT();
   const isEvent = service.tone === "green";
   const artWidth = isEvent ? 450 : 360;
   const artStyle: CSSProperties = {
@@ -42,7 +43,7 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
     <article id={service.id} className="scroll-mt-32">
       <Link
         href={`/services/${service.id}`}
-        aria-label={`Explore ${service.exploreLabel}`}
+        aria-label={t("Explore {service}", { service: service.exploreLabel })}
         style={{ "--tone": toneRgb[service.tone] } as CSSProperties}
         className={cn(
           "group grid items-center gap-8 rounded-[24px] outline-none sm:gap-10 lg:gap-14 xl:gap-[96px]",
@@ -57,47 +58,39 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
         )}
       >
         <MediaReveal className={cn("w-full", reversed && "lg:order-2")}>
-          {service.cardImage ? (
-            <div className="relative aspect-[33/23] w-full overflow-hidden rounded-[14px] bg-[#05070C]">
-              <Image
-                src={service.cardImage}
-                alt=""
-                fill
-                quality={90}
-                sizes="(min-width: 1024px) 755px, 94vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-              />
-            </div>
-          ) : (
-            <ServiceVisual
-              service={service}
-              bordered={false}
-              className="aspect-[33/23] w-full"
-              artStyle={artStyle}
-              artClassName=""
-            >
-              {service.recent.thumb ? (
-                <div className="absolute bottom-3 left-3 flex items-center gap-3 rounded-[14px] border border-white/[0.12] bg-[#020c13]/60 p-1.5 pr-4 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.3)] backdrop-blur-[24px] sm:bottom-[22px] sm:left-6 sm:p-2 sm:pr-[18px]">
-                  <div className="relative size-11 shrink-0 overflow-hidden rounded-[8px] sm:size-14">
-                    <FigmaImage
-                      src={service.recent.thumb}
-                      alt=""
-                      crop={service.recent.thumbCrop}
-                      sizes="56px"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-0.5">
-                    <p className="text-[11px] leading-[1.4] text-[#b5bbbf] sm:text-[12px]">
-                      Recent · {service.recent.project}
-                    </p>
-                    <p className="text-[13px] font-medium leading-[1.45] text-white sm:text-[14px]">
-                      {service.recent.company}
-                    </p>
-                  </div>
+          <ServiceVisual
+            service={service}
+            bordered={false}
+            className="aspect-[33/23] w-full"
+            artStyle={artStyle}
+            artClassName=""
+          >
+            {service.recent.thumb && service.recent.project ? (
+              <div
+                className={cn(
+                  "absolute bottom-3 left-3 flex items-center gap-3 rounded-[14px] border border-white/[0.12] shadow-[0_16px_32px_-8px_rgba(0,0,0,0.3)] backdrop-blur-[24px] p-1.5 pr-4 sm:bottom-[22px] sm:left-6 sm:p-2 sm:pr-[18px]",
+                  service.cover ? "bg-[#020c13]/80" : "bg-[#020c13]/60",
+                )}
+              >
+                <div className="relative size-11 shrink-0 overflow-hidden rounded-[8px] sm:size-14">
+                  <FigmaImage
+                    src={service.recent.thumb}
+                    alt=""
+                    crop={service.recent.thumbCrop}
+                    sizes="56px"
+                  />
                 </div>
-              ) : null}
-            </ServiceVisual>
-          )}
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-[11px] leading-[1.4] text-[#b5bbbf] sm:text-[12px]">
+                    {t("Recent")} · {service.recent.project}
+                  </p>
+                  <p className="text-[13px] font-medium leading-[1.45] text-white sm:text-[14px]">
+                    {service.recent.company}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+          </ServiceVisual>
         </MediaReveal>
 
         <Reveal
@@ -121,7 +114,7 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
             ))}
           </ul>
           <span className="inline-flex items-center gap-2 pt-2 text-[16px] font-medium leading-[1.5] text-[#0071d6]">
-            Explore {service.exploreLabel}
+            {t("Explore {service}", { service: service.exploreLabel })}
             <span
               aria-hidden
               className="transition-transform duration-300 ease-out group-hover:translate-x-1.5 motion-reduce:transition-none"

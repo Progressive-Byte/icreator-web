@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import Link from "@/components/i18n/LocaleLink";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
 import type { Project } from "@/types";
@@ -7,7 +8,8 @@ type CaseStudyHeroProps = {
   project: Project;
 };
 
-export function CaseStudyHero({ project }: CaseStudyHeroProps) {
+export async function CaseStudyHero({ project }: CaseStudyHeroProps) {
+  const t = await getT();
   return (
     <section className="relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] bg-hero-sweep px-4 pt-32 pb-24 sm:mt-7 sm:px-8 sm:pt-40 lg:mt-6 lg:min-h-[500px] lg:px-0 lg:pt-[168px] lg:pb-10">
       {/* Figma: 1248px of a 1392px hero, 1.04 times the width of the images below it. */}
@@ -16,11 +18,11 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(0,400px)] lg:items-end lg:justify-between">
             <div>
               <Reveal offset={30}>
-                <nav aria-label="Breadcrumb" className="text-[14px] leading-[1.45] text-[#b5bbbf]">
+                <nav aria-label={t("Breadcrumb")} className="text-[14px] leading-[1.45] text-[#b5bbbf]">
                   <ol className="flex flex-wrap items-center gap-2">
                     <li>
                       <Link href="/" className="transition-colors hover:text-white">
-                        Home
+                        {t("Home")}
                       </Link>
                     </li>
                     <li aria-hidden className="text-[#6b7378]">
@@ -28,7 +30,7 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
                     </li>
                     <li>
                       <Link href="/work" className="transition-colors hover:text-white">
-                        Work
+                        {t("Work")}
                       </Link>
                     </li>
                     <li aria-hidden className="text-[#6b7378]">

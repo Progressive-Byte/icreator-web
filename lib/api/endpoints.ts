@@ -1,12 +1,17 @@
 import type {
   AboutContent,
+  ClientLogosContent,
   ContactInput,
+  ContactPageContent,
   HomepageContent,
   HowWeWorkContent,
   Post,
   PrefooterContent,
   Project,
   ServiceRecord,
+  ServicesPageContent,
+  ShowcasesContent,
+  TranslationEntry,
   UploadedImage,
 } from "@/types";
 import { apiRequest } from "./client";
@@ -17,7 +22,11 @@ const HOMEPAGE_TIMEOUT_MS = 8_000;
 const SERVICES_TIMEOUT_MS = 8_000;
 const HOW_WE_WORK_TIMEOUT_MS = 8_000;
 const ABOUT_TIMEOUT_MS = 8_000;
+const CLIENT_LOGOS_TIMEOUT_MS = 8_000;
+const CONTACT_PAGE_TIMEOUT_MS = 8_000;
 const PREFOOTER_TIMEOUT_MS = 8_000;
+const SHOWCASES_TIMEOUT_MS = 8_000;
+const TRANSLATIONS_TIMEOUT_MS = 8_000;
 
 export function getHomepage() {
   return apiRequest<HomepageContent>("/homepage", {
@@ -40,10 +49,45 @@ export function getAboutPage() {
   });
 }
 
+export function getContactPage() {
+  return apiRequest<ContactPageContent>("/contact-page", {
+    next: { revalidate: 60, tags: ["contact-page"] },
+    signal: AbortSignal.timeout(CONTACT_PAGE_TIMEOUT_MS),
+  });
+}
+
+export function getClientLogosPage() {
+  return apiRequest<ClientLogosContent>("/client-logos", {
+    next: { revalidate: 60, tags: ["client-logos"] },
+    signal: AbortSignal.timeout(CLIENT_LOGOS_TIMEOUT_MS),
+  });
+}
+
 export function getPrefooter() {
   return apiRequest<PrefooterContent>("/prefooter", {
     next: { revalidate: 60, tags: ["prefooter"] },
     signal: AbortSignal.timeout(PREFOOTER_TIMEOUT_MS),
+  });
+}
+
+export function getTranslations() {
+  return apiRequest<TranslationEntry[]>("/translations", {
+    next: { revalidate: 60, tags: ["translations"] },
+    signal: AbortSignal.timeout(TRANSLATIONS_TIMEOUT_MS),
+  });
+}
+
+export function getShowcases() {
+  return apiRequest<ShowcasesContent>("/showcases", {
+    next: { revalidate: 60, tags: ["showcases"] },
+    signal: AbortSignal.timeout(SHOWCASES_TIMEOUT_MS),
+  });
+}
+
+export function getServicesPage() {
+  return apiRequest<ServicesPageContent>("/services-page", {
+    next: { revalidate: 60, tags: ["services-page"] },
+    signal: AbortSignal.timeout(SERVICES_TIMEOUT_MS),
   });
 }
 

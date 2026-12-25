@@ -1,14 +1,20 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
 import { getAdminAbout, updateAdminAbout } from "./about";
+import { getAdminClientLogos, updateAdminClientLogos } from "./client-logos";
+import { getAdminContactPage, updateAdminContactPage } from "./contact-page";
 import { getAdminHomepage, updateAdminHomepage } from "./homepage";
 import { getAdminHowWeWork, updateAdminHowWeWork } from "./how-we-work";
 import { getAdminPrefooter, updateAdminPrefooter } from "./prefooter";
+import { getAdminShowcases, updateAdminShowcases } from "./showcases";
+import { getAdminTranslations, updateAdminTranslations } from "./translations";
+import { getAdminServicesPage, updateAdminServicesPage } from "./services-page";
 import {
   createService,
   deleteService,
   getAdminService,
   listAdminServices,
+  loadDefaultServices,
   updateService,
 } from "./services";
 import {
@@ -40,11 +46,24 @@ adminRouter.patch("/how-we-work", updateAdminHowWeWork);
 
 adminRouter.get("/about", getAdminAbout);
 adminRouter.patch("/about", updateAdminAbout);
+adminRouter.get("/contact-page", getAdminContactPage);
+adminRouter.patch("/contact-page", updateAdminContactPage);
+adminRouter.get("/client-logos", getAdminClientLogos);
+adminRouter.patch("/client-logos", updateAdminClientLogos);
 
 adminRouter.get("/prefooter", getAdminPrefooter);
 adminRouter.patch("/prefooter", updateAdminPrefooter);
 
+adminRouter.get("/showcases", getAdminShowcases);
+adminRouter.patch("/showcases", updateAdminShowcases);
+adminRouter.get("/translations", getAdminTranslations);
+adminRouter.patch("/translations", updateAdminTranslations);
+
+adminRouter.get("/services-page", getAdminServicesPage);
+adminRouter.patch("/services-page", updateAdminServicesPage);
+
 adminRouter.get("/services", listAdminServices);
+adminRouter.post("/services/defaults", loadDefaultServices);
 adminRouter.get("/services/:id", getAdminService);
 adminRouter.post("/services", createService);
 adminRouter.patch("/services/:id", updateService);

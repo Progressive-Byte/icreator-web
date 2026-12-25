@@ -31,6 +31,14 @@ export const checkLink = check(
   /^(https?:\/\/|\/|#|mailto:|tel:)/i,
   "Start with https://, or use a page like /contact or a section like #book.",
 );
+export const checkEmail = check(
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  "Use an address like name@company.com.",
+);
+export const checkPhone = check(
+  /^\+?[\d\s()-]{5,}$/,
+  "Use digits, with the country code first: +852 1234 5678.",
+);
 export const checkFile = check(/^(https?:\/\/|\/)/i, "The link must start with https:// or /.");
 export const checkColor = check(/^#[0-9a-f]{3,8}$/i, "Use a color code like #1872f8.");
 export const checkSlug = check(

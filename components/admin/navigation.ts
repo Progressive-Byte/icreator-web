@@ -1,11 +1,16 @@
 import {
   Briefcase,
   FolderKanban,
+  GalleryHorizontalEnd,
+  Handshake,
+  Layers,
+  Phone,
   Home,
   Inbox,
+  Languages,
   Info,
   LayoutDashboard,
-  Sparkles,
+  PanelBottom,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -19,12 +24,17 @@ export const overviewLinks: AdminLink[] = [
 
 export const contentLinks: AdminLink[] = [
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, description: "Case studies on the Work page" },
-  { href: "/admin/services", label: "Services", icon: Briefcase, description: "Service cards and their pages" },
+  { href: "/admin/services", label: "Services", icon: Briefcase, description: "Service cards and their own pages" },
+  { href: "/admin/logos", label: "Partner logos", icon: Handshake, description: "The moving logos on the homepage and About" },
+  { href: "/admin/chinese-text", label: "Chinese text", icon: Languages, description: "The Chinese words of every page" },
 ];
 
 export const pageLinks: AdminLink[] = [
-  { href: "/admin/homepage", label: "Homepage", icon: Home, description: "Intro, video and reviews" },
+  { href: "/admin/homepage", label: "Homepage", icon: Home, description: "Every section of the homepage" },
+  { href: "/admin/services-page", label: "Services page", icon: Layers, description: "The text around the service cards" },
+  { href: "/admin/showcases", label: "Showcases", icon: GalleryHorizontalEnd, description: "Text at the top of the Showcases page" },
   { href: "/admin/how-we-work", label: "How we work", icon: Workflow, description: "Plans, process and FAQ" },
-  { href: "/admin/about", label: "About", icon: Info, description: "Company story and team" },
-  { href: "/admin/prefooter", label: "Footer logo", icon: Sparkles, description: "The logo above the footer" },
+  { href: "/admin/about", label: "About", icon: Info, description: "Every section of the About page" },
+  { href: "/admin/contact-page", label: "Contact", icon: Phone, description: "Contact page, form choices and direct contact details" },
+  { href: "/admin/prefooter", label: "Footer", icon: PanelBottom, description: "Footer text, contact details, links and logo" },
 ];

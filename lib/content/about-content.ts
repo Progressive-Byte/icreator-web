@@ -1,11 +1,14 @@
 import type {
+  AboutBeliefContent,
   AboutContent,
+  AboutOfficeContent,
   AboutStatContent,
   AboutTeamMemberContent,
+  CardPicture,
   ProjectMedia,
 } from "../../types";
 import type { ImageCrop } from "../image-crop";
-import { team as defaultTeam, whoWeAreStats } from "./about";
+import { beliefs as defaultBeliefs, team as defaultTeam, whoWeAreStats } from "./about";
 
 /** Limits shared by the admin form validation and the API schema. */
 export const aboutLimits = {
@@ -27,6 +30,15 @@ export const aboutLimits = {
   memberTag: 120,
   memberBio: 400,
   memberColor: 32,
+  beliefs: 6,
+  beliefTitle: 60,
+  beliefText: 240,
+  offices: 4,
+  officeCity: 40,
+  officeAddress: 200,
+  officePhone: 40,
+  buttonLabel: 60,
+  buttonHref: 300,
   alt: 300,
   mediaUrl: 500,
 } as const;
@@ -44,6 +56,14 @@ function cloneMedia(media: ProjectMedia): ProjectMedia {
 function cloneStat(stat: AboutStatContent): AboutStatContent {
   return { value: stat.value, label: stat.label };
 }
+
+/** The "art" design with a picture, before a photo was ever chosen. */
+const artPicture = (image: ProjectMedia): CardPicture => ({
+  cardStyle: "art",
+  image,
+  photo: "",
+  focus: { x: 50, y: 50 },
+});
 
 function buildDefaultAboutContent(): AboutContent {
   return {
@@ -72,6 +92,22 @@ function buildDefaultAboutContent(): AboutContent {
       },
       stats: whoWeAreStats.map(cloneStat),
     },
+    beliefs: {
+      eyebrow: "What we believe",
+      heading: "Three things",
+      accent: "we hold on to.",
+      items: defaultBeliefs.map(({ title, description, icon }) => ({
+        title,
+        description,
+        ...artPicture({ src: icon, alt: "" }),
+      })),
+    },
+    serviceAreas: {
+      eyebrow: "What we do",
+      heading: "One team,",
+      accent: "six service areas.",
+      copy: "Five specialist areas plus custom growth co-creation, all coordinated by one project lead.",
+    },
     team: {
       eyebrow: "Alliance Team",
       heading: "The roles",
@@ -81,13 +117,41 @@ function buildDefaultAboutContent(): AboutContent {
         role: member.role,
         tag: member.tag,
         bio: member.bio,
-        image: {
+        ...artPicture({
           src: member.image,
           alt: member.role,
           ...(member.crop ? { crop: { ...member.crop } } : {}),
-        },
+        }),
         color: member.color,
       })),
+    },
+    offices: {
+      eyebrow: "Where we work",
+      heading: "Two offices,",
+      accent: "no single market.",
+      copy: "We work with teams wherever they are. Visits by appointment, meetings online by default.",
+      items: [
+        {
+          city: "Hong Kong",
+          address:
+            "Flat B3, 10/F Loyong Court Commercial Building, 212-220 Lockhart Road, Wan Chai, HK",
+          phone: "+852 5999 1089",
+          image: { src: "/images/offices/hong-kong.jpg", alt: "Hong Kong skyline" },
+        },
+        {
+          city: "Shenzhen",
+          address:
+            "20E, Huaduyuan Building, #3002 Dongmen South Road, Nanhu Street, Luohu District, Shenzhen PRC",
+          phone: "+86 15817271964",
+          image: { src: "/images/offices/shenzhen.jpg", alt: "Shenzhen skyline" },
+        },
+      ],
+    },
+    partners: {
+      heading: "From one-person AI companies",
+      accent: "to hard-tech teams.",
+      buttonLabel: "Start a conversation",
+      buttonHref: "/contact",
     },
   };
 }
@@ -145,6 +209,39 @@ function asStat(value: unknown): AboutStatContent | null {
   return { value: asText(value.value, ""), label: asText(value.label, "") };
 }
 
+const asPercent = (value: unknown) =>
+  typeof value === "number" && value >= 0 && value <= 100 ? value : 50;
+
+/** Pictures saved before there was a choice of design are transparent ones. */
+function asPicture(value: UnknownRecord): CardPicture {
+  const focus = isRecord(value.focus) ? value.focus : {};
+  return {
+    cardStyle: value.cardStyle === "cover" ? "cover" : "art",
+    image: mediaOr(value.image, emptyMedia),
+    photo: asText(value.photo, "").trim(),
+    focus: { x: asPercent(focus.x), y: asPercent(focus.y) },
+  };
+}
+
+function asBelief(value: unknown): AboutBeliefContent | null {
+  if (!isRecord(value)) return null;
+  return {
+    title: asText(value.title, ""),
+    description: asText(value.description, ""),
+    ...asPicture(value),
+  };
+}
+
+function asOffice(value: unknown): AboutOfficeContent | null {
+  if (!isRecord(value)) return null;
+  return {
+    city: asText(value.city, ""),
+    address: asText(value.address, ""),
+    phone: asText(value.phone, ""),
+    image: mediaOr(value.image, emptyMedia),
+  };
+}
+
 function asMember(value: unknown): AboutTeamMemberContent | null {
   if (!isRecord(value)) return null;
 
@@ -153,7 +250,7 @@ function asMember(value: unknown): AboutTeamMemberContent | null {
     role: asText(value.role, ""),
     tag: asText(value.tag, ""),
     bio: asText(value.bio, ""),
-    image: mediaOr(value.image, emptyMedia),
+    ...asPicture(value),
     color: color || "#1872f8",
   };
 }
@@ -173,7 +270,11 @@ export function normalizeAboutContent(value: unknown): AboutContent {
   const root = isRecord(value) ? value : {};
   const hero = isRecord(root.hero) ? root.hero : {};
   const whoWeAre = isRecord(root.whoWeAre) ? root.whoWeAre : {};
+  const beliefs = isRecord(root.beliefs) ? root.beliefs : {};
+  const serviceAreas = isRecord(root.serviceAreas) ? root.serviceAreas : {};
   const teamSection = isRecord(root.team) ? root.team : {};
+  const offices = isRecord(root.offices) ? root.offices : {};
+  const partners = isRecord(root.partners) ? root.partners : {};
 
   return {
     hero: {
@@ -191,12 +292,37 @@ export function normalizeAboutContent(value: unknown): AboutContent {
       image: mediaOr(whoWeAre.image, defaults.whoWeAre.image),
       stats: listOrDefault(whoWeAre.stats, defaults.whoWeAre.stats, asStat),
     },
+    beliefs: {
+      eyebrow: asText(beliefs.eyebrow, defaults.beliefs.eyebrow),
+      heading: asText(beliefs.heading, defaults.beliefs.heading),
+      accent: asText(beliefs.accent, defaults.beliefs.accent),
+      items: listOrDefault(beliefs.items, defaults.beliefs.items, asBelief),
+    },
+    serviceAreas: {
+      eyebrow: asText(serviceAreas.eyebrow, defaults.serviceAreas.eyebrow),
+      heading: asText(serviceAreas.heading, defaults.serviceAreas.heading),
+      accent: asText(serviceAreas.accent, defaults.serviceAreas.accent),
+      copy: asText(serviceAreas.copy, defaults.serviceAreas.copy),
+    },
     team: {
       eyebrow: asText(teamSection.eyebrow, defaults.team.eyebrow),
       heading: asText(teamSection.heading, defaults.team.heading),
       accent: asText(teamSection.accent, defaults.team.accent),
       copy: asText(teamSection.copy, defaults.team.copy),
       members: listOrDefault(teamSection.members, defaults.team.members, asMember),
+    },
+    offices: {
+      eyebrow: asText(offices.eyebrow, defaults.offices.eyebrow),
+      heading: asText(offices.heading, defaults.offices.heading),
+      accent: asText(offices.accent, defaults.offices.accent),
+      copy: asText(offices.copy, defaults.offices.copy),
+      items: listOrDefault(offices.items, defaults.offices.items, asOffice),
+    },
+    partners: {
+      heading: asText(partners.heading, defaults.partners.heading),
+      accent: asText(partners.accent, defaults.partners.accent),
+      buttonLabel: asText(partners.buttonLabel, defaults.partners.buttonLabel),
+      buttonHref: asText(partners.buttonHref, defaults.partners.buttonHref),
     },
   };
 }

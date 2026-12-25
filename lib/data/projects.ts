@@ -8,8 +8,9 @@ import { fallbackProjects } from "./project-fallback";
 /**
  * Project data comes from the API and is cached ("use cache") so pages can be prerendered and
  * refresh about once a minute. When the API cannot be used (unreachable, timed out, erroring or
- * returning broken records) the bundled snapshot in ./project-fallback.ts is served instead, and
- * the API is tried again on the next revalidation. Refresh the snapshot with
+ * returning broken records) or has no projects at all, the bundled snapshot in
+ * ./project-fallback.ts is served instead, and the API is tried again on the next revalidation.
+ * Refresh the snapshot with
  * `npm run snapshot:projects`.
  */
 
@@ -63,8 +64,8 @@ async function loadProjects(): Promise<{ projects: Project[]; source: ProjectSou
         console.error(`${broken} project(s) from the API are incomplete and were skipped.`);
       }
 
-      // An empty list from a healthy API is real: every project was removed.
-      if (usable.length > 0 || response.length === 0) {
+      // An empty list falls through to the snapshot, so the work page is never blank.
+      if (usable.length > 0) {
         // A broken record whose slug the snapshot knows is served from the snapshot instead.
         const repaired = response
           .filter((item) => !isUsableProject(item))

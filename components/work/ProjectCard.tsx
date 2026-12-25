@@ -1,6 +1,7 @@
+import { T } from "@/components/i18n/LocaleProvider";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import type { Project } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -94,7 +95,7 @@ export function ProjectCard({
         </ul>
 
         <p className="mt-4 inline-flex items-center gap-2 text-copy font-medium text-[#0071d6]">
-          {featured ? "Read the full case" : project.resultLine}
+          {featured ? <T>Read the full case</T> : project.resultLine}
           {featured ? (
             <ArrowRight
               aria-hidden

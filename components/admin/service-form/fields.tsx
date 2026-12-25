@@ -19,6 +19,7 @@ export function ContentImageField({
   crop,
   alt,
   showAlt = false,
+  keepEdges,
   onChange,
   required,
   hint,
@@ -31,6 +32,7 @@ export function ContentImageField({
   crop?: ImageCrop;
   alt?: string;
   showAlt?: boolean;
+  keepEdges?: boolean;
   onChange: (next: { src: string; crop?: ImageCrop; alt?: string }) => void;
   required?: boolean;
   hint?: ReactNode;
@@ -49,6 +51,7 @@ export function ContentImageField({
       value={value}
       required={required}
       showAlt={showAlt}
+      keepEdges={keepEdges}
       previewClassName={previewClassName}
       onUploadingChange={onUploadingChange}
       onError={onError}

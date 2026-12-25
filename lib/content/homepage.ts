@@ -16,6 +16,14 @@ export const homepageLimits = {
   reviewName: 80,
   reviewRole: 120,
   reviews: 24,
+  eyebrow: 60,
+  /** The reviews heading sits between two columns of cards, so its lines must stay short. */
+  reviewsHeading: 14,
+  tags: 12,
+  tag: 40,
+  cardTitle: 60,
+  points: 8,
+  point: 200,
   alt: 300,
   mediaUrl: 500,
 } as const;
@@ -75,7 +83,52 @@ export const defaultHomepageContent: HomepageContent = {
     paragraph:
       "iCreator is a strategic growth partner for technology and innovation companies. Starting from the company's stage of growth, market opportunity and key audiences, we help clients translate complex technology, products and commercial value into a clear and credible brand positioning, core narrative and content system.",
   },
+  services: {
+    eyebrow: "Services",
+    heading: "Everything your brand needs,",
+    accent: "under one roof.",
+    paragraph:
+      "Five service areas plus custom growth co-creation. Start with one, or combine them into one plan.",
+  },
+  partners: {
+    heading: "Built for sci-tech teams",
+    accent: "at every stage of growth.",
+    tags: ["AI", "Large models", "AI Agents", "SaaS", "Hard tech", "One-person AI companies"],
+    buttonLabel: "Book a free consultation",
+    buttonHref: "/contact",
+  },
+  why: {
+    eyebrow: "Why iCreator",
+    heading: "Great technology deserves",
+    accent: "a story people trust.",
+    problemsTitle: "What usually gets in the way",
+    problems: [
+      "The product has real value, but the story, audiences and key messages are not aligned.",
+      "Launches, fundraising and releases pile up, with no ongoing plan or content in reserve.",
+      "PR, events, content and design sit with different vendors, so the message drifts.",
+      "When a project ends, little of it becomes reusable brand equity.",
+      "The team is small and is not ready to build a full marketing department.",
+    ],
+    resultsTitle: "What changes",
+    results: [
+      "One positioning, one set of key messages and one external story.",
+      "Content and communication built around your key business moments.",
+      "One cross-functional team, with far fewer repeated briefings.",
+      "Staged delivery and reviews that turn the work into reusable brand assets.",
+    ],
+  },
+  consult: {
+    eyebrow: "Book a consult",
+    heading: "Tell us what",
+    accent: "you're building.",
+    paragraph:
+      "Share your goals, timing and budget range. A project lead replies within one working day.",
+    buttonLabel: "Book a call",
+  },
   reviews: {
+    eyebrow: "Client reviews",
+    heading: "Hear it from",
+    accent: "our clients.",
     items: [
       {
         quote: "They're very cooperative and deliver on time.",
@@ -142,8 +195,8 @@ export const defaultHomepageContent: HomepageContent = {
  */
 export function splitVideoParagraph(paragraph: string) {
   const text = paragraph.trim();
-  const [, first = text, rest = ""] = text.match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/) ?? [];
-  const [, lead = first, accent = ""] = first.match(/^([\s\S]+? for )([\s\S]+)$/) ?? [];
+  const [, first = text, rest = ""] = text.match(/^([\s\S]+?(?:[.!?]\s|[。！？]))\s*([\s\S]+)$/) ?? [];
+  const [, lead = first, accent = ""] = first.match(/^([\s\S]+? for |[\s\S]+的)([\s\S]+)$/) ?? [];
   return { lead, accent, rest };
 }
 
@@ -238,6 +291,11 @@ function asReviewList(value: unknown, fallback: HomepageReview[]): HomepageRevie
   }));
 }
 
+function asTextList(value: unknown, fallback: string[]): string[] {
+  if (!Array.isArray(value)) return [...fallback];
+  return value.filter((item): item is string => typeof item === "string" && item.trim() !== "");
+}
+
 /**
  * Fills missing or malformed homepage fields from the defaults, while keeping explicit empty
  * strings and arrays (so an editor can intentionally clear a field or remove all images).
@@ -248,7 +306,11 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
   const hero = isRecord(root.hero) ? root.hero : {};
   const gallery = isRecord(hero.gallery) ? hero.gallery : {};
   const video = isRecord(root.video) ? root.video : {};
+  const services = isRecord(root.services) ? root.services : {};
+  const partners = isRecord(root.partners) ? root.partners : {};
   const reviews = isRecord(root.reviews) ? root.reviews : {};
+  const why = isRecord(root.why) ? root.why : {};
+  const consult = isRecord(root.consult) ? root.consult : {};
 
   return {
     hero: {
@@ -271,8 +333,40 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
       cover: asMediaFallback(video.cover, defaults.video.cover),
       paragraph: asText(video.paragraph, defaults.video.paragraph),
     },
+    services: {
+      eyebrow: asText(services.eyebrow, defaults.services.eyebrow),
+      heading: asText(services.heading, defaults.services.heading),
+      accent: asText(services.accent, defaults.services.accent),
+      paragraph: asText(services.paragraph, defaults.services.paragraph),
+    },
+    partners: {
+      heading: asText(partners.heading, defaults.partners.heading),
+      accent: asText(partners.accent, defaults.partners.accent),
+      tags: asTextList(partners.tags, defaults.partners.tags),
+      buttonLabel: asText(partners.buttonLabel, defaults.partners.buttonLabel),
+      buttonHref: asText(partners.buttonHref, defaults.partners.buttonHref),
+    },
     reviews: {
+      eyebrow: asText(reviews.eyebrow, defaults.reviews.eyebrow),
+      heading: asText(reviews.heading, defaults.reviews.heading),
+      accent: asText(reviews.accent, defaults.reviews.accent),
       items: asReviewList(reviews.items, defaults.reviews.items),
+    },
+    why: {
+      eyebrow: asText(why.eyebrow, defaults.why.eyebrow),
+      heading: asText(why.heading, defaults.why.heading),
+      accent: asText(why.accent, defaults.why.accent),
+      problemsTitle: asText(why.problemsTitle, defaults.why.problemsTitle),
+      problems: asTextList(why.problems, defaults.why.problems),
+      resultsTitle: asText(why.resultsTitle, defaults.why.resultsTitle),
+      results: asTextList(why.results, defaults.why.results),
+    },
+    consult: {
+      eyebrow: asText(consult.eyebrow, defaults.consult.eyebrow),
+      heading: asText(consult.heading, defaults.consult.heading),
+      accent: asText(consult.accent, defaults.consult.accent),
+      paragraph: asText(consult.paragraph, defaults.consult.paragraph),
+      buttonLabel: asText(consult.buttonLabel, defaults.consult.buttonLabel),
     },
   };
 }

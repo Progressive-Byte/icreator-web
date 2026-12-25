@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/components/i18n/LocaleProvider";
 import Image from "next/image";
 import { Star } from "lucide-react";
 import { BorderBeam } from "@/components/ui/BorderBeam";
@@ -47,6 +50,7 @@ export function reviewInitials(name: string) {
 }
 
 export function ReviewCard({ review, index = 0, className }: ReviewCardProps) {
+  const t = useT();
   const { quote, name, role, rating, image } = review;
   const [from, to] = reviewAvatarPalette[index % reviewAvatarPalette.length];
 
@@ -61,7 +65,7 @@ export function ReviewCard({ review, index = 0, className }: ReviewCardProps) {
       <Highlighter className="edge-drift top-[-1px]" />
 
       <div className="flex flex-col gap-6">
-        <div className="flex gap-[6px]" role="img" aria-label={`${rating} out of 5 stars`}>
+        <div className="flex gap-[6px]" role="img" aria-label={t("{rating} out of 5 stars", { rating })}>
           {Array.from({ length: 5 }).map((_, star) => (
             <Star
               key={star}

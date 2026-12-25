@@ -3,7 +3,6 @@ import type {
   HowWeWorkContent,
   HowWeWorkFaqContent,
   HowWeWorkPlanContent,
-  HowWeWorkResponsePointContent,
   HowWeWorkStatContent,
   HowWeWorkStepContent,
   ProjectMedia,
@@ -20,7 +19,6 @@ import {
   languages,
   languagesImage,
   plans,
-  responseLevels,
   stages,
 } from "./how-we-work";
 
@@ -55,10 +53,6 @@ export const howWeWorkLimits = {
   steps: 12,
   stepTitle: 120,
   stepDescription: 400,
-  points: 6,
-  pointLabel: 20,
-  pointTitle: 120,
-  pointDescription: 400,
   languages: 20,
   language: 60,
   faqs: 20,
@@ -115,15 +109,6 @@ function cloneStep(step: HowWeWorkStepContent): HowWeWorkStepContent {
   return { title: step.title, description: step.description };
 }
 
-function clonePoint(point: HowWeWorkResponsePointContent): HowWeWorkResponsePointContent {
-  return {
-    title: point.title,
-    description: point.description,
-    ...(point.label ? { label: point.label } : {}),
-    ...(point.image ? { image: cloneMedia(point.image) } : {}),
-  };
-}
-
 function cloneFaq(faq: HowWeWorkFaqContent): HowWeWorkFaqContent {
   return { question: faq.question, answer: faq.answer };
 }
@@ -173,12 +158,6 @@ function buildDefaultHowWeWorkContent(): HowWeWorkContent {
       stats: growCareStats.map(cloneStat),
       image: cloneMedia(growCareImage),
       steps: growCareSteps.map(cloneStep),
-    },
-    response: {
-      navLabel: navLabel("response", "Response"),
-      statement: "Clear priorities, not empty promises.",
-      muted: "Service hours are 09:00–19:00 on business days, and every request is handled by level.",
-      points: responseLevels.map(clonePoint),
     },
     languages: {
       navLabel: navLabel("languages", "Languages"),
@@ -295,19 +274,6 @@ function asStep(value: unknown): HowWeWorkStepContent | null {
   return { title: asText(value.title, ""), description: asText(value.description, "") };
 }
 
-function asPoint(value: unknown): HowWeWorkResponsePointContent | null {
-  if (!isRecord(value)) return null;
-
-  const label = asOptionalText(value.label);
-  const image = asMedia(value.image);
-  return {
-    title: asText(value.title, ""),
-    description: asText(value.description, ""),
-    ...(label ? { label } : {}),
-    ...(image ? { image } : {}),
-  };
-}
-
 function asFaq(value: unknown): HowWeWorkFaqContent | null {
   if (!isRecord(value)) return null;
   return { question: asText(value.question, ""), answer: asText(value.answer, "") };
@@ -331,7 +297,6 @@ export function normalizeHowWeWorkContent(value: unknown): HowWeWorkContent {
   const alliance = isRecord(root.alliance) ? root.alliance : {};
   const processSection = isRecord(root.process) ? root.process : {};
   const growCare = isRecord(root.growCare) ? root.growCare : {};
-  const response = isRecord(root.response) ? root.response : {};
   const languagesSection = isRecord(root.languages) ? root.languages : {};
   const faq = isRecord(root.faq) ? root.faq : {};
   const consult = isRecord(root.consult) ? root.consult : {};
@@ -377,12 +342,6 @@ export function normalizeHowWeWorkContent(value: unknown): HowWeWorkContent {
       image: mediaOr(growCare.image, defaults.growCare.image),
       steps: listOrDefault(growCare.steps, defaults.growCare.steps, asStep),
     },
-    response: {
-      navLabel: asText(response.navLabel, defaults.response.navLabel),
-      statement: asText(response.statement, defaults.response.statement),
-      muted: asText(response.muted, defaults.response.muted),
-      points: listOrDefault(response.points, defaults.response.points, asPoint),
-    },
     languages: {
       navLabel: asText(languagesSection.navLabel, defaults.languages.navLabel),
       heading: asText(languagesSection.heading, defaults.languages.heading),
@@ -416,7 +375,6 @@ export function toHowWeWorkChips(content: HowWeWorkContent) {
     { id: "alliance-team", label: content.alliance.navLabel },
     { id: "process", label: content.process.navLabel },
     { id: "grow-care", label: content.growCare.navLabel },
-    { id: "response", label: content.response.navLabel },
     { id: "languages", label: content.languages.navLabel },
   ];
 

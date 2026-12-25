@@ -1,58 +1,78 @@
+import { T } from "@/components/i18n/LocaleProvider";
+import { Labelled } from "@/components/i18n/Labelled";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { FigmaImage } from "@/components/ui/FigmaImage";
-import { serviceSurfaces } from "@/components/ui/service-surfaces";
+import { ServiceCover } from "@/components/ui/ServiceCover";
+import { artBlend, serviceSurfaces } from "@/components/ui/service-surfaces";
 import type { ServiceCase } from "@/lib/content/service-details";
 import { cn } from "@/lib/utils";
 import type { Project, ServiceEntry } from "@/types";
 import { SectionIntro, twoLine } from "./primitives";
 
-/** Dark tone card with the glass object, shared by service heroes, About and Pairs-well-with. */
+/**
+ * A service's picture, shared by the services list, service heroes, About and Pairs-well-with:
+ * its cover photo, or the dark tone card with the floating object.
+ */
 export function ServiceVisual({
   service,
   artClassName,
   artStyle,
   className,
   bordered = true,
+  sizes = "(min-width: 1024px) 755px, 94vw",
   children,
 }: {
-  service: ServiceEntry;
+  service: Pick<ServiceEntry, "tone" | "art" | "cover">;
   artClassName?: string;
   artStyle?: CSSProperties;
   className?: string;
   /** Optional hairline border (disabled on service detail pages). */
   bordered?: boolean;
+  /** Rendered width of the cover photo. */
+  sizes?: string;
   children?: ReactNode;
 }) {
   return (
     <div
       className={cn(
-        "relative isolate overflow-hidden rounded-[14px] bg-[#05070C]",
+        "relative isolate overflow-hidden rounded-[14px]",
+        // A dark backing would show as a hairline around the corners of a light photo.
+        service.cover ? "bg-[#dfe5ea]" : "bg-[#05070C]",
         bordered && "border border-white/[0.07]",
         className,
       )}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: serviceSurfaces[service.tone] }}
-      />
-      <span aria-hidden className="bg-card-noise pointer-events-none absolute inset-0" />
-      <Image
-        src={service.art}
-        alt=""
-        width={1024}
-        height={1024}
-        sizes="(min-width: 1024px) 450px, 60vw"
-        style={artStyle}
-        className={cn(
-          "float-soft pointer-events-none absolute object-contain mix-blend-screen transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none",
-          artClassName,
-        )}
-      />
+      {service.cover ? (
+        <ServiceCover cover={service.cover} tone={service.tone} sizes={sizes} />
+      ) : (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ backgroundImage: serviceSurfaces[service.tone] }}
+          />
+          <span aria-hidden className="bg-card-noise pointer-events-none absolute inset-0" />
+          {service.art ? (
+            <Image
+              src={service.art}
+              alt=""
+              width={1024}
+              height={1024}
+              sizes="(min-width: 1024px) 450px, 60vw"
+              style={artStyle}
+              className={cn(
+                "float-soft pointer-events-none absolute object-contain transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none",
+                artBlend(service.art),
+                artClassName,
+              )}
+            />
+          ) : null}
+        </>
+      )}
       {children}
     </div>
   );
@@ -81,12 +101,12 @@ export function PairsWellWith({
     );
 
   return (
-    <section aria-label="Pairs well with" className={cn("bg-white", className)}>
+    <Labelled label="Pairs well with" className={cn("bg-white", className)}>
       <div className="mx-auto flex w-shell flex-col gap-10 px-2 pb-24 sm:px-8 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:pb-32">
         <Reveal offset={40}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <h2 className="text-[2rem] font-normal leading-[1.1] tracking-[-0.015em] text-navy lg:text-card-title">
-              Pairs well with
+              <T>Pairs well with</T>
             </h2>
             <p className="text-copy-lg font-light text-ink-soft">{note}</p>
           </div>
@@ -103,6 +123,7 @@ export function PairsWellWith({
                   <ServiceVisual
                     service={service}
                     bordered={false}
+                    sizes="(min-width: 1024px) 320px, (min-width: 640px) 48vw, 94vw"
                     className="h-[220px] transition-transform duration-500 group-hover:-translate-y-1 motion-reduce:transition-none"
                     artClassName={
                       service.tone === "green"
@@ -133,7 +154,7 @@ export function PairsWellWith({
           ))}
         </ul>
       </div>
-    </section>
+    </Labelled>
   );
 }
 
@@ -220,10 +241,10 @@ export function SelectedWork({
   }
 
   return (
-    <section aria-label="Selected work" className={cn("bg-white", className)}>
+    <Labelled label="Selected work" className={cn("bg-white", className)}>
       <div className="mx-auto flex w-shell flex-col gap-12 px-2 py-24 sm:px-8 lg:gap-14 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:py-32">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <SectionIntro eyebrow="Selected work" title={twoLine(...title)} headingGapClassName="gap-5" />
+          <SectionIntro eyebrow={<T>Selected work</T>} title={twoLine(...title)} headingGapClassName="gap-5" />
           <Reveal offset={30} delay={0.15}>
             <Link
               href={workHref}
@@ -261,6 +282,6 @@ export function SelectedWork({
               ))}
         </ul>
       </div>
-    </section>
+    </Labelled>
   );
 }

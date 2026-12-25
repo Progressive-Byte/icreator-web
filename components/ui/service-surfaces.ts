@@ -76,6 +76,16 @@ export const serviceSurfaces: Record<ServiceTone, string> = Object.fromEntries(
   ]),
 ) as Record<ServiceTone, string>;
 
+/** A soft light in the service's colour, rising from the bottom left of a photo card. */
+export const toneGlow = (tone: ServiceTone) =>
+  `radial-gradient(70% 90% at 0% 100%, ${rgba(stops[tone].radial, 0.55)} 0%, ${rgba(stops[tone].radial, 0)} 100%)`;
+
+/**
+ * The built-in glass objects are drawn on black, which "screen" removes. Uploaded pictures have
+ * a transparent background, so they are shown as they are and keep their dark areas.
+ */
+export const artBlend = (src: string) => (src.startsWith("/images/") ? "mix-blend-screen" : "");
+
 /** Background of dark gradient cards. */
 export const DARK_RADIAL_LAYERS = [
   "radial-gradient(42% 55% at 2% -2%, rgba(18,12,106,0.4125) 0%, rgba(18,12,106,0.1925) 60%, rgba(18,12,106,0) 100%)",

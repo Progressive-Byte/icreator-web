@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -9,6 +10,7 @@ type TocItem = { id: string; title: string };
 /** Sticky "On this page" card that highlights the section in view. */
 export function PrivacyToc({ items }: { items: TocItem[] }) {
   const [active, setActive] = useState(items[0]?.id);
+  const t = useT();
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -32,11 +34,11 @@ export function PrivacyToc({ items }: { items: TocItem[] }) {
 
   return (
     <nav
-      aria-label="On this page"
+      aria-label={t("On this page")}
       className="rounded-[14px] bg-[#f3f6f9] p-3 lg:sticky lg:top-[128px]"
     >
       <p className="px-3 pt-2 pb-3 text-[12px] font-medium uppercase leading-none tracking-[0.16em] text-ink-muted">
-        On this page
+        {t("On this page")}
       </p>
       <ol className="flex flex-col gap-1">
         {items.map((item) => {

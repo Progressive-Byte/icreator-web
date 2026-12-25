@@ -1,3 +1,4 @@
+import { getLocale, getT } from "@/lib/i18n/server";
 import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ImageCrop } from "@/lib/image-crop";
@@ -18,16 +19,18 @@ export type Quote = {
   role: string;
 };
 
-export function TestimonialPanel({
+export async function TestimonialPanel({
   quote,
   className,
 }: {
   quote: Quote;
   className?: string;
 }) {
+  const t = await getT();
+  const quoted = (await getLocale()) !== "en";
   return (
     <section
-      aria-label="Client testimonial"
+      aria-label={t("Client testimonial")}
       className={cn("bg-white", className)}
     >
       <div
@@ -42,7 +45,7 @@ export function TestimonialPanel({
         />
         <Reveal offset={30}>
           <p
-            aria-label="Rated 5 out of 5"
+            aria-label={t("Rated 5 out of 5")}
             className="text-[18px] leading-[1.5] tracking-[0.14em] text-star"
           >
             ★★★★★
@@ -51,9 +54,11 @@ export function TestimonialPanel({
 
         <Reveal offset={40} delay={0.08}>
           <blockquote className="max-w-[860px] text-balance text-[1.625rem] font-light leading-[1.25] tracking-[-0.015em] text-body sm:text-[2rem] lg:text-[2.5rem]">
-            &ldquo;{quote.lead}{" "}
+            {quoted ? "「" : "“"}
+            {quote.lead}
+            {quoted ? null : " "}
             <span className="font-normal text-white">{quote.highlight}</span>
-            &rdquo;
+            {quoted ? "」" : "”"}
           </blockquote>
         </Reveal>
 
@@ -105,7 +110,7 @@ const colsClass: Record<number, string> = {
   6: "lg:grid-cols-3 xl:grid-cols-6",
 };
 
-export function ProcessPanel({
+export async function ProcessPanel({
   id,
   eyebrow = "Process",
   title,
@@ -115,10 +120,11 @@ export function ProcessPanel({
   accentCount = 0,
   className,
 }: ProcessPanelProps) {
+  const t = await getT();
   const columns = perRow ?? (steps.length > 6 ? 4 : steps.length);
 
   return (
-    <section id={id} aria-label={eyebrow} className={cn("bg-white", className)}>
+    <section id={id} aria-label={t(eyebrow)} className={cn("bg-white", className)}>
       <div
         className={cn(
           shellClass,
@@ -127,8 +133,8 @@ export function ProcessPanel({
       >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionIntro
-            eyebrow={eyebrow}
-            title={twoLine(...title)}
+            eyebrow={t(eyebrow)}
+            title={twoLine(t(title[0]), t(title[1]))}
             tone="dark"
             headingGapClassName="gap-5"
           />
@@ -164,15 +170,16 @@ type ChecklistPanelProps = {
   className?: string;
 };
 
-export function ChecklistPanel({
+export async function ChecklistPanel({
   copy,
   items,
   eyebrow = "What’s included",
   title = ["What you get", "at the end."],
   className,
 }: ChecklistPanelProps) {
+  const t = await getT();
   return (
-    <section aria-label={eyebrow} className={cn("bg-white", className)}>
+    <section aria-label={t(eyebrow)} className={cn("bg-white", className)}>
       <div
         className={cn(
           shellClass,
@@ -180,8 +187,8 @@ export function ChecklistPanel({
         )}
       >
         <SectionIntro
-          eyebrow={eyebrow}
-          title={twoLine(...title)}
+          eyebrow={t(eyebrow)}
+          title={twoLine(t(title[0]), t(title[1]))}
           copy={copy}
           tone="dark"
           gapClassName="gap-6"

@@ -1,18 +1,15 @@
+import { getT } from "@/lib/i18n/server";
 import { Reveal } from "@/components/ui/Reveal";
 import { ReviewCard } from "@/components/ui/ReviewCard";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { EASE_FOOTER } from "@/lib/motion";
-import type { HomepageReview } from "@/types";
+import type { HomepageContent, HomepageReview } from "@/types";
+import { twoLine } from "./shared/primitives";
 
 const eyebrowClass =
   "text-[12px] font-medium uppercase leading-none tracking-[0.2em] text-white";
 const headingClass =
   "text-center font-normal leading-none tracking-[-0.02em] text-white whitespace-nowrap";
-const headingSegments = [
-  { text: "Hear it from" },
-  { text: "", break: true },
-  { text: "our clients.", accent: true },
-];
 
 /** Card entrance: rises 150px and fades in, like the rest of the site's scroll reveals. */
 function CardReveal({ review, index = 0 }: { review: HomepageReview; index?: number }) {
@@ -27,13 +24,15 @@ function CardReveal({ review, index = 0 }: { review: HomepageReview; index?: num
  * Client reviews. On wide screens the heading stays pinned in the middle of the viewport while
  * two columns of cards scroll past on either side; smaller screens stack heading and cards.
  */
-export function ReviewsSection({ reviews }: { reviews: HomepageReview[] }) {
-  const indexed = reviews.map((review, index) => ({ review, index }));
+export async function ReviewsSection({ content }: { content: HomepageContent["reviews"] }) {
+  const t = await getT();
+  const headingSegments = twoLine(content.heading, content.accent);
+  const indexed = content.items.map((review, index) => ({ review, index }));
   const leftColumn = indexed.filter(({ index }) => index % 2 === 0);
   const rightColumn = indexed.filter(({ index }) => index % 2 === 1);
 
   return (
-    <section id="reviews" aria-label="Client reviews" className="relative isolate">
+    <section id="reviews" aria-label={t("Client reviews")} className="relative isolate">
       <div className="mx-auto w-shell rounded-[24px] bg-hero-sweep">
         {/* Wide screens: pinned heading between two scrolling columns. */}
         <div className="hidden items-start justify-center gap-12 px-8 pt-[140px] pb-[200px] xl:flex 2xl:gap-[72px]">
@@ -47,7 +46,7 @@ export function ReviewsSection({ reviews }: { reviews: HomepageReview[] }) {
 
           <div className="sticky top-[250px] h-[156px] w-[302px] shrink-0">
             <Reveal offset={-40} className="absolute top-0 left-1/2 -translate-x-1/2">
-              <p className={eyebrowClass}>Client reviews</p>
+              <p className={eyebrowClass}>{content.eyebrow}</p>
             </Reveal>
             <TextReveal
               as="h2"
@@ -70,7 +69,7 @@ export function ReviewsSection({ reviews }: { reviews: HomepageReview[] }) {
         <div className="flex flex-col items-center gap-6 px-4 pt-12 pb-[100px] sm:px-8 sm:pt-[140px] sm:pb-[120px] xl:hidden">
           <div className="flex flex-col items-center gap-3 pb-6">
             <Reveal offset={-40}>
-              <p className={eyebrowClass}>Client reviews</p>
+              <p className={eyebrowClass}>{content.eyebrow}</p>
             </Reveal>
             <TextReveal
               as="h2"

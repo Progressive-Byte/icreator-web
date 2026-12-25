@@ -4,38 +4,68 @@ import { aboutLimits, normalizeAboutContent } from "../../../lib/content/about-c
 import { AboutPage } from "../../models/AboutPage";
 import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
+import { siteImage } from "../../utils/image";
 import type { AboutRecord } from "../../../types";
 
 const line = (max: number) => z.string().trim().max(max);
 const required = (max: number, label: string) =>
   z.string().trim().min(1, `${label} is required`).max(max);
 
-const imageUrl = z
-  .string()
-  .trim()
-  .min(1, "Every image needs a URL")
-  .max(aboutLimits.mediaUrl)
-  .refine((value) => /^(https?:\/\/|\/)/i.test(value), "Image URLs must start with https:// or /");
+const optionalMedia = z.object({
+  src: siteImage(aboutLimits.mediaUrl),
+  alt: line(aboutLimits.alt),
+  crop: cropSchema,
+});
+const media = optionalMedia.refine((value) => value.src !== "", "Add the image");
 
-const media = z.object({ src: imageUrl, alt: line(aboutLimits.alt), crop: cropSchema });
+const percent = z.number().min(0).max(100);
+const picture = {
+  cardStyle: z.enum(["art", "cover"]),
+  image: optionalMedia,
+  photo: siteImage(aboutLimits.mediaUrl),
+  focus: z.object({ x: percent, y: percent }),
+};
+/** Only the picture of the chosen design is needed. */
+const hasPicture = (value: { cardStyle: string; image: { src: string }; photo: string }) =>
+  (value.cardStyle === "cover" ? value.photo : value.image.src) !== "";
 
 const stat = z.object({
   value: required(aboutLimits.statValue, "Stat value"),
   label: required(aboutLimits.statLabel, "Stat label"),
 });
 
-const member = z.object({
-  role: required(aboutLimits.memberRole, "Team role"),
-  tag: required(aboutLimits.memberTag, "Team tag"),
-  bio: required(aboutLimits.memberBio, "Team bio"),
+const belief = z
+  .object({
+    title: required(aboutLimits.beliefTitle, "Belief title"),
+    description: required(aboutLimits.beliefText, "Belief text"),
+    ...picture,
+  })
+  .refine(hasPicture, "Add the picture of the belief");
+
+const office = z.object({
+  city: required(aboutLimits.officeCity, "City"),
+  address: required(aboutLimits.officeAddress, "Address"),
+  phone: line(aboutLimits.officePhone),
   image: media,
-  color: z
-    .string()
-    .trim()
-    .min(1, "Team color is required")
-    .max(aboutLimits.memberColor)
-    .refine((value) => /^#[0-9a-f]{3,8}$/i.test(value), "Team color must be a hex value like #1872f8"),
 });
+
+const member = z
+  .object({
+    role: required(aboutLimits.memberRole, "Team role"),
+    tag: required(aboutLimits.memberTag, "Team tag"),
+    bio: required(aboutLimits.memberBio, "Team bio"),
+    ...picture,
+    color: z
+      .string()
+      .trim()
+      .min(1, "Team color is required")
+      .max(aboutLimits.memberColor)
+      .refine(
+        (value) => /^#[0-9a-f]{3,8}$/i.test(value),
+        "Team color must be a hex value like #1872f8",
+      ),
+  })
+  .refine(hasPicture, "Add the picture of the team member");
 
 /** Exported for tests: the body the PATCH route accepts. */
 export const contentSchema = z.object({
@@ -57,12 +87,41 @@ export const contentSchema = z.object({
     image: media,
     stats: z.array(stat).max(aboutLimits.stats),
   }),
+  beliefs: z.object({
+    eyebrow: required(aboutLimits.eyebrow, "Beliefs small label"),
+    heading: required(aboutLimits.sectionHeading, "Beliefs heading"),
+    accent: line(aboutLimits.sectionAccent),
+    items: z.array(belief).max(aboutLimits.beliefs),
+  }),
+  serviceAreas: z.object({
+    eyebrow: required(aboutLimits.eyebrow, "Services small label"),
+    heading: required(aboutLimits.sectionHeading, "Services heading"),
+    accent: line(aboutLimits.sectionAccent),
+    copy: line(aboutLimits.teamCopy),
+  }),
   team: z.object({
     eyebrow: required(aboutLimits.eyebrow, "Team eyebrow"),
     heading: required(aboutLimits.sectionHeading, "Team heading"),
     accent: line(aboutLimits.sectionAccent),
     copy: required(aboutLimits.teamCopy, "Team copy"),
     members: z.array(member).max(aboutLimits.teamMembers),
+  }),
+  offices: z.object({
+    eyebrow: required(aboutLimits.eyebrow, "Offices small label"),
+    heading: required(aboutLimits.sectionHeading, "Offices heading"),
+    accent: line(aboutLimits.sectionAccent),
+    copy: line(aboutLimits.teamCopy),
+    items: z.array(office).max(aboutLimits.offices),
+  }),
+  partners: z.object({
+    heading: required(aboutLimits.sectionHeading, "Partners heading"),
+    accent: line(aboutLimits.sectionAccent),
+    buttonLabel: required(aboutLimits.buttonLabel, "Button text"),
+    buttonHref: z
+      .string()
+      .trim()
+      .max(aboutLimits.buttonHref)
+      .regex(/^(https?:\/\/|\/|#|mailto:|tel:)/i, "The button needs a page or a full web address"),
   }),
 });
 

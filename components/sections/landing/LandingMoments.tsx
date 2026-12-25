@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Reveal } from "@/components/ui/Reveal";
@@ -25,7 +26,7 @@ type LandingMomentsProps = {
 };
 
 /** "When to call us": section heading over image cards with a number and a title. */
-export function LandingMoments({
+export async function LandingMoments({
   items,
   accentClassName,
   imageClassName,
@@ -33,12 +34,16 @@ export function LandingMoments({
   titleClassName,
   className,
 }: LandingMomentsProps) {
+  const t = await getT();
   return (
-    <section aria-label="When to call us" className={cn("bg-white", className)}>
+    <section aria-label={t("When to call us")} className={cn("bg-white", className)}>
       <div className="mx-auto flex w-full max-w-[1392px] flex-col items-center gap-12 px-5 sm:px-8 lg:gap-16 xl:px-12">
         <SectionIntro
-          eyebrow="When to call us"
-          title={twoLine("Looking for a creative partner", "who understands your brand")}
+          eyebrow={t("When to call us")}
+          title={twoLine(
+            t("Looking for a creative partner"),
+            t("who understands your brand"),
+          )}
           align="center"
           accentClassName={accentClassName}
         />
@@ -54,7 +59,7 @@ export function LandingMoments({
                         <span className="absolute block max-w-none" style={item.crop}>
                           <Image
                             src={item.image}
-                            alt={item.title.trim()}
+                            alt={t(item.title)}
                             fill
                             sizes="(min-width: 1280px) 312px, (min-width: 480px) 46vw, 92vw"
                             className="object-fill"
@@ -63,7 +68,7 @@ export function LandingMoments({
                       ) : (
                         <Image
                           src={item.image}
-                          alt={item.title.trim()}
+                          alt={t(item.title)}
                           fill
                           sizes="(min-width: 1280px) 312px, (min-width: 480px) 46vw, 92vw"
                           className="object-cover"
@@ -79,7 +84,7 @@ export function LandingMoments({
                         titleClassName,
                       )}
                     >
-                      {item.title}
+                      {t(item.title)}
                     </h3>
                   </div>
                 </article>

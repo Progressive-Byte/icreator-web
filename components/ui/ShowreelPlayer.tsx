@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import Image from "next/image";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useInView, useReducedMotion } from "motion/react";
@@ -43,13 +44,15 @@ export function ShowreelPlayer({
   cover,
   previewStart = 0,
   previewEnd = 6,
-  label = "iCreator showreel",
+  label: givenLabel,
   className,
 }: ShowreelPlayerProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const idleTimer = useRef<number | undefined>(undefined);
 
+  const t = useT();
+  const label = givenLabel ?? t("iCreator showreel");
   const reduceMotion = useReducedMotion();
   // Start fetching a little before the player scrolls in; it is a large file.
   const nearView = useInView(frameRef, { margin: "300px 0px", once: true });
@@ -190,7 +193,7 @@ export function ShowreelPlayer({
         <button
           type="button"
           onClick={startWithSound}
-          aria-label={`Play ${label} with sound`}
+          aria-label={t("Play {video} with sound", { video: label })}
           className="absolute inset-0 flex cursor-pointer items-end justify-start p-4 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:p-5"
         >
           <span
@@ -210,7 +213,7 @@ export function ShowreelPlayer({
           <button
             type="button"
             onClick={togglePlay}
-            aria-label={playing ? "Pause" : "Play"}
+            aria-label={t(playing ? "Pause" : "Play")}
             className="absolute inset-0 cursor-pointer focus-visible:outline-none"
             tabIndex={-1}
           />
@@ -224,7 +227,7 @@ export function ShowreelPlayer({
             <button
               type="button"
               onClick={togglePlay}
-              aria-label={playing ? "Pause" : "Play"}
+              aria-label={t(playing ? "Pause" : "Play")}
               className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-white transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-white"
               style={{ backgroundColor: PLAYER_COLOR }}
             >
@@ -252,7 +255,7 @@ export function ShowreelPlayer({
                   max={duration || 0}
                   step={0.1}
                   value={time}
-                  aria-label="Seek"
+                  aria-label={t("Seek")}
                   onChange={(e) => {
                     const video = videoRef.current;
                     if (!video) return;
@@ -275,7 +278,7 @@ export function ShowreelPlayer({
                   max={1}
                   step={0.05}
                   value={muted ? 0 : volume}
-                  aria-label="Volume"
+                  aria-label={t("Volume")}
                   onChange={(e) => {
                     const video = videoRef.current;
                     if (!video) return;
@@ -288,7 +291,7 @@ export function ShowreelPlayer({
                 <button
                   type="button"
                   onClick={toggleMute}
-                  aria-label={muted ? "Unmute" : "Mute"}
+                  aria-label={t(muted ? "Unmute" : "Mute")}
                   className="ml-1 flex size-7 items-center justify-center focus-visible:outline-2 focus-visible:outline-white"
                 >
                   {muted ? <VolumeX className="size-[18px]" /> : <Volume2 className="size-[18px]" />}

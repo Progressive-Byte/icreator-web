@@ -7,17 +7,9 @@ import { cn } from "@/lib/utils";
 import { splitVideoParagraph } from "@/lib/content/homepage";
 import type { HomepageContent, HomepageReview, ProjectMedia } from "@/types";
 
-export type PreviewSection = "hero" | "video" | "reviews";
+export type PreviewSection = keyof HomepageContent;
 
-function PreviewImage({
-  src,
-  alt,
-  className,
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-}) {
+function PreviewImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
   if (!src.trim()) return null;
 
   return (
@@ -26,13 +18,7 @@ function PreviewImage({
   );
 }
 
-function PreviewGalleryRow({
-  images,
-  reverse,
-}: {
-  images: ProjectMedia[];
-  reverse?: boolean;
-}) {
+function PreviewGalleryRow({ images, reverse }: { images: ProjectMedia[]; reverse?: boolean }) {
   if (images.length === 0) return null;
 
   return (
@@ -48,11 +34,7 @@ function PreviewGalleryRow({
           key={`${image.src}-${index}`}
           className="relative block size-10 shrink-0 overflow-hidden rounded-md border border-white/[0.12] sm:size-12"
         >
-          <PreviewImage
-            src={image.src}
-            alt={image.alt}
-            className="h-full w-full object-cover"
-          />
+          <PreviewImage src={image.src} alt={image.alt} className="h-full w-full object-cover" />
         </span>
       ))}
     </Marquee>
@@ -96,9 +78,7 @@ function HeroPreviewBody({ content }: { content: HomepageContent["hero"] }) {
           <PreviewGalleryRow images={rowTwo} reverse />
         </div>
       ) : (
-        <p className="mt-4 text-[10px] text-white/35">
-          Add marquee images to preview them here.
-        </p>
+        <p className="mt-4 text-[10px] text-white/35">Add marquee images to preview them here.</p>
       )}
     </div>
   );
@@ -157,13 +137,7 @@ function VideoPreviewBody({ content }: { content: HomepageContent["video"] }) {
   );
 }
 
-function PreviewReviewCard({
-  review,
-  index,
-}: {
-  review: HomepageReview;
-  index: number;
-}) {
+function PreviewReviewCard({ review, index }: { review: HomepageReview; index: number }) {
   const [from, to] = reviewAvatarPalette[index % reviewAvatarPalette.length];
   const rating = Math.min(5, Math.max(1, review.rating));
   const hasImage = Boolean(review.image?.src.trim());
@@ -215,19 +189,20 @@ function PreviewReviewCard({
   );
 }
 
-function ReviewsPreviewBody({ reviews }: { reviews: HomepageReview[] }) {
+function ReviewsPreviewBody({ content }: { content: HomepageContent["reviews"] }) {
+  const reviews = content.items;
   const preview = reviews.slice(0, 2);
 
   return (
     <div className="bg-hero-sweep rounded-xl px-3 py-4 sm:px-4 sm:py-5">
       <div className="flex flex-col items-center text-center">
         <p className="text-[8px] font-medium uppercase tracking-[0.2em] text-white">
-          Client reviews
+          {content.eyebrow}
         </p>
         <p className="mt-1.5 text-[16px] font-normal leading-none tracking-[-0.02em] text-white sm:text-[20px]">
-          Hear it from
+          {content.heading}
           <br />
-          <span className="italic text-[#01a2ff]">our clients.</span>
+          <span className="italic text-[#01a2ff]">{content.accent}</span>
         </p>
       </div>
 
@@ -249,6 +224,147 @@ function ReviewsPreviewBody({ reviews }: { reviews: HomepageReview[] }) {
           Add reviews to preview them here.
         </p>
       )}
+    </div>
+  );
+}
+
+/** A section's label, heading and text, as they look on the page. */
+function PreviewIntro({
+  eyebrow,
+  heading,
+  accent,
+  text,
+  dark,
+}: {
+  eyebrow?: string;
+  heading: string;
+  accent: string;
+  text?: string;
+  dark?: boolean;
+}) {
+  return (
+    <div className="wrap-anywhere">
+      {eyebrow ? (
+        <p
+          className={cn(
+            "text-[8px] font-medium uppercase tracking-[0.16em]",
+            dark ? "text-mist/70" : "text-ink-muted",
+          )}
+        >
+          {eyebrow}
+        </p>
+      ) : null}
+      <p
+        className={cn(
+          "mt-1.5 text-balance text-[20px] leading-[1.05] tracking-[-0.02em]",
+          dark ? "text-white" : "text-ink",
+        )}
+      >
+        {heading || "Heading"}
+        <span className={cn("block italic", dark ? "text-accent" : "text-[#0A8FE8]")}>
+          {accent}
+        </span>
+      </p>
+      {text ? (
+        <p
+          className={cn(
+            "mt-2 text-[10px] font-light leading-[1.5]",
+            dark ? "text-body" : "text-ink-soft",
+          )}
+        >
+          {text}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function ServicesPreviewBody({ content }: { content: HomepageContent["services"] }) {
+  return (
+    <div className="bg-sweep rounded-xl px-4 py-6 text-center">
+      <PreviewIntro {...content} text={content.paragraph} dark />
+      <div className="mt-4 rounded-lg border border-dashed border-white/20 py-5 text-[10px] text-white/60">
+        Service cards
+      </div>
+    </div>
+  );
+}
+
+function PartnersPreviewBody({ content }: { content: HomepageContent["partners"] }) {
+  return (
+    <div className="rounded-xl bg-white px-4 py-6 text-center">
+      <PreviewIntro heading={content.heading} accent={content.accent} />
+      <ul className="mt-3 flex flex-wrap justify-center gap-1">
+        {content.tags.map((tag) => (
+          <li
+            key={tag}
+            className="rounded-full bg-[#f3f6f9] px-2 py-1 text-[9px] font-medium text-navy"
+          >
+            {tag}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 rounded-lg border border-dashed border-navy/20 py-4 text-[10px] text-ink-soft">
+        Partner logos
+      </div>
+      <span className="hero-cta mt-4 inline-flex h-6 items-center rounded-md px-3 text-[9px] font-medium text-white">
+        {content.buttonLabel || "Button text"}
+      </span>
+    </div>
+  );
+}
+
+function WhyPreviewBody({ content }: { content: HomepageContent["why"] }) {
+  const cards = [
+    { title: content.problemsTitle, points: content.problems, dark: false },
+    { title: content.resultsTitle, points: content.results, dark: true },
+  ];
+
+  return (
+    <div className="rounded-xl bg-white px-3 py-5">
+      <div className="text-center">
+        <PreviewIntro eyebrow={content.eyebrow} heading={content.heading} accent={content.accent} />
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {cards.map(({ title, points, dark }, index) => (
+          <div
+            key={index}
+            className={cn(
+              "min-w-0 rounded-lg p-3 wrap-anywhere",
+              dark
+                ? "bg-[linear-gradient(180deg,#020c13_0%,#020c13_45%,#0a2aa8_85%,#1645e0_100%)] text-mist"
+                : "bg-[#F3F6F9] text-ink",
+            )}
+          >
+            <p className="text-[7px] font-medium uppercase tracking-[0.1em] opacity-70">{title}</p>
+            <ul className="mt-2 flex flex-col gap-1.5 text-[9px] leading-[1.4]">
+              {points
+                .filter((point) => point.trim())
+                .map((point, i) => (
+                  <li key={i}>{point}</li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ConsultPreviewBody({ content }: { content: HomepageContent["consult"] }) {
+  return (
+    <div className="bg-sweep rounded-xl px-4 py-6">
+      <PreviewIntro {...content} text={content.paragraph} dark />
+      <div className="mt-4 rounded-lg border border-white/[0.12] p-3">
+        <div className="flex flex-col gap-1.5">
+          <span className="h-5 rounded bg-white/[0.07]" />
+          <span className="h-5 rounded bg-white/[0.07]" />
+          <span className="h-9 rounded bg-white/[0.07]" />
+        </div>
+        <span className="hero-cta mt-2 inline-flex h-6 items-center rounded-md px-3 text-[9px] font-medium text-white">
+          {content.buttonLabel || "Button text"}
+        </span>
+      </div>
     </div>
   );
 }
@@ -275,8 +391,16 @@ export function HomepagePreviewPanel({
           <HeroPreviewBody content={content.hero} />
         ) : active === "video" ? (
           <VideoPreviewBody content={content.video} />
+        ) : active === "services" ? (
+          <ServicesPreviewBody content={content.services} />
+        ) : active === "partners" ? (
+          <PartnersPreviewBody content={content.partners} />
+        ) : active === "why" ? (
+          <WhyPreviewBody content={content.why} />
+        ) : active === "consult" ? (
+          <ConsultPreviewBody content={content.consult} />
         ) : (
-          <ReviewsPreviewBody reviews={content.reviews.items} />
+          <ReviewsPreviewBody content={content.reviews} />
         )}
       </div>
     </div>

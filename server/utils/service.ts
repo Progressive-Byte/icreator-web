@@ -2,6 +2,7 @@ import type { ImageCrop } from "../../lib/image-crop";
 import { emptyServiceDetailContent } from "../../lib/content/services-content";
 import { serviceTones } from "../../types/content";
 import type {
+  ImageFocus,
   ServiceDetailContent,
   ServiceRecord,
   ServiceRecent,
@@ -17,7 +18,12 @@ export type StoredService = {
   exploreLabel?: unknown;
   description?: unknown;
   art?: unknown;
+  cardStyle?: unknown;
   cardImage?: unknown;
+  cardFocus?: unknown;
+  shortDescription?: unknown;
+  onHomepage?: unknown;
+  homepageLink?: unknown;
   tone?: unknown;
   chips?: unknown;
   recent?: unknown;
@@ -56,6 +62,11 @@ function asCrop(value: unknown): ImageCrop | undefined {
   return { m00, m11, m02, m12 };
 }
 
+function asFocus(value: unknown): ImageFocus | undefined {
+  const { x, y } = record(value);
+  return typeof x === "number" && typeof y === "number" ? { x, y } : undefined;
+}
+
 function asTone(value: unknown): ServiceTone {
   return typeof value === "string" && (serviceTones as readonly string[]).includes(value)
     ? (value as ServiceTone)
@@ -87,6 +98,8 @@ export function toPublicServiceRecord(doc: StoredService): ServiceRecord {
       ? (contentRaw as ServiceDetailContent)
       : emptyServiceDetailContent();
 
+  const focus = asFocus(doc.cardFocus);
+
   return {
     _id: String(doc._id),
     slug: text(doc.slug),
@@ -96,7 +109,12 @@ export function toPublicServiceRecord(doc: StoredService): ServiceRecord {
     exploreLabel: text(doc.exploreLabel),
     description: text(doc.description),
     art: text(doc.art),
+    ...(doc.cardStyle === "art" || doc.cardStyle === "cover" ? { cardStyle: doc.cardStyle } : {}),
     cardImage: text(doc.cardImage),
+    ...(focus ? { cardFocus: focus } : {}),
+    shortDescription: text(doc.shortDescription),
+    ...(typeof doc.onHomepage === "boolean" ? { onHomepage: doc.onHomepage } : {}),
+    homepageLink: text(doc.homepageLink),
     tone: asTone(doc.tone),
     chips: textList(doc.chips),
     recent,
