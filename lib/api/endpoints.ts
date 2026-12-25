@@ -11,6 +11,7 @@ import type {
   ServiceRecord,
   ServicesPageContent,
   ShowcasesContent,
+  TranslationEntry,
   UploadedImage,
 } from "@/types";
 import { apiRequest } from "./client";
@@ -25,6 +26,7 @@ const CLIENT_LOGOS_TIMEOUT_MS = 8_000;
 const CONTACT_PAGE_TIMEOUT_MS = 8_000;
 const PREFOOTER_TIMEOUT_MS = 8_000;
 const SHOWCASES_TIMEOUT_MS = 8_000;
+const TRANSLATIONS_TIMEOUT_MS = 8_000;
 
 export function getHomepage() {
   return apiRequest<HomepageContent>("/homepage", {
@@ -65,6 +67,13 @@ export function getPrefooter() {
   return apiRequest<PrefooterContent>("/prefooter", {
     next: { revalidate: 60, tags: ["prefooter"] },
     signal: AbortSignal.timeout(PREFOOTER_TIMEOUT_MS),
+  });
+}
+
+export function getTranslations() {
+  return apiRequest<TranslationEntry[]>("/translations", {
+    next: { revalidate: 60, tags: ["translations"] },
+    signal: AbortSignal.timeout(TRANSLATIONS_TIMEOUT_MS),
   });
 }
 

@@ -1,10 +1,12 @@
-import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import Link from "@/components/i18n/LocaleLink";
 import { SectionIntro, twoLine } from "@/components/sections/shared/primitives";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 import type { ServicesPageContent } from "@/types";
 
-export function WaysOfWorkingSection({ content }: { content: ServicesPageContent["ways"] }) {
+export async function WaysOfWorkingSection({ content }: { content: ServicesPageContent["ways"] }) {
+  const t = await getT();
   return (
     <section id="ways-of-working" aria-label={content.eyebrow} className="bg-white">
       <div className="mx-auto flex w-shell flex-col items-center gap-12 px-5 py-24 sm:px-8 lg:gap-16 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:py-32">
@@ -46,7 +48,7 @@ export function WaysOfWorkingSection({ content }: { content: ServicesPageContent
                     </h3>
                     {model.highlight ? (
                       <span className="rounded-full bg-accent/[0.16] px-2.5 py-1 text-[12px] font-medium leading-[1.4] text-accent">
-                        Core
+                        {t("Core")}
                       </span>
                     ) : null}
                   </div>

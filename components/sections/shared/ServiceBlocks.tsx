@@ -1,6 +1,8 @@
+import { T } from "@/components/i18n/LocaleProvider";
+import { Labelled } from "@/components/i18n/Labelled";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { FigmaImage } from "@/components/ui/FigmaImage";
@@ -99,12 +101,12 @@ export function PairsWellWith({
     );
 
   return (
-    <section aria-label="Pairs well with" className={cn("bg-white", className)}>
+    <Labelled label="Pairs well with" className={cn("bg-white", className)}>
       <div className="mx-auto flex w-shell flex-col gap-10 px-2 pb-24 sm:px-8 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:pb-32">
         <Reveal offset={40}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <h2 className="text-[2rem] font-normal leading-[1.1] tracking-[-0.015em] text-navy lg:text-card-title">
-              Pairs well with
+              <T>Pairs well with</T>
             </h2>
             <p className="text-copy-lg font-light text-ink-soft">{note}</p>
           </div>
@@ -152,7 +154,7 @@ export function PairsWellWith({
           ))}
         </ul>
       </div>
-    </section>
+    </Labelled>
   );
 }
 
@@ -239,10 +241,10 @@ export function SelectedWork({
   }
 
   return (
-    <section aria-label="Selected work" className={cn("bg-white", className)}>
+    <Labelled label="Selected work" className={cn("bg-white", className)}>
       <div className="mx-auto flex w-shell flex-col gap-12 px-2 py-24 sm:px-8 lg:gap-14 lg:px-[max(72px,calc((100%_-_1296px)/2))] lg:py-32">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <SectionIntro eyebrow="Selected work" title={twoLine(...title)} headingGapClassName="gap-5" />
+          <SectionIntro eyebrow={<T>Selected work</T>} title={twoLine(...title)} headingGapClassName="gap-5" />
           <Reveal offset={30} delay={0.15}>
             <Link
               href={workHref}
@@ -280,6 +282,6 @@ export function SelectedWork({
               ))}
         </ul>
       </div>
-    </section>
+    </Labelled>
   );
 }

@@ -1,3 +1,4 @@
+import { getLocale, getT } from "@/lib/i18n/server";
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { HeroRise } from "@/components/ui/HeroMotion";
@@ -84,7 +85,8 @@ function StatCard({
 const pillRadius = `${k(29.675)} ${k(11.612)} 0 ${k(29.675)}`;
 
 /** The four stat cards (1000+, 12 years, 50+, nearly 200), 609 × 375 in Figma. */
-function StatCluster() {
+async function StatCluster() {
+  const t = await getT();
   return (
     <div className="lp2-cluster">
       <div className={cn("lp2-cluster-inner", firaCode.className)}>
@@ -92,11 +94,11 @@ function StatCluster() {
         <StatCard
           box={at(0, 0, 390.93, 178.05)}
           delay={0.35}
-          label="1000+ commercial animations"
+          label={t("1000+ commercial animations")}
           className="bg-[#171717] hover:shadow-[0_22px_40px_-22px_rgba(1,97,242,0.65)]"
         >
           <p className="lp2-k text-white" style={{ ...at(39.35, 114.18, 145.15), ...labelStyle() }}>
-            Commercial Animations
+            {t("Commercial Animations")}
           </p>
           <Art
             src={`${H}/ellipse-75.png`}
@@ -140,15 +142,15 @@ function StatCluster() {
         <StatCard
           box={at(410.93, 0, 198.05, 178.05)}
           delay={0.45}
-          label="12 years of industry expertise"
+          label={t("12 years of industry expertise")}
           className="bg-[#fcf8ea] hover:shadow-[0_22px_40px_-22px_rgba(252,248,234,0.45)]"
         >
           <Art src={`${H}/num-12.svg`} box={at(21.92, 25.16, 69.04, 53.36)} imgClassName="object-fill" />
           <p className="lp2-k text-[#171717]" style={{ ...at(100.77, 64.1, 60), ...labelStyle(16.477, 18.589) }}>
-            Years
+            {t("Years")}
           </p>
           <p className="lp2-k text-[#171717]" style={{ ...at(31.61, 114.18, 145.15), ...labelStyle() }}>
-            of Industry Expertise
+            {t("of Industry Expertise")}
           </p>
           <span className="lp2-k block" style={at(138.7, 96.12, 99.1, 99.59)}>
             <span className="float-soft absolute inset-0 block">
@@ -161,7 +163,7 @@ function StatCluster() {
         <StatCard
           box={at(0, 196.11, 270.94, 178.05)}
           delay={0.55}
-          label="50+ creative and production professionals"
+          label={t("50+ creative and production professionals")}
           className="bg-[#fcf8ea] hover:shadow-[0_22px_40px_-22px_rgba(252,248,234,0.45)] hover:[--spread:calc(4*var(--k))]"
         >
           <Art src={`${H}/num-50.svg`} box={at(13.61, 32.28, 78.62, 50.32)} imgClassName="object-fill" />
@@ -173,7 +175,7 @@ function StatCluster() {
             +
           </p>
           <p className="lp2-k text-[#171717]" style={{ ...at(13.55, 116.76, 234.17), ...labelStyle() }}>
-            Creative & ProductionProfessionals
+            {t("Creative & Production Professionals")}
           </p>
           {[150.31, 170.95, 191.6, 212.24].map((x, index) => (
             <Art
@@ -190,15 +192,15 @@ function StatCluster() {
         <StatCard
           box={at(285.14, 196.52, 323.84, 178.05)}
           delay={0.65}
-          label="Nearly 200 videos for leading brands"
+          label={t("Nearly 200 videos for leading brands")}
           className="bg-[#171717] hover:shadow-[0_22px_40px_-22px_rgba(247,48,255,0.55)]"
         >
           <p className="lp2-k text-white" style={{ ...at(39.35, 114.18, 154.83), ...labelStyle() }}>
-            Videos for Leading Brands
+            {t("Videos for Leading Brands")}
           </p>
           <Art src={`${H}/num-200.svg`} box={at(39.35, 37.42, 132.25, 57.41)} imgClassName="object-fill" />
           <p className="lp2-k text-white" style={{ ...at(39.35, 11.61, 60), ...labelStyle(16.477, 18.589) }}>
-            Nearly
+            {t("Nearly")}
           </p>
 
           {/* Brand bubbles pop one after another on hover. */}
@@ -250,11 +252,14 @@ function Shade({ name, box, spill }: { name: string; box: CSSProperties; spill?:
 }
 
 /** Landing page 2 hero: "Your Creative Animation Partner." beside the stat cards. */
-export function LandingTwoHero() {
+export async function LandingTwoHero() {
+  const t = await getT();
+  // The English title is a drawing; other languages set it as text.
+  const drawnTitle = (await getLocale()) === "en";
   return (
     <section
       id="top"
-      aria-label="Your creative animation partner"
+      aria-label={t("Your creative animation partner")}
       className="relative isolate overflow-hidden bg-[#010101] lg:pt-6"
     >
       {/* Below lg: a strip of pixel charts glowing up from the bottom edge. */}
@@ -287,17 +292,26 @@ export function LandingTwoHero() {
 
           <div className="lp2-at max-lg:relative max-lg:w-[min(100%,420px)]" style={at(108.19, 144.59, 471.81, 128.68)}>
             <Reveal trigger="mount" blur offset={40} delay={0.1} className="size-full">
-              <h1 className="relative size-full">
-                <span className="sr-only">Your Creative Animation Partner.</span>
-                <Image
-                  src={`${H}/title.svg`}
-                  alt=""
-                  width={472}
-                  height={129}
-                  priority
-                  className="h-auto w-full lg:h-full"
-                />
-              </h1>
+              {drawnTitle ? (
+                <h1 className="relative size-full">
+                  <span className="sr-only">Your Creative Animation Partner.</span>
+                  <Image
+                    src={`${H}/title.svg`}
+                    alt=""
+                    width={472}
+                    height={129}
+                    priority
+                    className="h-auto w-full lg:h-full"
+                  />
+                </h1>
+              ) : (
+                <h1 className="lp2-title text-center font-bold text-white max-lg:text-[56px] max-lg:leading-[1.15]">
+                  {t("Your")}
+                  <span className="text-[#ff5400]">{t("Creative")}</span>
+                  <br />
+                  {t("Animation Partner.")}
+                </h1>
+              )}
             </Reveal>
           </div>
 
@@ -309,9 +323,9 @@ export function LandingTwoHero() {
                   dmSans.className,
                 )}
               >
-                Make complex ideas clear.
+                {t("Make complex ideas clear.")}
                 <br />
-                Make your brand stand out.
+                {t("Make your brand stand out.")}
               </p>
             </HeroRise>
           </div>

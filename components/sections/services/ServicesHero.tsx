@@ -1,7 +1,8 @@
+import { getT } from "@/lib/i18n/server";
 import { CenteredHero } from "@/components/sections/shared/CenteredHero";
 import type { ServiceEntry, ServicesPageContent } from "@/types";
 
-export function ServicesHero({
+export async function ServicesHero({
   content,
   services,
   linksToSituations,
@@ -10,10 +11,11 @@ export function ServicesHero({
   services: ServiceEntry[];
   linksToSituations: boolean;
 }) {
+  const t = await getT();
   return (
     <CenteredHero
-      ariaLabel="Services"
-      crumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
+      ariaLabel={t("Services")}
+      crumbs={[{ label: t("Home"), href: "/" }, { label: t("Services") }]}
       title={[content.heading, content.accent]}
       copy={content.paragraph}
       chips={services.map((service) => ({

@@ -8,7 +8,6 @@ export const jumpLinks = [
   { id: "alliance-team", label: "Alliance Team" },
   { id: "process", label: "Process" },
   { id: "grow-care", label: "GROW-CARE" },
-  { id: "response", label: "Response" },
   { id: "languages", label: "Languages" },
 ];
 
@@ -174,37 +173,6 @@ export const growCareSteps = [
   {
     title: "Next-stage planning",
     description: "Content, resources and priorities adjusted.",
-  },
-];
-
-export const responseLevels = [
-  {
-    label: "L1",
-    title: "Routine",
-    description: "Revisions and questions, logged and scheduled by priority.",
-    image: {
-      src: "/images/how-we-work/response-routine.jpg",
-      alt: "A hand pointing at a printed schedule pinned to a glass wall",
-    },
-  },
-  {
-    label: "L2",
-    title: "Key milestone",
-    description: "Before a launch or roadshow, the lead proposes an expedited plan.",
-    image: {
-      src: "/images/how-we-work/response-milestone.png",
-      alt: "Two speakers on a dark stage under a Beyond Intelligence keynote screen",
-    },
-  },
-  {
-    label: "L3",
-    title: "Major incident",
-    description: "Facts and risk checked first, then key roles mobilised.",
-    image: {
-      src: "/images/how-we-work/response-incident.jpg",
-      alt: "A team leaning over a desk to mark up printed plans together",
-      crop: { m00: 1, m11: 0.4167, m02: 0, m12: 0.5 },
-    },
   },
 ];
 

@@ -7,6 +7,7 @@ import { getAdminHomepage, updateAdminHomepage } from "./homepage";
 import { getAdminHowWeWork, updateAdminHowWeWork } from "./how-we-work";
 import { getAdminPrefooter, updateAdminPrefooter } from "./prefooter";
 import { getAdminShowcases, updateAdminShowcases } from "./showcases";
+import { getAdminTranslations, updateAdminTranslations } from "./translations";
 import { getAdminServicesPage, updateAdminServicesPage } from "./services-page";
 import {
   createService,
@@ -55,6 +56,8 @@ adminRouter.patch("/prefooter", updateAdminPrefooter);
 
 adminRouter.get("/showcases", getAdminShowcases);
 adminRouter.patch("/showcases", updateAdminShowcases);
+adminRouter.get("/translations", getAdminTranslations);
+adminRouter.patch("/translations", updateAdminTranslations);
 
 adminRouter.get("/services-page", getAdminServicesPage);
 adminRouter.patch("/services-page", updateAdminServicesPage);

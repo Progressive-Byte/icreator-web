@@ -11,7 +11,6 @@ export type PreviewSection =
   | "alliance"
   | "process"
   | "growCare"
-  | "response"
   | "languages"
   | "faq"
   | "consult";
@@ -63,7 +62,6 @@ function HeroPreviewBody({ content }: { content: HowWeWorkContent }) {
     content.alliance.navLabel,
     content.process.navLabel,
     content.growCare.navLabel,
-    content.response.navLabel,
     content.languages.navLabel,
   ];
 
@@ -325,42 +323,6 @@ function GrowCarePreviewBody({ content }: { content: HowWeWorkContent["growCare"
   );
 }
 
-function ResponsePreviewBody({ content }: { content: HowWeWorkContent["response"] }) {
-  return (
-    <div className="rounded-xl bg-white px-3 py-4">
-      <p className="text-[13px] font-normal leading-[1.18] tracking-[-0.015em] text-navy">
-        {content.statement || "Statement"}{" "}
-        <span className="text-navy/45">{content.muted || "Muted copy"}</span>
-      </p>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {content.points.slice(0, 3).map((point, index) => (
-          <div key={index} className="flex flex-col gap-1">
-            {point.image?.src.trim() ? (
-              <div className="h-16 overflow-hidden rounded-lg bg-[#f3f6f9]">
-                <PreviewImage
-                  src={point.image.src}
-                  alt={point.image.alt}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            ) : null}
-            <p className="text-[7px] font-medium text-[#0071d6]">
-              {point.label?.trim() || String(index + 1).padStart(2, "0")}
-            </p>
-            <p className="text-[9px] font-medium leading-tight text-navy">
-              {point.title || "Point title"}
-            </p>
-            <p className="text-[7px] leading-[1.4] text-ink-soft">
-              {point.description || "Point description"}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function LanguagesPreviewBody({ content }: { content: HowWeWorkContent["languages"] }) {
   return (
     <div className="rounded-xl bg-white px-3 py-4 text-center">
@@ -482,8 +444,6 @@ export function HowWeWorkPreviewPanel({
           <ProcessPreviewBody content={content.process} />
         ) : active === "growCare" ? (
           <GrowCarePreviewBody content={content.growCare} />
-        ) : active === "response" ? (
-          <ResponsePreviewBody content={content.response} />
         ) : active === "languages" ? (
           <LanguagesPreviewBody content={content.languages} />
         ) : active === "faq" ? (

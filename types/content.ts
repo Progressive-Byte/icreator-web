@@ -199,6 +199,8 @@ export type ShowcasesContent = {
   /** Second heading line, in blue italic. May be empty. */
   accent: string;
   paragraph: string;
+  /** The short facts under the text, e.g. "5+1" service areas. An empty list hides the row. */
+  stats: Array<{ value: string; label: string }>;
 };
 
 export type FooterLink = { label: string; href: string };
@@ -522,13 +524,6 @@ export type HowWeWorkStepContent = {
   description: string;
 };
 
-export type HowWeWorkResponsePointContent = {
-  label?: string;
-  title: string;
-  description: string;
-  image?: ProjectMedia;
-};
-
 export type HowWeWorkFaqContent = {
   question: string;
   answer: string;
@@ -574,12 +569,6 @@ export type HowWeWorkContent = {
     stats: HowWeWorkStatContent[];
     image: ProjectMedia;
     steps: HowWeWorkStepContent[];
-  };
-  response: {
-    navLabel: string;
-    statement: string;
-    muted: string;
-    points: HowWeWorkResponsePointContent[];
   };
   languages: {
     navLabel: string;
@@ -665,3 +654,6 @@ export type User = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** A Chinese text changed in the admin, found by its English original. */
+export type TranslationEntry = { source: string; text: string };

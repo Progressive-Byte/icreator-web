@@ -63,13 +63,6 @@ const step = z.object({
   description: required(howWeWorkLimits.stepDescription, "Step description"),
 });
 
-const point = z.object({
-  label: line(howWeWorkLimits.pointLabel).optional(),
-  title: required(howWeWorkLimits.pointTitle, "Point title"),
-  description: required(howWeWorkLimits.pointDescription, "Point description"),
-  image: media.optional(),
-});
-
 const faq = z.object({
   question: required(howWeWorkLimits.faqQuestion, "FAQ question"),
   answer: required(howWeWorkLimits.faqAnswer, "FAQ answer"),
@@ -116,12 +109,6 @@ export const contentSchema = z.object({
     stats: z.array(stat).max(howWeWorkLimits.stats),
     image: media,
     steps: z.array(step).max(howWeWorkLimits.steps),
-  }),
-  response: z.object({
-    navLabel: required(howWeWorkLimits.navLabel, "Response chip label"),
-    statement: required(howWeWorkLimits.sectionCopy, "Response statement"),
-    muted: required(howWeWorkLimits.sectionCopy, "Response muted line"),
-    points: z.array(point).max(howWeWorkLimits.points),
   }),
   languages: z.object({
     navLabel: required(howWeWorkLimits.navLabel, "Languages chip label"),

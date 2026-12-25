@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
@@ -34,6 +35,7 @@ function FilterSelect({
   onChange,
   className,
 }: FilterSelectProps) {
+  const t = useT();
   return (
     <div className="relative">
       <select
@@ -47,7 +49,7 @@ function FilterSelect({
       >
         {options.map((option, index) => (
           <option key={option} value={option}>
-            {index === 0 ? placeholder : option}
+            {index === 0 ? placeholder : t(option)}
           </option>
         ))}
       </select>
@@ -60,6 +62,7 @@ function FilterSelect({
 }
 
 export function WorkGrid({ projects }: WorkGridProps) {
+  const t = useT();
   const reduceMotion = useReducedMotion();
   const [pickedCategory, setCategory] = useState<string | null>(null);
   const [sector, setSector] = useState<string>(projectSectors[0]);
@@ -80,11 +83,13 @@ export function WorkGrid({ projects }: WorkGridProps) {
         const matchesCategory =
           category === projectCategories[0] || project.categories.includes(category);
         const matchesSector = sector === projectSectors[0] || project.sectorKey === sector;
-        const matchesCaseType = caseType === projectCaseTypes[0] || project.caseType === caseType;
+        // The case type is shown on the card, so it comes in the language of the page.
+        const matchesCaseType =
+          caseType === projectCaseTypes[0] || project.caseType === t(caseType);
 
         return matchesCategory && matchesSector && matchesCaseType;
       }),
-    [caseType, category, projects, sector],
+    [caseType, category, projects, sector, t],
   );
 
   const resetFilters = () => {
@@ -95,19 +100,19 @@ export function WorkGrid({ projects }: WorkGridProps) {
 
   if (projects.length === 0) {
     return (
-      <section aria-label="Project list" className="bg-white px-6 py-24 text-center lg:py-32">
+      <section aria-label={t("Project list")} className="bg-white px-6 py-24 text-center lg:py-32">
         <h2 className="text-[28px] leading-[1.2] tracking-[-0.01em] text-navy">
-          New case studies are on the way.
+          {t("New case studies are on the way.")}
         </h2>
         <p className="mx-auto mt-3 max-w-[440px] text-copy text-ink-muted">
-          We are preparing our latest work to share here.
+          {t("We are preparing our latest work to share here.")}
         </p>
       </section>
     );
   }
 
   return (
-    <section aria-label="Project list" className="bg-white pt-14 pb-4 lg:pt-16">
+    <section aria-label={t("Project list")} className="bg-white pt-14 pb-4 lg:pt-16">
       <div className="mx-auto w-full max-w-[1298px] px-6">
         <div className="sticky top-[84px] z-30 -mx-6 flex flex-col gap-5 bg-white/85 px-6 py-4 backdrop-blur-xl sm:top-[116px] lg:flex-row lg:items-center lg:justify-between lg:rounded-[16px]">
           <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
@@ -135,7 +140,7 @@ export function WorkGrid({ projects }: WorkGridProps) {
                       }
                     />
                   ) : null}
-                  <span className="relative z-10">{option}</span>
+                  <span className="relative z-10">{t(option)}</span>
                 </button>
               );
             })}
@@ -143,16 +148,16 @@ export function WorkGrid({ projects }: WorkGridProps) {
 
           <div className="flex items-center gap-3">
             <FilterSelect
-              label="Filter by sector"
-              placeholder="Sector"
+              label={t("Filter by sector")}
+              placeholder={t("Sector")}
               value={sector}
               options={projectSectors}
               onChange={setSector}
               className="w-[120px]"
             />
             <FilterSelect
-              label="Filter by case type"
-              placeholder="Case type"
+              label={t("Filter by case type")}
+              placeholder={t("Case type")}
               value={caseType}
               options={projectCaseTypes}
               onChange={setCaseType}
@@ -187,14 +192,14 @@ export function WorkGrid({ projects }: WorkGridProps) {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-4 py-20 text-center">
             <p className="text-[17px] text-ink-muted">
-              No cases match these filters yet.
+              {t("No cases match these filters yet.")}
             </p>
             <button
               type="button"
               onClick={resetFilters}
               className="inline-flex h-10 items-center rounded-full border border-ink/15 px-5 text-[15px] font-medium text-ink transition-colors hover:border-ink/30"
             >
-              Reset filters
+              {t("Reset filters")}
             </button>
           </div>
         ) : null}

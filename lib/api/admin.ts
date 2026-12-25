@@ -31,6 +31,8 @@ import type {
   ServicesPageRecord,
   ShowcasesInput,
   ShowcasesRecord,
+  TranslationEntry,
+  TranslationsRecord,
   UploadedImage,
 } from "@/types";
 import { getApiUrl } from "./base";
@@ -205,6 +207,17 @@ export function updateAdminShowcases(input: ShowcasesInput) {
   return adminRequest<ShowcasesRecord>("/admin/showcases", {
     method: "PATCH",
     body: input,
+  });
+}
+
+export function getAdminTranslations() {
+  return adminRequest<TranslationsRecord>("/admin/translations");
+}
+
+export function updateAdminTranslations(entries: TranslationEntry[]) {
+  return adminRequest<TranslationsRecord>("/admin/translations", {
+    method: "PATCH",
+    body: { entries },
   });
 }
 

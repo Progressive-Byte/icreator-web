@@ -1,5 +1,6 @@
+import { getT } from "@/lib/i18n/server";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { ArrowUpRight } from "lucide-react";
 import {
   HeroPill,
@@ -32,11 +33,12 @@ function headingSegments(heading: string, accent: string, accentStyle: boolean):
   ];
 }
 
-export function AboutHero({ content }: { content: AboutContent["hero"] }) {
+export async function AboutHero({ content }: { content: AboutContent["hero"] }) {
+  const t = await getT();
   return (
     <section
       id="top"
-      aria-label="About iCreator"
+      aria-label={t("About iCreator")}
       className="bg-hero-sweep relative isolate mx-auto mt-4 flex w-shell flex-col items-center gap-12 overflow-hidden rounded-[24px] px-4 pt-32 pb-4 sm:mt-6 sm:px-8 sm:pt-40 sm:pb-8 lg:gap-[72px] lg:px-[max(40px,calc((100%_-_1360px)/2))] lg:pt-[176px] lg:pb-10"
     >
       <div className="flex flex-col items-center gap-7 px-2 text-center">
@@ -68,9 +70,10 @@ export function AboutHero({ content }: { content: AboutContent["hero"] }) {
   );
 }
 
-export function WhoWeAreSection({ content }: { content: AboutContent["whoWeAre"] }) {
+export async function WhoWeAreSection({ content }: { content: AboutContent["whoWeAre"] }) {
+  const t = await getT();
   return (
-    <section aria-label="Who we are" className="bg-white">
+    <section aria-label={t("Who we are")} className="bg-white">
       <div className={cn(inner, "gap-16 py-24 lg:gap-24 lg:py-32")}>
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,632fr)_minmax(0,520fr)] lg:gap-24">
           <div className="flex flex-col gap-7">
@@ -111,7 +114,7 @@ export function WhoWeAreSection({ content }: { content: AboutContent["whoWeAre"]
               key={`${stat.label}-${index}`}
               offset={30}
               delay={0.05 * index}
-              className="flex flex-col gap-1.5 border-t border-navy/[0.12] pt-6"
+              className="flex flex-col gap-1.5 border-t border-navy/[0.12] pt-6 text-center"
             >
               <dt className="text-[3.5rem] font-light leading-none tracking-[-0.04em] text-navy lg:text-[80px]">
                 {stat.value}
@@ -225,13 +228,14 @@ function BeliefCard({
   );
 }
 
-export function ServiceAreasSection({
+export async function ServiceAreasSection({
   content,
   services,
 }: {
   content: AboutContent["serviceAreas"];
   services: ServiceEntry[];
 }) {
+  const t = await getT();
   return (
     <section aria-label={content.eyebrow} className="bg-white">
       <div className={cn(inner, "gap-14 pt-24 pb-12 lg:pt-32 lg:pb-16")}>
@@ -249,7 +253,7 @@ export function ServiceAreasSection({
               <Reveal offset={50} delay={0.04 * index} className="h-full">
                 <Link
                   href={`/services/${service.id}`}
-                  aria-label={`${service.title}: view service`}
+                  aria-label={t("{service}: view service", { service: service.title })}
                   className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-[#f3f6f9] transition-[translate,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_18px_36px_-20px_rgba(3,13,20,0.35)] focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A8FE8]"
                 >
                   <div
@@ -316,9 +320,10 @@ export function ServiceAreasSection({
   );
 }
 
-export function TeamSection({ content }: { content: AboutContent["team"] }) {
+export async function TeamSection({ content }: { content: AboutContent["team"] }) {
+  const t = await getT();
   return (
-    <section aria-label="Alliance Team" className="bg-white">
+    <section aria-label={t("Alliance Team")} className="bg-white">
       <div className={cn(inner, "gap-14 pt-12 pb-24 lg:pt-24 lg:pb-32")}>
         <SectionIntro
           eyebrow={content.eyebrow}

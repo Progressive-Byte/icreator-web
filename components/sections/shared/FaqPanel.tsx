@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useT } from "@/components/i18n/LocaleProvider";
+import { localizeHref } from "@/lib/i18n/config";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
@@ -60,12 +62,14 @@ export function FaqPanel({
   layout = "default",
   padBottom = layout === "wide" ? "sm" : "md",
 }: FaqPanelProps) {
+  const t = useT();
+  const locale = useLocale();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const reduceMotion = useReducedMotion();
   const uid = useId();
 
   return (
-    <section id={id} aria-label="Frequently asked questions" className={cn("bg-white", className)}>
+    <section id={id} aria-label={t("Frequently asked questions")} className={cn("bg-white", className)}>
       <div
         className={cn(
           "mx-auto flex w-shell flex-col gap-12 px-2 pt-24 pb-20 sm:px-8 lg:flex-row lg:gap-24 lg:pt-32",
@@ -76,25 +80,25 @@ export function FaqPanel({
         )}
       >
         <Reveal offset={40} className="flex flex-col gap-6 lg:w-[420px] lg:shrink-0">
-          <p className={cn(eyebrowClass, "text-ink-muted")}>{eyebrow}</p>
+          <p className={cn(eyebrowClass, "text-ink-muted")}>{t(eyebrow)}</p>
           <h2 className={cn(h2Class, "text-navy")}>
-            {title[0]}
+            {t(title[0])}
             {title[1] ? (
               <>
                 <br />
-                <span className="italic text-[#0A8FE8]">{title[1]}</span>
+                <span className="italic text-[#0A8FE8]">{t(title[1])}</span>
               </>
             ) : null}
           </h2>
-          {copy ? <p className="text-copy-lg font-light text-ink-soft">{copy}</p> : null}
+          {copy ? <p className="text-copy-lg font-light text-ink-soft">{t(copy)}</p> : null}
           <div className="flex flex-wrap gap-3 pt-2">
             {whatsappHref ? (
               <a href={whatsappHref} target="_blank" rel="noreferrer" className={darkButtonClass}>
-                Chat on WhatsApp
+                {t("Chat on WhatsApp")}
               </a>
             ) : null}
-            <a href={wechatHref} className={greyButtonClass}>
-              WeChat
+            <a href={localizeHref(wechatHref, locale)} className={greyButtonClass}>
+              {t("WeChat")}
             </a>
           </div>
         </Reveal>

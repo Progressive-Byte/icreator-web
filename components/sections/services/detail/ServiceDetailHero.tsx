@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import Link from "@/components/i18n/LocaleLink";
 import { TextReveal } from "@/components/ui/TextReveal";
 import {
   Breadcrumbs,
@@ -73,13 +74,14 @@ export function ServiceDetailHeroSkeleton() {
   );
 }
 
-export function ServiceDetailHero({
+export async function ServiceDetailHero({
   service,
   detail,
 }: {
   service: ServiceEntry;
   detail: ServiceDetail;
 }) {
+  const t = await getT();
   const { hero } = detail;
   // Art width as a share of the 560px Figma card (360px normally, 450px for events).
   const artWidth = `${(((hero.artSize ?? 360) / 560) * 100).toFixed(2)}%`;
@@ -91,8 +93,8 @@ export function ServiceDetailHero({
         <Breadcrumbs
           className="hero-drop"
           items={[
-            { label: "Home", href: "/" },
-            { label: "Services", href: "/services" },
+            { label: t("Home"), href: "/" },
+            { label: t("Services"), href: "/services" },
             { label: service.title },
           ]}
         />

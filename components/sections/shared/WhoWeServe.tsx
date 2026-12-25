@@ -1,5 +1,6 @@
+import { getT } from "@/lib/i18n/server";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { FIGMA_CTA_CLASS, buttonStyles } from "@/components/ui/Button";
 import { Marquee } from "@/components/ui/Marquee";
 import { Reveal } from "@/components/ui/Reveal";
@@ -16,14 +17,15 @@ import { SectionIntro, twoLine } from "./primitives";
 const LOGO_AREA = 3400;
 const LOGO_MAX_HEIGHT = 56;
 
-function ClientLogoMark({ name, src, aspect }: ClientLogo) {
+async function ClientLogoMark({ name, src, aspect }: ClientLogo) {
+  const t = await getT();
   const height = Math.min(Math.sqrt(LOGO_AREA / aspect), LOGO_MAX_HEIGHT);
   const width = height * aspect;
 
   return (
     <Image
       src={src}
-      alt={!name || name === "Client" ? "Client logo" : name}
+      alt={!name || name === "Client" ? t("Client logo") : name}
       width={Math.round(width)}
       height={Math.round(height)}
       unoptimized
@@ -38,7 +40,7 @@ function ClientLogoMark({ name, src, aspect }: ClientLogo) {
 }
 
 /** Rows of equal height that move in alternating directions. */
-function LogoTicker({
+async function LogoTicker({
   rows,
   gap,
   fade,
@@ -49,8 +51,9 @@ function LogoTicker({
   fade: number;
   className: string;
 }) {
+  const t = await getT();
   return (
-    <div aria-label="Teams we have worked with" className={cn("w-full flex-col", className)}>
+    <div aria-label={t("Teams we have worked with")} className={cn("w-full flex-col", className)}>
       {rows.map((row, index) => (
         <Marquee
           key={index}
@@ -81,7 +84,7 @@ type WhoWeServeProps = {
   className?: string;
 };
 
-export function WhoWeServe({
+export async function WhoWeServe({
   title,
   tags = [],
   logos,
@@ -90,11 +93,12 @@ export function WhoWeServe({
   variant = "default",
   className,
 }: WhoWeServeProps) {
+  const t = await getT();
   const about = variant === "about";
   const rows = logoRows(logos);
 
   return (
-    <section aria-label="Who we serve" className={cn("bg-white", className)}>
+    <section aria-label={t("Who we serve")} className={cn("bg-white", className)}>
       <div
         className={cn(
           "flex flex-col items-center",

@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { Reveal } from "@/components/ui/Reveal";
 import { ServiceShowcaseCard } from "@/components/ui/ServiceShowcaseCard";
 import { TextReveal } from "@/components/ui/TextReveal";
@@ -14,11 +15,12 @@ const hoverLabel = (href: string) =>
 
 type ServicesSectionProps = { content: HomepageContent["services"]; services: ServiceEntry[] };
 
-export function ServicesSection({ content, services }: ServicesSectionProps) {
+export async function ServicesSection({ content, services }: ServicesSectionProps) {
+  const t = await getT();
   const cards = services.filter((service) => service.onHomepage);
 
   return (
-    <section id="services" aria-label="Services" className="relative isolate">
+    <section id="services" aria-label={t("Services")} className="relative isolate">
       <div className="bg-sweep mx-auto w-shell rounded-[24px] pt-20 pb-24 sm:pt-28 lg:pt-[132px] lg:pb-32">
         <div className="mx-auto flex max-w-[900px] flex-col items-center px-6 text-center">
           <Reveal offset={40}>
@@ -55,7 +57,7 @@ export function ServicesSection({ content, services }: ServicesSectionProps) {
               tone={service.tone}
               index={index}
               href={service.homepageLink}
-              hoverLabel={hoverLabel(service.homepageLink)}
+              hoverLabel={t(hoverLabel(service.homepageLink))}
             />
           ))}
         </div>

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import type { ReactNode } from "react";
 import { HeroArt, HeroDrop, HeroRise } from "@/components/ui/HeroMotion";
 import { artBlend } from "@/components/ui/service-surfaces";

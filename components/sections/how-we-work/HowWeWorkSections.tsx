@@ -1,5 +1,6 @@
+import { getT } from "@/lib/i18n/server";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import {
   SectionIntro,
   Tag,
@@ -15,9 +16,10 @@ import type { HowWeWorkContent } from "@/types";
 const inner =
   "mx-auto flex w-shell flex-col gap-12 px-2 py-24 sm:px-8 lg:gap-16 lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:py-32";
 
-export function PlansSection({ content }: { content: HowWeWorkContent["plans"] }) {
+export async function PlansSection({ content }: { content: HowWeWorkContent["plans"] }) {
+  const t = await getT();
   return (
-    <section id="plans" aria-label="Plans" className="scroll-mt-28 bg-white">
+    <section id="plans" aria-label={t("Plans")} className="scroll-mt-28 bg-white">
       <div className={inner}>
         <SectionIntro
           eyebrow={content.eyebrow}
@@ -157,9 +159,10 @@ function BigStats({
   );
 }
 
-export function AllianceTeamSection({ content }: { content: HowWeWorkContent["alliance"] }) {
+export async function AllianceTeamSection({ content }: { content: HowWeWorkContent["alliance"] }) {
+  const t = await getT();
   return (
-    <section id="alliance-team" aria-label="Alliance Team" className="scroll-mt-28 bg-white">
+    <section id="alliance-team" aria-label={t("Alliance Team")} className="scroll-mt-28 bg-white">
       <div className={cn(inner, "pt-0 lg:pt-8")}>
         <SectionIntro
           eyebrow={content.eyebrow}
@@ -206,9 +209,10 @@ export function AllianceTeamSection({ content }: { content: HowWeWorkContent["al
   );
 }
 
-export function GrowCareSection({ content }: { content: HowWeWorkContent["growCare"] }) {
+export async function GrowCareSection({ content }: { content: HowWeWorkContent["growCare"] }) {
+  const t = await getT();
   return (
-    <section id="grow-care" aria-label="GROW-CARE delivery loop" className="scroll-mt-28 bg-white">
+    <section id="grow-care" aria-label={t("GROW-CARE delivery loop")} className="scroll-mt-28 bg-white">
       <div className={inner}>
         <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
           <div className="flex min-w-0 flex-1 flex-col gap-10">
@@ -256,9 +260,10 @@ export function GrowCareSection({ content }: { content: HowWeWorkContent["growCa
   );
 }
 
-export function LanguagesSection({ content }: { content: HowWeWorkContent["languages"] }) {
+export async function LanguagesSection({ content }: { content: HowWeWorkContent["languages"] }) {
+  const t = await getT();
   return (
-    <section id="languages" aria-label="Languages" className="scroll-mt-28 bg-white">
+    <section id="languages" aria-label={t("Languages")} className="scroll-mt-28 bg-white">
       <div className={cn(inner, "items-center pt-8 lg:gap-14 lg:pt-8")}>
         <SectionIntro
           title={twoLine(content.heading, content.accent)}
