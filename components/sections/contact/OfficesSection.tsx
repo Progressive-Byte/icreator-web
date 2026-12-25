@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { FigmaImage } from "@/components/ui/FigmaImage";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
@@ -6,18 +7,20 @@ import { cn } from "@/lib/utils";
 import type { AboutContent } from "@/types";
 import { twoLine } from "../shared/primitives";
 
+/** Amap, not Google Maps: Google is blocked in mainland China. */
 function directionsHref(address: string) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  return `https://uri.amap.com/search?keyword=${encodeURIComponent(address)}`;
 }
 
 /** Shown on About and Contact; edited with the About page. */
-export function OfficesSection({
+export async function OfficesSection({
   content,
   className,
 }: {
   content: AboutContent["offices"];
   className?: string;
 }) {
+  const t = await getT();
   return (
     <section
       id="offices"
@@ -86,7 +89,7 @@ export function OfficesSection({
                       rel="noreferrer"
                       className="group/directions inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] font-medium leading-[1.45] text-[#9ad6ff] transition-colors hover:text-white"
                     >
-                      Get directions
+                      {t("Get directions")}
                       <span
                         aria-hidden
                         className="transition-transform duration-300 group-hover/directions:translate-x-1"

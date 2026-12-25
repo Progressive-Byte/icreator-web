@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { Reveal } from "@/components/ui/Reveal";
 import { ReviewCard } from "@/components/ui/ReviewCard";
 import { TextReveal } from "@/components/ui/TextReveal";
@@ -23,14 +24,15 @@ function CardReveal({ review, index = 0 }: { review: HomepageReview; index?: num
  * Client reviews. On wide screens the heading stays pinned in the middle of the viewport while
  * two columns of cards scroll past on either side; smaller screens stack heading and cards.
  */
-export function ReviewsSection({ content }: { content: HomepageContent["reviews"] }) {
+export async function ReviewsSection({ content }: { content: HomepageContent["reviews"] }) {
+  const t = await getT();
   const headingSegments = twoLine(content.heading, content.accent);
   const indexed = content.items.map((review, index) => ({ review, index }));
   const leftColumn = indexed.filter(({ index }) => index % 2 === 0);
   const rightColumn = indexed.filter(({ index }) => index % 2 === 1);
 
   return (
-    <section id="reviews" aria-label="Client reviews" className="relative isolate">
+    <section id="reviews" aria-label={t("Client reviews")} className="relative isolate">
       <div className="mx-auto w-shell rounded-[24px] bg-hero-sweep">
         {/* Wide screens: pinned heading between two scrolling columns. */}
         <div className="hidden items-start justify-center gap-12 px-8 pt-[140px] pb-[200px] xl:flex 2xl:gap-[72px]">

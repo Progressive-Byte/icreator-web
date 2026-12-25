@@ -13,6 +13,14 @@ const contentSchema = z.object({
   heading: required(showcasesLimits.heading, "Heading"),
   accent: z.string().trim().max(showcasesLimits.accent),
   paragraph: required(showcasesLimits.paragraph, "Text"),
+  stats: z
+    .array(
+      z.object({
+        value: required(showcasesLimits.statValue, "Number"),
+        label: required(showcasesLimits.statLabel, "Text of the number"),
+      }),
+    )
+    .max(showcasesLimits.stats),
 });
 
 function toShowcasesRecord(doc: { content?: unknown; updatedAt?: Date | string } | null): ShowcasesRecord {

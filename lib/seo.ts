@@ -10,12 +10,19 @@ export const siteConfig = {
   email: "iCreatorBrand@gmail.com",
 };
 
-type MetadataOptions = {
+export type MetadataOptions = {
   title?: string;
   description?: string;
   path?: string;
   image?: string;
   noIndex?: boolean;
+};
+
+/** The language settings of a page; see lib/i18n/metadata.ts. */
+type LocaleOptions = {
+  locale?: string;
+  languages?: Record<string, string>;
+  translate?: (text: string) => string;
 };
 
 export function createMetadata({
@@ -24,23 +31,26 @@ export function createMetadata({
   path = "/",
   image,
   noIndex = false,
-}: MetadataOptions = {}): Metadata {
-  const resolvedTitle = title ? `${title} — ${siteConfig.name}` : siteConfig.title;
-  const resolvedDescription = description ?? siteConfig.description;
+  locale = siteConfig.locale,
+  languages,
+  translate = (text) => text,
+}: MetadataOptions & LocaleOptions = {}): Metadata {
+  const resolvedTitle = title ? `${title} — ${siteConfig.name}` : translate(siteConfig.title);
+  const resolvedDescription = description ?? translate(siteConfig.description);
   const url = new URL(path, siteConfig.url);
 
   return {
     title: resolvedTitle,
     description: resolvedDescription,
     metadataBase: new URL(siteConfig.url),
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages },
     openGraph: {
       type: "website",
       title: resolvedTitle,
       description: resolvedDescription,
       url,
       siteName: siteConfig.name,
-      locale: siteConfig.locale,
+      locale,
       images: image ? [{ url: image, alt: resolvedTitle }] : undefined,
     },
     twitter: {

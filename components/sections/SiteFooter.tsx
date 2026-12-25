@@ -1,5 +1,6 @@
+import { getT } from "@/lib/i18n/server";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { cacheLife } from "next/cache";
 import { FooterGradient } from "@/components/ui/FooterGradient";
 import { Reveal } from "@/components/ui/Reveal";
@@ -16,6 +17,7 @@ async function getCopyrightYear() {
 }
 
 export async function SiteFooter() {
+  const t = await getT();
   const [year, { footer, wordmark }, services] = await Promise.all([
     getCopyrightYear(),
     getPrefooterContent(),
@@ -84,7 +86,7 @@ export async function SiteFooter() {
                       "h-[46px] w-[183px] rounded-lg border-white/[0.16] bg-white/[0.07] px-0 text-white hover:bg-white/[0.12]",
                   })}
                 >
-                  Chat on WhatsApp
+                  {t("Chat on WhatsApp")}
                 </a>
               ) : null}
             </div>
@@ -93,7 +95,7 @@ export async function SiteFooter() {
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 xl:gap-8">
             <Reveal offset={150} duration={1} delay={0.1} ease={EASE_FOOTER}>
               <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-mist/60">
-                Services
+                {t("Services")}
               </p>
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
                 {services.map((service) => (
@@ -111,7 +113,7 @@ export async function SiteFooter() {
 
             <Reveal offset={150} duration={1} delay={0.15} ease={EASE_FOOTER}>
               <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-mist/60">
-                Company
+                {t("Company")}
               </p>
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
                 {footer.companyLinks.map((item, index) => (
@@ -126,7 +128,7 @@ export async function SiteFooter() {
 
             <Reveal offset={150} duration={1} delay={0.2} ease={EASE_FOOTER}>
               <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-mist/60">
-                Connect
+                {t("Connect")}
               </p>
               <ul className="mt-5 space-y-3 text-[15px] text-mist/85">
                 {footer.email ? (
@@ -158,13 +160,13 @@ export async function SiteFooter() {
                     </a>
                   </li>
                 ) : null}
-                {footer.wechatId ? <li className="text-mist/70">WeChat</li> : null}
+                {footer.wechatId ? <li className="text-mist/70">{t("WeChat")}</li> : null}
               </ul>
             </Reveal>
 
             <Reveal offset={150} duration={1} delay={0.25} ease={EASE_FOOTER}>
               <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-mist/60">
-                Offices
+                {t("Offices")}
               </p>
               <div className="mt-5 space-y-4 text-[13px] leading-relaxed text-body">
                 {footer.offices.map((office, index) => (
@@ -190,7 +192,7 @@ export async function SiteFooter() {
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/privacy" className="transition-colors hover:text-white">
-              Privacy policy
+              {t("Privacy policy")}
             </Link>
             {footer.socialLinks.map((social, index) => (
               <a

@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import Image from "next/image";
 import { buttonStyles } from "@/components/ui/Button";
 import { contactRows } from "@/lib/content/contact-page-content";
@@ -12,13 +13,14 @@ type DirectContactProps = {
 };
 
 /** The dark "direct contact" card beside the enquiry form (Contact page, landing page 1). */
-export function DirectContact({ content, className }: DirectContactProps) {
+export async function DirectContact({ content, className }: DirectContactProps) {
+  const t = await getT();
   const { name, role, photo, note, whatsapp, whatsappQr, wechatId, wechatQr, hours } = content;
 
   return (
     <aside
       id="direct-contact"
-      aria-label="Direct contact"
+      aria-label={t("Direct contact")}
       className={cn(
         "flex flex-col justify-between gap-10 self-stretch rounded-[24px] border border-white/[0.07] bg-[linear-gradient(180deg,#081520_0%,#0f3358_100%)] px-6 py-8 transition-colors duration-300 hover:border-white/[0.14] sm:px-9 sm:py-10 lg:w-[400px] lg:shrink-0",
         className,
@@ -54,7 +56,7 @@ export function DirectContact({ content, className }: DirectContactProps) {
                   : "flex justify-between gap-4 border-b border-white/[0.12] py-[14px]"
               }
             >
-              <span className="shrink-0 text-white">{row.label}</span>
+              <span className="shrink-0 text-white">{t(row.label)}</span>
               <a
                 href={row.href}
                 className="min-w-0 text-right text-white decoration-accent/60 underline-offset-4 transition-colors wrap-anywhere hover:text-accent hover:underline"
@@ -77,25 +79,25 @@ export function DirectContact({ content, className }: DirectContactProps) {
                 "h-[46px] w-full rounded-lg border-white/[0.16] bg-white/[0.07] px-0 text-white hover:bg-white/[0.12]",
             })}
           >
-            Chat on WhatsApp
+            {t("Chat on WhatsApp")}
           </a>
         ) : null}
 
         {whatsappQr.src ? (
           <div className="flex items-center gap-4">
-            <ContactQr src={whatsappQr.src} label="WhatsApp QR code" />
+            <ContactQr src={whatsappQr.src} label={t("WhatsApp QR code")} />
             <div className="flex flex-col gap-1">
               <p className="text-[16px] font-medium leading-[1.5] text-white">WhatsApp</p>
-              <p className="text-[14px] leading-[1.45] text-body">Scan to start a chat</p>
+              <p className="text-[14px] leading-[1.45] text-body">{t("Scan to start a chat")}</p>
             </div>
           </div>
         ) : null}
 
         {wechatQr.src || wechatId ? (
           <div className="flex items-center gap-4">
-            {wechatQr.src ? <ContactQr src={wechatQr.src} label="WeChat QR code" /> : null}
+            {wechatQr.src ? <ContactQr src={wechatQr.src} label={t("WeChat QR code")} /> : null}
             <div className="flex flex-col gap-1">
-              <p className="text-[16px] font-medium leading-[1.5] text-white">WeChat</p>
+              <p className="text-[16px] font-medium leading-[1.5] text-white">{t("WeChat")}</p>
               {wechatId ? (
                 <p className="text-[14px] leading-[1.45] text-body">ID: {wechatId}</p>
               ) : null}

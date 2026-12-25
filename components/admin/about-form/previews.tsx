@@ -117,7 +117,7 @@ function WhoWeArePreviewBody({ content }: { content: AboutContent["whoWeAre"] })
             .filter((stat) => stat.value.trim() || stat.label.trim())
             .slice(0, 4)
             .map((stat, index) => (
-              <div key={index} className="border-t border-navy/10 pt-1.5">
+              <div key={index} className="border-t border-navy/10 pt-1.5 text-center">
                 <dt className="text-[16px] font-light leading-none text-navy">
                   {stat.value || "0"}
                 </dt>

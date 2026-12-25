@@ -5,7 +5,7 @@ import { refreshShowcases } from "@/app/admin/(panel)/showcases/actions";
 import { EditorForm, Section } from "@/components/admin/editor/EditorForm";
 import { LoadRecord } from "@/components/admin/editor/LoadRecord";
 import { useEditor } from "@/components/admin/editor/useEditor";
-import { Row, TextArea, TextField } from "@/components/admin/project-form/fields";
+import { PairList, Row, TextArea, TextField } from "@/components/admin/project-form/fields";
 import { getAdminShowcases, updateAdminShowcases } from "@/lib/api/admin";
 import { showcasesLimits } from "@/lib/content/showcases-content";
 import type { ShowcasesContent, ShowcasesRecord } from "@/types";
@@ -29,7 +29,7 @@ function ShowcasesEditor({ record }: { record: ShowcasesRecord }) {
     refresh: refreshShowcases,
   });
 
-  const set = (key: keyof ShowcasesContent) => (value: string) =>
+  const set = (key: Exclude<keyof ShowcasesContent, "stats">) => (value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   return (
@@ -77,6 +77,16 @@ function ShowcasesEditor({ record }: { record: ShowcasesRecord }) {
           counter
           rows={4}
         />
+        <PairList
+          label="Numbers"
+          hint="Shown in a row under the text. Remove all of them to hide the row."
+          items={form.stats}
+          onChange={(stats) => setForm((current) => ({ ...current, stats }))}
+          keys={["value", "label"]}
+          placeholders={["5+1", "service areas"]}
+          max={showcasesLimits.stats}
+          addLabel="Add number"
+        />
       </Section>
     </EditorForm>
   );
@@ -106,6 +116,16 @@ function HeroPreview({ content }: { content: ShowcasesContent }) {
           <p className="mt-3 max-w-[300px] text-[10px] font-light leading-[1.5] text-body">
             {content.paragraph}
           </p>
+          {content.stats.length > 0 ? (
+            <dl className="mt-5 flex flex-wrap items-start justify-center gap-x-6 gap-y-3">
+              {content.stats.map((stat, index) => (
+                <div key={index}>
+                  <dt className="text-[14px] leading-none text-white">{stat.value}</dt>
+                  <dd className="mt-1 text-[7px] leading-[1.3] text-[#dce3ea]">{stat.label}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </div>
     </div>

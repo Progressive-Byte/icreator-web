@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { BorderBeam } from "@/components/ui/BorderBeam";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { ContactForm } from "./ContactForm";
@@ -5,19 +6,20 @@ import type { ContactPageContent } from "@/types";
 import { twoLine } from "../shared/primitives";
 import { DirectContact } from "./DirectContact";
 
-export function ContactHero({
+export async function ContactHero({
   content,
   serviceOptions,
 }: {
   content: ContactPageContent;
   serviceOptions?: readonly string[];
 }) {
+  const t = await getT();
   const { hero, form, direct } = content;
 
   return (
     <section
       id="top"
-      aria-label="Contact"
+      aria-label={t("Contact")}
       className="relative isolate mx-auto mt-4 flex w-shell flex-col gap-12 overflow-hidden rounded-[24px] bg-hero-sweep px-4 pt-32 pb-4 sm:mt-7 sm:px-8 sm:pb-8 sm:pt-40 lg:gap-[72px] lg:px-[max(72px,calc((100%_-_1250px)/2))] lg:pt-[168px] lg:pb-[72px]"
     >
       <div className="flex flex-col items-center gap-7 px-2 text-center">

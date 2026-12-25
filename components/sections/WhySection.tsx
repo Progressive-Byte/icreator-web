@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { Fragment } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { TextReveal } from "@/components/ui/TextReveal";
@@ -5,14 +6,15 @@ import { WhyCards } from "@/components/sections/WhyCards";
 import { twoLine } from "@/components/sections/shared/primitives";
 import type { HomepageContent } from "@/types";
 
-export function WhySection({ content }: { content: HomepageContent["why"] }) {
+export async function WhySection({ content }: { content: HomepageContent["why"] }) {
+  const t = await getT();
   // The label is in capitals, except the brand name's lowercase "i".
   const [beforeName, ...afterName] = content.eyebrow.split("iCreator");
 
   return (
     <section
       id="about"
-      aria-label="Why iCreator"
+      aria-label={t("Why iCreator")}
       className="relative isolate overflow-x-clip bg-white"
     >
       <div className="mx-auto w-shell pt-20 pb-24 sm:pt-24 lg:pt-[120px] lg:pb-[128px]">

@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { MediaReveal } from "@/components/ui/MediaReveal";
 import { Reveal } from "@/components/ui/Reveal";
@@ -7,7 +8,8 @@ import { splitVideoParagraph } from "@/lib/content/homepage";
 import type { TextSegment } from "@/lib/split-text";
 import type { HomepageContent } from "@/types";
 
-export function WorkSection({ content }: { content: HomepageContent["video"] }) {
+export async function WorkSection({ content }: { content: HomepageContent["video"] }) {
+  const t = await getT();
   const segments: TextSegment[] = [{ text: content.heading }];
 
   if (content.accent.trim()) {
@@ -35,7 +37,7 @@ export function WorkSection({ content }: { content: HomepageContent["video"] }) 
         <ShowreelPlayer
           src={content.videoUrl}
           cover={content.cover.src}
-          label={content.cover.alt || "iCreator showreel"}
+          label={content.cover.alt || t("iCreator showreel")}
           // The cover is the frame at 0.35s; the silent preview starts there so the swap is seamless.
           previewStart={0.35}
           className="aspect-video rounded-[24px] shadow-[0_30px_30px_-20px_rgba(3,13,20,0.18)]"

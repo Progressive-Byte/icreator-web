@@ -1,10 +1,12 @@
+import { getT } from "@/lib/i18n/server";
 import { GlowLine, SectionIntro, twoLine } from "@/components/sections/shared/primitives";
 import { BorderBeam } from "@/components/ui/BorderBeam";
 import { Reveal } from "@/components/ui/Reveal";
 import { darkCardStyle } from "@/components/ui/service-surfaces";
 import type { ServicesPageContent } from "@/types";
 
-export function SituationsSection({ content }: { content: ServicesPageContent["situations"] }) {
+export async function SituationsSection({ content }: { content: ServicesPageContent["situations"] }) {
+  const t = await getT();
   return (
     <section id="situations" aria-label={content.eyebrow} className="relative isolate">
       <div className="bg-sweep mx-auto flex w-shell flex-col gap-12 overflow-hidden rounded-[24px] px-4 py-20 sm:px-8 sm:py-24 lg:gap-[72px] lg:py-32">
@@ -34,7 +36,7 @@ export function SituationsSection({ content }: { content: ServicesPageContent["s
                   {situation.suggest.length > 0 ? (
                     <div className="mt-auto flex flex-col gap-3 border-t border-white/[0.07] pt-5">
                       <p className="text-[11px] font-medium uppercase leading-none tracking-[0.16em] text-white">
-                        We&apos;d suggest
+                        {t("We’d suggest")}
                       </p>
                       <ul className="flex flex-wrap gap-2">
                         {situation.suggest.map((item) => (

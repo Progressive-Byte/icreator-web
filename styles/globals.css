@@ -120,6 +120,31 @@
   }
 }
 
+/* Chinese type has no italics, so accent lines are only coloured. Outside a layer to win over
+   the `italic` utility. */
+:lang(zh-Hant) :is(em, .italic) {
+  font-style: normal;
+}
+
+/* The light weight of Chinese system fonts is too thin for small text; and no line ends with one
+   lonely character. */
+:lang(zh-Hant) :is(p, li, dd).font-light {
+  font-weight: 400;
+}
+
+:lang(zh-Hant) :is(p, li, dd) {
+  text-wrap: pretty;
+}
+
+:lang(zh-Hant) :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* The special Latin fonts of landing page 2 have no Chinese. */
+:lang(zh-Hant) :is(.lp2-subtitle, .lp2-cluster-inner) {
+  font-family: inherit;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -130,6 +155,16 @@
     background: var(--white);
     color: var(--ink);
     font-family: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Chinese uses the visitor's own system font after the Latin one, so there is no
+     large font file to download. */
+  :lang(zh-Hant) body,
+  textarea:lang(zh-Hant) {
+    font-family:
+      var(--font-zh-punctuation), var(--font-inter-tight), "PingFang HK", "PingFang TC", "Microsoft JhengHei UI",
+      "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC", sans-serif;
+    line-break: strict;
   }
 
   ::selection {
@@ -781,6 +816,11 @@ html.lenis body {
       top: calc(var(--y) * var(--u));
       width: calc(var(--w) * var(--u));
       height: calc(var(--h) * var(--u));
+    }
+
+    .lp2-title {
+      font-size: calc(58 * var(--u));
+      line-height: calc(64 * var(--u));
     }
 
     .lp2-subtitle {

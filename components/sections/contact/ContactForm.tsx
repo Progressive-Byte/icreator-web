@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { AlertCircle, ArrowUpRight, Check, Loader2, Mail, Send } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
@@ -406,10 +407,14 @@ export function ContactForm({
   const isConsult = variant === "consult";
   const isLight = themeName === "light";
   const t = themes[themeName];
+  const tr = useT();
+  const services = serviceOptions.map((option) => tr(option));
+  const intentOptions = intents.map((option) => tr(option));
+  const timeframeOptions = timeframes.map((option) => tr(option));
   const reduceMotion = useReducedMotion();
   const nameRef = useRef<HTMLInputElement>(null);
-  const [pickedIntent, setIntent] = useState<string>(intents[0] ?? "");
-  const intent: string = isConsult ? consultIntent : pickedIntent;
+  const [pickedIntent, setIntent] = useState<string>(intentOptions[0] ?? "");
+  const intent: string = isConsult ? tr(consultIntent) : pickedIntent;
   const [service, setService] = useState(defaultService);
   const [timeframe, setTimeframe] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
@@ -436,7 +441,7 @@ export function ContactForm({
 
     if (!service) {
       document.getElementById(`${id}-service`)?.focus();
-      setStatus({ state: "error", message: "Please choose a service." });
+      setStatus({ state: "error", message: tr("Please choose a service.") });
       return;
     }
 
@@ -471,8 +476,8 @@ export function ContactForm({
         state: "error",
         message:
           error instanceof ApiError
-            ? error.message
-            : "We could not send your enquiry. Please try again or email us directly.",
+            ? tr(error.message)
+            : tr("We could not send your enquiry. Please try again or email us directly."),
       });
     }
   }
@@ -531,26 +536,27 @@ export function ContactForm({
 
               <div className="flex flex-col gap-2">
                 <p className={cn("text-[11px] font-medium uppercase leading-none tracking-[0.16em]", t.successEyebrow)}>
-                  Enquiry received
+                  {tr("Enquiry received")}
                 </p>
                 <h2
                   id={`${id}-title`}
                   className={cn("text-[24px] font-normal leading-[1.2] tracking-[-0.01em] sm:text-[28px]", t.title)}
                 >
-                  Thanks, {firstName}. We&rsquo;re on it.
+                  {tr("Thanks, {name}. We’re on it.", { name: firstName ?? "" })}
                 </h2>
                 <p className={cn("max-w-[440px] text-[15px] font-light leading-[1.6]", t.successBody)}>
-                  A project lead will reply within one working day to{" "}
-                  <span className={t.successStrong}>{sent.email}</span>.
+                  {tr("A project lead will reply within one working day to")}{" "}
+                  <span className={t.successStrong}>{sent.email}</span>
+                  {tr(".")}
                 </p>
               </div>
             </div>
 
             <dl className={cn("divide-y overflow-hidden rounded-xl border text-[13px]", t.summary)}>
-              <SummaryRow theme={t} label="Service" value={sent.service} />
-              {sent.timeframe ? <SummaryRow theme={t} label="Start" value={sent.timeframe} /> : null}
-              <SummaryRow theme={t} label="Enquiry type" value={sent.intent} />
-              <SummaryRow theme={t} label="Reference" value={sent.reference} mono />
+              <SummaryRow theme={t} label={tr("Service")} value={sent.service} />
+              {sent.timeframe ? <SummaryRow theme={t} label={tr("Start")} value={sent.timeframe} /> : null}
+              <SummaryRow theme={t} label={tr("Enquiry type")} value={sent.intent} />
+              <SummaryRow theme={t} label={tr("Reference")} value={sent.reference} mono />
             </dl>
 
             <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center">
@@ -567,7 +573,7 @@ export function ContactForm({
                       })
                 }
               >
-                Send another enquiry
+                {tr("Send another enquiry")}
               </button>
               {directEmail ? (
               <a
@@ -575,7 +581,7 @@ export function ContactForm({
                 className={cn("group inline-flex items-center gap-2 text-[14px] font-medium transition-colors", t.link)}
               >
                 <Mail size={15} strokeWidth={1.75} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
-                Email us directly
+                {tr("Email us directly")}
               </a>
               ) : null}
             </div>
@@ -604,14 +610,14 @@ export function ContactForm({
                 (isConsult || !title) && "sr-only",
               )}
             >
-              {isConsult ? "Book a consultation" : title || "Project enquiry"}
+              {tr(isConsult ? "Book a consultation" : title || "Project enquiry")}
             </h2>
 
             {isConsult ? null : (
             <fieldset className={cn("flex flex-col", t.legendGap)}>
-              <legend className={t.legend}>What is this about?</legend>
+              <legend className={t.legend}>{tr("What is this about?")}</legend>
               <div className="flex flex-wrap gap-2">
-                {intents.map((option) => {
+                {intentOptions.map((option) => {
                   const selected = option === intent;
 
                   return (
@@ -640,7 +646,7 @@ export function ContactForm({
             )}
 
             <div className={cn("flex flex-col sm:flex-row sm:gap-4", t.stack)}>
-              <Field theme={t} label="Your name" htmlFor={`${id}-name`}>
+              <Field theme={t} label={tr("Your name")} htmlFor={`${id}-name`}>
                 <input
                   ref={nameRef}
                   id={`${id}-name`}
@@ -649,24 +655,24 @@ export function ContactForm({
                   required
                   minLength={2}
                   maxLength={80}
-                  placeholder="e.g. Chan Tai Man"
+                  placeholder={tr("e.g. Chan Tai Man")}
                   className={t.field}
                 />
               </Field>
-              <Field theme={t} label="Company" htmlFor={`${id}-company`}>
+              <Field theme={t} label={tr("Company")} htmlFor={`${id}-company`}>
                 <input
                   id={`${id}-company`}
                   name="company"
                   autoComplete="organization"
                   maxLength={120}
-                  placeholder="Company name"
+                  placeholder={tr("Company name")}
                   className={t.field}
                 />
               </Field>
             </div>
 
             <div className={cn("flex flex-col sm:flex-row sm:gap-4", t.stack)}>
-              <Field theme={t} label="Work email" htmlFor={`${id}-email`}>
+              <Field theme={t} label={tr("Work email")} htmlFor={`${id}-email`}>
                 <input
                   id={`${id}-email`}
                   name="email"
@@ -681,21 +687,21 @@ export function ContactForm({
                   suppressHydrationWarning
                 />
               </Field>
-              <Field theme={t} label="Phone or WhatsApp (optional)" htmlFor={`${id}-phone`}>
+              <Field theme={t} label={tr("Phone or WhatsApp (optional)")} htmlFor={`${id}-phone`}>
                 <input
                   id={`${id}-phone`}
                   name="phone"
                   type="tel"
                   autoComplete="tel"
                   maxLength={40}
-                  placeholder="Country code + number"
+                  placeholder={tr("Country code + number")}
                   className={t.field}
                 />
               </Field>
             </div>
 
             <div className={cn("flex flex-col sm:flex-row sm:gap-4", t.stack)}>
-              <Field theme={t} label="Service" htmlFor={`${id}-service`}>
+              <Field theme={t} label={tr("Service")} htmlFor={`${id}-service`}>
                 <SelectField
                   theme={t}
                   id={`${id}-service`}
@@ -707,34 +713,34 @@ export function ContactForm({
                       setStatus({ state: "idle" });
                     }
                   }}
-                  placeholder="Choose a service"
-                  options={serviceOptions}
+                  placeholder={tr("Choose a service")}
+                  options={services}
                   required
                 />
               </Field>
               {isConsult ? null : (
-                <Field theme={t} label="When do you want to start? (optional)" htmlFor={`${id}-timeframe`}>
+                <Field theme={t} label={tr("When do you want to start? (optional)")} htmlFor={`${id}-timeframe`}>
                   <SelectField
                   theme={t}
                     id={`${id}-timeframe`}
                     name="timeframe"
                     value={timeframe}
                     onChange={setTimeframe}
-                    placeholder="Choose a timeframe"
-                    options={timeframes}
+                    placeholder={tr("Choose a timeframe")}
+                    options={timeframeOptions}
                   />
                 </Field>
               )}
             </div>
 
-            <Field theme={t} label="What do you need?" htmlFor={`${id}-message`} className="flex-none">
+            <Field theme={t} label={tr("What do you need?")} htmlFor={`${id}-message`} className="flex-none">
               <textarea
                 id={`${id}-message`}
                 name="message"
                 required
-                minLength={10}
+                minLength={4}
                 maxLength={5000}
-                placeholder="Goals, timing, budget range…"
+                placeholder={tr("Goals, timing, budget range…")}
                 className={cn(t.field, t.textarea)}
               />
             </Field>
@@ -769,7 +775,7 @@ export function ContactForm({
                     {sending ? (
                       <Loader2 size={16} className={reduceMotion ? undefined : "animate-spin"} />
                     ) : null}
-                    {sending ? "Sending…" : submitLabel}
+                    {sending ? tr("Sending…") : tr(submitLabel)}
                   </span>
                   <span
                     aria-hidden
@@ -782,7 +788,7 @@ export function ContactForm({
                   {sending ? (
                     <span className="inline-block size-1.5 animate-pulse rounded-full bg-[#e62040]" />
                   ) : null}
-                  {sending ? "Sending your enquiry…" : "We only use your details to reply."}
+                  {tr(sending ? "Sending your enquiry…" : "We only use your details to reply.")}
                 </p>
               </div>
             ) : (
@@ -791,7 +797,7 @@ export function ContactForm({
                   {sending ? (
                     <span className="inline-block size-1.5 animate-pulse rounded-full bg-accent" />
                   ) : null}
-                  {sending ? "Sending your enquiry…" : "We only use your details to reply."}
+                  {tr(sending ? "Sending your enquiry…" : "We only use your details to reply.")}
                 </p>
                 <button
                   type="submit"
@@ -818,7 +824,7 @@ export function ContactForm({
                       className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                     />
                   )}
-                  {sending ? "Sending…" : submitLabel}
+                  {sending ? tr("Sending…") : tr(submitLabel)}
                 </button>
               </div>
             )}

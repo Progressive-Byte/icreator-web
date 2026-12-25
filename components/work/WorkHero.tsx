@@ -4,12 +4,6 @@ import { TextReveal } from "@/components/ui/TextReveal";
 import type { TextSegment } from "@/lib/split-text";
 import type { ShowcasesContent } from "@/types";
 
-const stats = [
-  { value: "6", label: "case categories" },
-  { value: "5+1", label: "service areas" },
-  { value: "Verified", label: "every figure sourced and approved" },
-];
-
 export function WorkHero({ content }: { content: ShowcasesContent }) {
   const segments: TextSegment[] = [{ text: content.heading }];
 
@@ -19,7 +13,6 @@ export function WorkHero({ content }: { content: ShowcasesContent }) {
 
   return (
     <section className="relative isolate mx-auto mt-4 w-shell overflow-hidden rounded-[24px] bg-hero-sweep sm:mt-7">
-
       <div className="mx-auto flex max-w-[900px] flex-col items-center px-6 pt-40 pb-16 text-center sm:pt-44 lg:pt-[172px] lg:pb-20">
         <Reveal offset={60} trigger="mount">
           <span className="relative inline-flex">
@@ -45,19 +38,21 @@ export function WorkHero({ content }: { content: ShowcasesContent }) {
           </p>
         </Reveal>
 
-        <Reveal offset={40} delay={0.4} trigger="mount" className="mt-12 w-full">
-          <dl className="flex flex-wrap items-start justify-center gap-x-16 gap-y-8">
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="sr-only">{stat.label}</dt>
-                <dd className="text-[1.75rem] leading-none tracking-[-0.02em] text-white">
-                  {stat.value}
-                </dd>
-                <dd className="mt-2 text-[12px] leading-[1.3] text-[#dce3ea]">{stat.label}</dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
+        {content.stats.length > 0 ? (
+          <Reveal offset={40} delay={0.4} trigger="mount" className="mt-12 w-full">
+            <dl className="flex flex-wrap items-start justify-center gap-x-16 gap-y-8">
+              {content.stats.map((stat) => (
+                <div key={stat.label}>
+                  <dt className="sr-only">{stat.label}</dt>
+                  <dd className="text-[1.75rem] leading-none tracking-[-0.02em] text-white">
+                    {stat.value}
+                  </dd>
+                  <dd className="mt-2 text-[12px] leading-[1.3] text-[#dce3ea]">{stat.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        ) : null}
       </div>
     </section>
   );

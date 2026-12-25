@@ -1,6 +1,7 @@
+import { getT } from "@/lib/i18n/server";
 import type { ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import {
   SectionIntro,
   Tag,
@@ -204,19 +205,20 @@ function SystemTile({
   );
 }
 
-function System({ feature }: { feature: Extract<ServiceFeature, { kind: "system" }> }) {
+async function System({ feature }: { feature: Extract<ServiceFeature, { kind: "system" }> }) {
+  const t = await getT();
   const tiles = [
     {
-      label: "Identity",
-      caption: "Logo, VI extension, templates",
+      label: t("Identity"),
+      caption: t("Logo, VI extension, templates"),
       visualClassName: "bg-navy",
       content: (
         <Image src="/footer-logo.svg" alt="" width={1200} height={148} className="h-auto w-[96.22%]" />
       ),
     },
     {
-      label: "Type",
-      caption: "Latin + Chinese pairing",
+      label: t("Type"),
+      caption: t("Latin + Chinese pairing"),
       content: (
         <p className="flex items-baseline gap-7 text-navy">
           <span className="text-[72px] font-normal leading-none tracking-[-0.04em] sm:text-[96px]">Aa</span>
@@ -225,8 +227,8 @@ function System({ feature }: { feature: Extract<ServiceFeature, { kind: "system"
       ),
     },
     {
-      label: "Colour",
-      caption: "Core and support palette",
+      label: t("Colour"),
+      caption: t("Core and support palette"),
       content: (
         <div className="flex">
           {swatches.map((colour, index) => (
@@ -243,8 +245,8 @@ function System({ feature }: { feature: Extract<ServiceFeature, { kind: "system"
       ),
     },
     {
-      label: "Animation",
-      caption: "Logo, product, tech motion",
+      label: t("Animation"),
+      caption: t("Logo, product, tech motion"),
       visualClassName: "bg-[linear-gradient(180deg,#020c13_0%,#1b4d7d_100%)]",
       content: (
         <div className="flex flex-col items-center gap-2.5">
@@ -263,8 +265,8 @@ function System({ feature }: { feature: Extract<ServiceFeature, { kind: "system"
       ),
     },
     {
-      label: "Stage visuals",
-      caption: "Key visuals, stage screens",
+      label: t("Stage visuals"),
+      caption: t("Key visuals, stage screens"),
       content: (
         <FigmaImage
           src="/images/services/visual-motion/stage-visuals.png"
@@ -276,8 +278,8 @@ function System({ feature }: { feature: Extract<ServiceFeature, { kind: "system"
       ),
     },
     {
-      label: "Pitch decks",
-      caption: "Decks, investor materials",
+      label: t("Pitch decks"),
+      caption: t("Decks, investor materials"),
       content: (
         <FigmaImage
           src="/images/services/visual-motion/pitch-decks.png"
@@ -308,7 +310,8 @@ function System({ feature }: { feature: Extract<ServiceFeature, { kind: "system"
   );
 }
 
-function Situations({ feature }: { feature: Extract<ServiceFeature, { kind: "situations" }> }) {
+async function Situations({ feature }: { feature: Extract<ServiceFeature, { kind: "situations" }> }) {
+  const t = await getT();
   return (
     <div className={sectionInner}>
       <SectionIntro
@@ -374,7 +377,7 @@ function Situations({ feature }: { feature: Extract<ServiceFeature, { kind: "sit
                       : cn(darkButtonClass, "self-start")
                   }
                 >
-                  Discuss this
+                  {t("Discuss this")}
                 </Link>
               </article>
             </Reveal>

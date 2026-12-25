@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Labelled } from "@/components/i18n/Labelled";
+import Link from "@/components/i18n/LocaleLink";
 import type { ReactNode } from "react";
 import { BorderBeam } from "@/components/ui/BorderBeam";
 import { Reveal } from "@/components/ui/Reveal";
@@ -33,7 +34,7 @@ export function twoLine(first: string, accent?: string): TextSegment[] {
 type Tone = "light" | "dark";
 
 type SectionIntroProps = {
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title: TextSegment[];
   copy?: ReactNode;
   tone?: Tone;
@@ -128,7 +129,7 @@ export type Crumb = { label: string; href?: string };
 
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={className}>
+    <Labelled as="nav" label="Breadcrumb" className={className}>
       <ol className="flex flex-wrap items-center gap-2 text-[14px] leading-[1.45]">
         {items.map((item, index) => {
           const last = index === items.length - 1;
@@ -152,7 +153,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
           );
         })}
       </ol>
-    </nav>
+    </Labelled>
   );
 }
 

@@ -17,10 +17,9 @@ import type {
   HowWeWorkAllianceSideContent,
   HowWeWorkFaqContent,
   HowWeWorkPlanContent,
-  HowWeWorkResponsePointContent,
   HowWeWorkStepContent,
 } from "@/types";
-import { emptyFaq, emptyMedia, emptyPlan, emptyPoint, emptySide, emptyStep } from "./model";
+import { emptyFaq, emptyPlan, emptySide, emptyStep } from "./model";
 
 type UploadHandlers = {
   onUploadingChange: (busy: boolean) => void;
@@ -261,82 +260,6 @@ export function StepListEditor({
         label={`Add ${label.replace(/s$/, "").toLowerCase()}`}
         disabled={items.length >= howWeWorkLimits.steps}
         onClick={() => onChange([...items, emptyStep()])}
-      />
-    </div>
-  );
-}
-
-export function ResponsePointList({
-  items,
-  onChange,
-  onUploadingChange,
-  onError,
-}: {
-  items: HowWeWorkResponsePointContent[];
-  onChange: (items: HowWeWorkResponsePointContent[]) => void;
-} & UploadHandlers) {
-  return (
-    <div className="flex flex-col gap-3">
-      <CountHeader label="Response points" count={items.length} max={howWeWorkLimits.points} />
-
-      {items.map((item, index) => {
-        const update = (patch: Partial<HowWeWorkResponsePointContent>) =>
-          onChange(items.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-
-        return (
-          <ListCard
-            key={index}
-            label={`Point ${index + 1}`}
-            title={item.title}
-            thumb={item.image?.src}
-            index={index}
-            count={items.length}
-            onMove={(to) => onChange(move(items, index, to))}
-            onRemove={() => onChange(items.filter((_, i) => i !== index))}
-          >
-            <Row>
-              <TextField
-                label="Label (optional)"
-                maxLength={howWeWorkLimits.pointLabel}
-                value={item.label ?? ""}
-                onChange={(label) => update({ label })}
-                placeholder="L1"
-                hint="Leave empty to use the point number."
-              />
-              <TextField
-                label="Title"
-                required
-                maxLength={howWeWorkLimits.pointTitle}
-                value={item.title}
-                onChange={(title) => update({ title })}
-              />
-            </Row>
-            <TextArea
-              label="Description"
-              required
-              counter
-              maxLength={howWeWorkLimits.pointDescription}
-              rows={2}
-              value={item.description}
-              onChange={(description) => update({ description })}
-            />
-            <ImageField
-              label="Image (optional)"
-              value={item.image ?? emptyMedia()}
-              onChange={(image) => update({ image })}
-              onUploadingChange={onUploadingChange}
-              onError={onError}
-              previewClassName="aspect-[4/3] w-28"
-              hint="Optional."
-            />
-          </ListCard>
-        );
-      })}
-
-      <AddButton
-        label="Add response point"
-        disabled={items.length >= howWeWorkLimits.points}
-        onClick={() => onChange([...items, emptyPoint()])}
       />
     </div>
   );

@@ -11,6 +11,7 @@ import type {
   ServiceCardStyle,
   ServicesPageContent,
   ShowcasesContent,
+  TranslationEntry,
   ProjectContent,
   ServiceDetailContent,
   ServiceRecent,
@@ -155,4 +156,9 @@ export type AdminStats = {
   projects: { total: number; featured: number };
   recentMessages: ContactMessage[];
   recentProjects: ProjectRecord[];
+};
+
+export type TranslationsRecord = {
+  entries: TranslationEntry[];
+  updatedAt: string | null;
 };

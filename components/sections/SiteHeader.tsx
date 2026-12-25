@@ -1,10 +1,12 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { usePathname } from "next/navigation";
+import { stripLocale } from "@/lib/i18n/config";
 import { Suspense, useState } from "react";
 import { buttonStyles } from "@/components/ui/Button";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
@@ -30,10 +32,11 @@ type NavItemProps = { link: NavLink; className: string; onClick?: () => void };
  * re-render after their content is edited. The link itself is there from the start.
  */
 function NavItem({ link, ...props }: NavItemProps) {
+  const t = useT();
   if (link.external) {
     return (
       <a href={link.href} target="_blank" rel="noopener noreferrer" {...props}>
-        {link.label}
+        {t(link.label)}
       </a>
     );
   }
@@ -42,7 +45,7 @@ function NavItem({ link, ...props }: NavItemProps) {
     <Suspense
       fallback={
         <Link href={link.href} {...props}>
-          {link.label}
+          {t(link.label)}
         </Link>
       }
     >
@@ -52,7 +55,9 @@ function NavItem({ link, ...props }: NavItemProps) {
 }
 
 function PageLink({ link, className, onClick }: NavItemProps) {
-  const pathname = usePathname() ?? "";
+  const t = useT();
+  // The address has no "/en", but the path known while prerendering does.
+  const pathname = stripLocale(usePathname() ?? "");
   const active =
     link.href === pathname || (link.href !== "/" && pathname.startsWith(`${link.href}/`));
 
@@ -63,12 +68,13 @@ function PageLink({ link, className, onClick }: NavItemProps) {
       onClick={onClick}
       className={cn(className, active && "text-accent")}
     >
-      {link.label}
+      {t(link.label)}
     </Link>
   );
 }
 
 export function SiteHeader() {
+  const t = useT();
   const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -93,7 +99,7 @@ export function SiteHeader() {
         </Link>
 
         <nav
-          aria-label="Primary"
+          aria-label={t("Primary")}
           className="hidden items-center gap-[36.8px] text-[15px] font-medium leading-[1.4] text-[#eaeaea] xl:absolute xl:left-1/2 xl:ml-[4.7px] xl:flex xl:-translate-x-1/2"
         >
           {links.map((link) => (
@@ -106,7 +112,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-7">
-          <LanguageSwitch />
+          <LanguageSwitch className="hidden sm:flex" />
           <Link
             href="/contact"
             className={buttonStyles({
@@ -116,13 +122,13 @@ export function SiteHeader() {
                 "h-10 w-auto whitespace-nowrap px-3 text-[13px] font-semibold min-[400px]:px-4 min-[400px]:text-sm sm:h-[46px] sm:w-[150px] sm:px-0 sm:text-[15px]",
             })}
           >
-            Start a project
+            {t("Start a project")}
           </Link>
           <button
             type="button"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={t(menuOpen ? "Close menu" : "Open menu")}
             onClick={() => setMenuOpen((open) => !open)}
             className="flex size-10 items-center sm:-ml-4 justify-center rounded-full text-white transition-colors hover:bg-white/10 xl:hidden"
           >
@@ -135,7 +141,7 @@ export function SiteHeader() {
         {menuOpen ? (
           <motion.nav
             id="mobile-nav"
-            aria-label="Mobile"
+            aria-label={t("Mobile")}
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
@@ -153,6 +159,7 @@ export function SiteHeader() {
                 </li>
               ))}
             </ul>
+            <LanguageSwitch className="mx-4 mt-2 mb-1 flex sm:hidden" />
           </motion.nav>
         ) : null}
       </AnimatePresence>

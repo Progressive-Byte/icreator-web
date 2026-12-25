@@ -7,6 +7,7 @@ import {
   Phone,
   Home,
   Inbox,
+  Languages,
   Info,
   LayoutDashboard,
   PanelBottom,
@@ -25,6 +26,7 @@ export const contentLinks: AdminLink[] = [
   { href: "/admin/projects", label: "Projects", icon: FolderKanban, description: "Case studies on the Work page" },
   { href: "/admin/services", label: "Services", icon: Briefcase, description: "Service cards and their own pages" },
   { href: "/admin/logos", label: "Partner logos", icon: Handshake, description: "The moving logos on the homepage and About" },
+  { href: "/admin/chinese-text", label: "Chinese text", icon: Languages, description: "The Chinese words of every page" },
 ];
 
 export const pageLinks: AdminLink[] = [

@@ -22,7 +22,7 @@ const contactSchema = z.object({
   service: optionalText(80),
   timeframe: optionalText(40),
   subject: z.string().trim().min(3).max(120).optional(),
-  message: z.string().trim().min(10).max(5000),
+  message: z.string().trim().min(4).max(5000),
 });
 
 export const submitContact: RequestHandler = async (req, res) => {

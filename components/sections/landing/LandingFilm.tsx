@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import Image from "next/image";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,9 @@ type LandingFilmProps = {
  * frosted play button. A click plays the showreel in place with sound; at the end it
  * returns to the still.
  */
-export function LandingFilm({ cover, src, label = "iCreator showreel", className }: LandingFilmProps) {
+export function LandingFilm({ cover, src, label: givenLabel, className }: LandingFilmProps) {
+  const t = useT();
+  const label = givenLabel ?? t("iCreator showreel");
   const [playing, setPlaying] = useState(false);
 
   return (
@@ -40,7 +43,7 @@ export function LandingFilm({ cover, src, label = "iCreator showreel", className
         <button
           type="button"
           onClick={() => setPlaying(true)}
-          aria-label={`Play ${label}`}
+          aria-label={t("Play {video}", { video: label })}
           className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
         >
           <span className="absolute inset-0 transition-transform duration-700 ease-out group-hover/film:scale-[1.03] motion-reduce:transition-none">

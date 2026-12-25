@@ -195,8 +195,8 @@ export const defaultHomepageContent: HomepageContent = {
  */
 export function splitVideoParagraph(paragraph: string) {
   const text = paragraph.trim();
-  const [, first = text, rest = ""] = text.match(/^([\s\S]+?[.!?])\s+([\s\S]+)$/) ?? [];
-  const [, lead = first, accent = ""] = first.match(/^([\s\S]+? for )([\s\S]+)$/) ?? [];
+  const [, first = text, rest = ""] = text.match(/^([\s\S]+?(?:[.!?]\s|[。！？]))\s*([\s\S]+)$/) ?? [];
+  const [, lead = first, accent = ""] = first.match(/^([\s\S]+? for |[\s\S]+的)([\s\S]+)$/) ?? [];
   return { lead, accent, rest };
 }
 

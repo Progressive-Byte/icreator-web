@@ -6,7 +6,6 @@ import type {
   HowWeWorkInput,
   HowWeWorkPlanContent,
   HowWeWorkRecord,
-  HowWeWorkResponsePointContent,
   HowWeWorkStatContent,
   HowWeWorkStepContent,
   ProjectMedia,
@@ -37,10 +36,6 @@ export function emptyStat(): HowWeWorkStatContent {
 
 export function emptyStep(): HowWeWorkStepContent {
   return { title: "", description: "" };
-}
-
-export function emptyPoint(): HowWeWorkResponsePointContent {
-  return { title: "", description: "", image: emptyMedia() };
 }
 
 export function emptyFaq(): HowWeWorkFaqContent {
@@ -155,27 +150,6 @@ export function toInput(state: HowWeWorkContent): HowWeWorkInput {
       image: trimMedia(state.growCare.image),
       steps: cleanSteps(state.growCare.steps),
     },
-    response: {
-      navLabel: state.response.navLabel.trim(),
-      statement: state.response.statement.trim(),
-      muted: state.response.muted.trim(),
-      points: state.response.points
-        .filter(
-          (point) =>
-            filled(point.label ?? "", point.title, point.description) ||
-            Boolean(point.image?.src.trim()),
-        )
-        .map((point) => {
-          const label = point.label?.trim() ?? "";
-          const image = point.image?.src.trim() ? trimMedia(point.image) : undefined;
-          return {
-            title: point.title.trim(),
-            description: point.description.trim(),
-            ...(label ? { label } : {}),
-            ...(image ? { image } : {}),
-          };
-        }),
-    },
     languages: {
       navLabel: state.languages.navLabel.trim(),
       heading: state.languages.heading.trim(),
@@ -221,12 +195,6 @@ function imageProblem(media: ProjectMedia, label: string): string | null {
   const src = media.src.trim();
   if (!src) return `${label} is required.`;
   if (!imagePattern.test(src)) return `${label} must start with https:// or /.`;
-  return null;
-}
-
-function optionalImageProblem(media: ProjectMedia | undefined, label: string): string | null {
-  const src = media?.src.trim() ?? "";
-  if (src && !imagePattern.test(src)) return `${label} must start with https:// or /.`;
   return null;
 }
 
@@ -328,28 +296,6 @@ export function validate(state: HowWeWorkContent): string | null {
   if (problem) return problem;
   problem = stepsProblem(growCare.steps, "GROW-CARE step");
   if (problem) return problem;
-
-  const response = state.response;
-  problem = requiredProblem(response.navLabel, "The Response name in the page menu");
-  if (problem) return problem;
-  problem = requiredProblem(response.statement, "The response statement");
-  if (problem) return problem;
-  problem = requiredProblem(response.muted, "The Response second sentence");
-  if (problem) return problem;
-  const activePoints = response.points.filter(
-    (point) =>
-      filled(point.label ?? "", point.title, point.description) ||
-      Boolean(point.image?.src.trim()),
-  );
-  for (let index = 0; index < activePoints.length; index += 1) {
-    const point = activePoints[index];
-    if (!point.title.trim()) return `Add a title for response point ${index + 1}.`;
-    if (!point.description.trim()) {
-      return `Add a description for response point ${index + 1}.`;
-    }
-    const pointImage = optionalImageProblem(point.image, `The image for response point ${index + 1}`);
-    if (pointImage) return pointImage;
-  }
 
   const languages = state.languages;
   problem = requiredProblem(languages.navLabel, "The Languages name in the page menu");

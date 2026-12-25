@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import Link from "@/components/i18n/LocaleLink";
 import type { CSSProperties } from "react";
 import { Tag } from "@/components/sections/shared/primitives";
 import { ServiceVisual } from "@/components/sections/shared/ServiceBlocks";
@@ -28,7 +29,8 @@ type ServiceRowProps = {
  * One service on /services. The whole row is a single link to the service page;
  * hover only zooms the visual slightly and nudges the arrow, so the click target reads clearly.
  */
-export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
+export async function ServiceRow({ service, total, reversed }: ServiceRowProps) {
+  const t = await getT();
   const isEvent = service.tone === "green";
   const artWidth = isEvent ? 450 : 360;
   const artStyle: CSSProperties = {
@@ -41,7 +43,7 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
     <article id={service.id} className="scroll-mt-32">
       <Link
         href={`/services/${service.id}`}
-        aria-label={`Explore ${service.exploreLabel}`}
+        aria-label={t("Explore {service}", { service: service.exploreLabel })}
         style={{ "--tone": toneRgb[service.tone] } as CSSProperties}
         className={cn(
           "group grid items-center gap-8 rounded-[24px] outline-none sm:gap-10 lg:gap-14 xl:gap-[96px]",
@@ -80,7 +82,7 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <p className="text-[11px] leading-[1.4] text-[#b5bbbf] sm:text-[12px]">
-                    Recent · {service.recent.project}
+                    {t("Recent")} · {service.recent.project}
                   </p>
                   <p className="text-[13px] font-medium leading-[1.45] text-white sm:text-[14px]">
                     {service.recent.company}
@@ -112,7 +114,7 @@ export function ServiceRow({ service, total, reversed }: ServiceRowProps) {
             ))}
           </ul>
           <span className="inline-flex items-center gap-2 pt-2 text-[16px] font-medium leading-[1.5] text-[#0071d6]">
-            Explore {service.exploreLabel}
+            {t("Explore {service}", { service: service.exploreLabel })}
             <span
               aria-hidden
               className="transition-transform duration-300 ease-out group-hover:translate-x-1.5 motion-reduce:transition-none"

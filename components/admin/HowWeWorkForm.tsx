@@ -11,7 +11,6 @@ import {
   AllianceSideList,
   FaqListEditor,
   PlanListEditor,
-  ResponsePointList,
   StepListEditor,
 } from "@/components/admin/how-we-work-form/lists";
 import {
@@ -45,7 +44,6 @@ const sections: Array<{ id: PreviewSection; label: string }> = [
   { id: "alliance", label: "Team" },
   { id: "process", label: "Process" },
   { id: "growCare", label: "GROW-CARE" },
-  { id: "response", label: "Response" },
   { id: "languages", label: "Languages" },
   { id: "faq", label: "FAQ" },
   { id: "consult", label: "Contact form" },
@@ -375,45 +373,6 @@ function HowWeWorkEditor({ record }: { record: HowWeWorkRecord }) {
           label="Steps"
           items={form.growCare.steps}
           onChange={(steps) => updateSection("growCare", { steps })}
-        />
-      </Section>
-
-      <Section
-        id="response"
-        title="Response"
-        description="The statement and response-level points."
-      >
-        <TextField
-          label="Name in the page menu"
-          required
-          maxLength={howWeWorkLimits.navLabel}
-          value={form.response.navLabel}
-          onChange={(navLabel) => updateSection("response", { navLabel })}
-        />
-        <TextArea
-          label="Statement"
-          required
-          counter
-          maxLength={howWeWorkLimits.sectionCopy}
-          rows={2}
-          value={form.response.statement}
-          onChange={(statement) => updateSection("response", { statement })}
-        />
-        <TextArea
-          label="Second sentence (lighter color)"
-          required
-          counter
-          maxLength={howWeWorkLimits.sectionCopy}
-          rows={2}
-          value={form.response.muted}
-          onChange={(muted) => updateSection("response", { muted })}
-          hint="Shown after the statement in the lighter text colour."
-        />
-        <ResponsePointList
-          items={form.response.points}
-          onChange={(points) => updateSection("response", { points })}
-          onUploadingChange={uploadHandlers.onUploadingChange}
-          onError={uploadHandlers.onError}
         />
       </Section>
 

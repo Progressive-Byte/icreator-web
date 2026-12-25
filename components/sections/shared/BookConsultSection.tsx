@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import type { CSSProperties } from "react";
 import { ContactForm } from "@/components/sections/contact/ContactForm";
 import { Reveal } from "@/components/ui/Reveal";
@@ -33,6 +34,7 @@ export async function BookConsultSection({
   gap,
   className,
 }: BookConsultSectionProps) {
+  const t = await getT();
   const { email, whatsapp, wechatId } = (await getPrefooterContent()).footer;
   const customLayout = introWidth != null && gap != null;
   const layoutStyle = customLayout
@@ -43,7 +45,7 @@ export async function BookConsultSection({
     : undefined;
 
   return (
-    <section id="book" aria-label="Book a consult" className={cn("bg-white", className)}>
+    <section id="book" aria-label={t("Book a consult")} className={cn("bg-white", className)}>
       <div
         className={cn(
           shellClass,
@@ -59,7 +61,7 @@ export async function BookConsultSection({
           )}
         >
           <SectionIntro
-            eyebrow={eyebrow}
+            eyebrow={t(eyebrow)}
             title={twoLine(...title)}
             copy={copy}
             tone="dark"
@@ -72,7 +74,7 @@ export async function BookConsultSection({
             <Reveal offset={40} delay={0.2}>
               <div className="flex flex-col gap-3 border-t border-white/[0.12] pt-6">
                 <p className="text-[11px] font-medium uppercase leading-none tracking-[0.16em] text-white">
-                  Prefer to chat?
+                  {t("Prefer to chat?")}
                 </p>
                 <ul className="flex flex-col gap-3 text-copy text-[#eaeaea]">
                   {whatsapp ? (
@@ -94,7 +96,7 @@ export async function BookConsultSection({
                       </a>
                     </li>
                   ) : null}
-                  {wechatId ? <li>WeChat ID: {wechatId}</li> : null}
+                  {wechatId ? <li>{t("WeChat ID")}: {wechatId}</li> : null}
                 </ul>
               </div>
             </Reveal>
@@ -105,9 +107,9 @@ export async function BookConsultSection({
           <div className="relative overflow-hidden rounded-[24px]" style={darkCardStyle("form")}>
             <ContactForm
               variant="consult"
-              defaultService={service}
+              defaultService={t(service)}
               serviceOptions={serviceOptions}
-              submitLabel={submitLabel}
+              submitLabel={t(submitLabel)}
               className="border-white/[0.12] bg-transparent backdrop-blur-none hover:border-white/[0.18]"
             />
           </div>

@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import Image from "next/image";
 import type { ProjectGalleryImage } from "@/types";
 import { cn } from "@/lib/utils";
@@ -29,7 +30,8 @@ type ProjectGalleryProps = {
 };
 
 /** The project page body: artwork stacked edge to edge, each image at its own proportions. */
-export function ProjectGallery({ images, title, className }: ProjectGalleryProps) {
+export async function ProjectGallery({ images, title, className }: ProjectGalleryProps) {
+  const t = await getT();
   return (
     <div className={cn("flex flex-col", className)}>
       {toRows(images).map((row, rowIndex) => (
@@ -45,7 +47,7 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
             >
               <Image
                 src={image.src}
-                alt={image.alt || `${title}, image ${images.indexOf(image) + 1}`}
+                alt={image.alt || t("{title}, image {number}", { title, number: images.indexOf(image) + 1 })}
                 width={image.width}
                 height={image.height}
                 quality={90}

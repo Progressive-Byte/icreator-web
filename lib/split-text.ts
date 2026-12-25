@@ -11,6 +11,14 @@ export type TextGroup = {
   startIndex: number;
 };
 
+/**
+ * Chinese has no spaces, so a line may break after any character, with two exceptions: closing
+ * punctuation stays with the two characters before it, so no line holds a single one, and the
+ * first two characters of a clause stay together.
+ */
+const wordPattern =
+  /[\u3400-\u9fff]{2}[、。，．：；！？）」』》】”’…—%]+|(?<=[、。，：；！？])[\u3400-\u9fff]{2}|[「『（《【“‘]*[\u3400-\u9fff\uf900-\ufaff][、。，．：；！？）」』》】”’…—%]*|[^\s\u3400-\u9fff\uf900-\ufaff「『（《【]+|[^\s]/g;
+
 export function tokenizeText(segments: TextSegment[]): TextGroup[] {
   const groups: TextGroup[] = [];
   let index = 0;
@@ -29,13 +37,15 @@ export function tokenizeText(segments: TextSegment[]): TextGroup[] {
       }
 
       const isSpace = /^\s+$/.test(part);
-      groups.push({
-        type: isSpace ? "space" : "word",
-        text: part,
-        accent: segment.accent,
-        startIndex: index,
-      });
-      index += part.length;
+      for (const text of isSpace ? [part] : (part.match(wordPattern) ?? [part])) {
+        groups.push({
+          type: isSpace ? "space" : "word",
+          text,
+          accent: segment.accent,
+          startIndex: index,
+        });
+        index += text.length;
+      }
     }
   }
 
