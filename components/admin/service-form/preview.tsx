@@ -163,7 +163,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
             </div>
           ) : (
             <p className="mt-4 rounded-lg bg-[#f3f6f9] p-3 text-[10px] text-ink-soft">
-              Shows projects from {content.workCategory || "the chosen category"} here.
+              Shows projects from the chosen work category here.
             </p>
           )}
         </div>

@@ -5,24 +5,27 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { ProjectCard } from "@/components/work/ProjectCard";
-import { projectCaseTypes, projectCategories, projectSectors } from "@/lib/data/project-filters";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import type { Project } from "@/types";
+import type { Project, ProjectFilterOption, ProjectFilters } from "@/types";
 
 const subscribeToNothing = () => () => {};
 const readSearch = () => window.location.search;
 const readServerSearch = () => "";
 
+/** The value of a filter that lets every project through. */
+const ALL = "";
+
 type WorkGridProps = {
   projects: Project[];
+  filters: ProjectFilters;
 };
 
 type FilterSelectProps = {
   label: string;
   placeholder: string;
   value: string;
-  options: readonly string[];
+  options: ProjectFilterOption[];
   onChange: (value: string) => void;
   className?: string;
 };
@@ -35,7 +38,6 @@ function FilterSelect({
   onChange,
   className,
 }: FilterSelectProps) {
-  const t = useT();
   return (
     <div className="relative">
       <select
@@ -47,9 +49,10 @@ function FilterSelect({
           className,
         )}
       >
-        {options.map((option, index) => (
-          <option key={option} value={option}>
-            {index === 0 ? placeholder : t(option)}
+        <option value={ALL}>{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
           </option>
         ))}
       </select>
@@ -61,41 +64,37 @@ function FilterSelect({
   );
 }
 
-export function WorkGrid({ projects }: WorkGridProps) {
+export function WorkGrid({ projects, filters }: WorkGridProps) {
   const t = useT();
   const reduceMotion = useReducedMotion();
   const [pickedCategory, setCategory] = useState<string | null>(null);
-  const [sector, setSector] = useState<string>(projectSectors[0]);
-  const [caseType, setCaseType] = useState<string>(projectCaseTypes[0]);
+  const [sector, setSector] = useState(ALL);
+  const [caseType, setCaseType] = useState(ALL);
 
   // Service pages link here with ?category=…; read it on the client so the page stays static.
   const search = useSyncExternalStore(subscribeToNothing, readSearch, readServerSearch);
   const requested = new URLSearchParams(search).get("category");
   const category =
     pickedCategory ??
-    (requested && (projectCategories as readonly string[]).includes(requested)
-      ? requested
-      : projectCategories[0]);
+    (requested && filters.workCategories.some(({ id }) => id === requested) ? requested : ALL);
 
   const filtered = useMemo(
     () =>
       projects.filter((project) => {
         const matchesCategory =
-          category === projectCategories[0] || project.categories.includes(category);
-        const matchesSector = sector === projectSectors[0] || project.sectorKey === sector;
-        // The case type is shown on the card, so it comes in the language of the page.
-        const matchesCaseType =
-          caseType === projectCaseTypes[0] || project.caseType === t(caseType);
+          category === ALL || project.categories.includes(category);
+        const matchesSector = sector === ALL || project.sectorKey === sector;
+        const matchesCaseType = caseType === ALL || project.caseTypeId === caseType;
 
         return matchesCategory && matchesSector && matchesCaseType;
       }),
-    [caseType, category, projects, sector, t],
+    [caseType, category, projects, sector],
   );
 
   const resetFilters = () => {
-    setCategory(projectCategories[0]);
-    setSector(projectSectors[0]);
-    setCaseType(projectCaseTypes[0]);
+    setCategory(ALL);
+    setSector(ALL);
+    setCaseType(ALL);
   };
 
   if (projects.length === 0) {
@@ -116,15 +115,15 @@ export function WorkGrid({ projects }: WorkGridProps) {
       <div className="mx-auto w-full max-w-[1298px] px-6">
         <div className="sticky top-[84px] z-30 -mx-6 flex flex-col gap-5 bg-white/85 px-6 py-4 backdrop-blur-xl sm:top-[116px] lg:flex-row lg:items-center lg:justify-between lg:rounded-[16px]">
           <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
-            {projectCategories.map((option) => {
-              const active = option === category;
+            {[{ id: ALL, label: t("All work") }, ...filters.workCategories].map((option) => {
+              const active = option.id === category;
 
               return (
                 <button
-                  key={option}
+                  key={option.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setCategory(option)}
+                  onClick={() => setCategory(option.id)}
                   className={cn(
                     "relative h-10 shrink-0 rounded-full px-5 text-[15px] font-medium leading-none transition-colors",
                     active ? "text-white" : "bg-[#F1F3F5] text-ink hover:bg-[#E7EAED]",
@@ -140,7 +139,7 @@ export function WorkGrid({ projects }: WorkGridProps) {
                       }
                     />
                   ) : null}
-                  <span className="relative z-10">{t(option)}</span>
+                  <span className="relative z-10">{option.label}</span>
                 </button>
               );
             })}
@@ -151,7 +150,7 @@ export function WorkGrid({ projects }: WorkGridProps) {
               label={t("Filter by sector")}
               placeholder={t("Sector")}
               value={sector}
-              options={projectSectors}
+              options={filters.sectors}
               onChange={setSector}
               className="w-[120px]"
             />
@@ -159,7 +158,7 @@ export function WorkGrid({ projects }: WorkGridProps) {
               label={t("Filter by case type")}
               placeholder={t("Case type")}
               value={caseType}
-              options={projectCaseTypes}
+              options={filters.caseTypes}
               onChange={setCaseType}
               className="w-[140px]"
             />

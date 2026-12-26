@@ -8,6 +8,18 @@ import type { ShowcasesRecord } from "../../../types";
 const required = (max: number, label: string) =>
   z.string().trim().min(1, `${label} is required`).max(max);
 
+const options = (name: string) =>
+  z
+    .array(
+      z.object({
+        id: required(showcasesLimits.filterId, `${name} id`),
+        label: required(showcasesLimits.filterLabel, name),
+      }),
+    )
+    .min(1, `Keep at least one ${name.toLowerCase()}`)
+    .max(showcasesLimits.filterOptions)
+    .refine((list) => new Set(list.map(({ id }) => id)).size === list.length, "Ids must differ");
+
 const contentSchema = z.object({
   eyebrow: required(showcasesLimits.eyebrow, "Small label"),
   heading: required(showcasesLimits.heading, "Heading"),
@@ -21,6 +33,11 @@ const contentSchema = z.object({
       }),
     )
     .max(showcasesLimits.stats),
+  filters: z.object({
+    workCategories: options("Category"),
+    sectors: options("Sector"),
+    caseTypes: options("Case type"),
+  }),
 });
 
 function toShowcasesRecord(doc: { content?: unknown; updatedAt?: Date | string } | null): ShowcasesRecord {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { refreshProjects } from "@/app/admin/(panel)/projects/actions";
 import { EditorForm } from "@/components/admin/editor/EditorForm";
+import { LoadRecord } from "@/components/admin/editor/LoadRecord";
 import { MoreOptions } from "@/components/admin/editor/ListCard";
 import { checkSlug } from "@/components/admin/editor/field-errors";
 import { useEditor } from "@/components/admin/editor/useEditor";
@@ -20,11 +21,9 @@ import {
 } from "@/components/admin/project-form/fields";
 import { GalleryEditor } from "@/components/admin/project-form/GalleryEditor";
 import {
-  caseTypeOptions,
-  categoryOptions,
   fromRecord,
   limits,
-  sectorOptions,
+  selectOptions,
   slugify,
   toInput,
   validate,
@@ -34,15 +33,25 @@ import { adminPanel } from "@/components/admin/styles";
 import {
   createAdminProject,
   deleteAdminProject,
+  getAdminShowcases,
   updateAdminProject,
 } from "@/lib/api/admin";
 import { cn } from "@/lib/utils";
-import type { ProjectContent, ProjectRecord } from "@/types";
+import type { ProjectContent, ProjectFilters, ProjectRecord } from "@/types";
 
 const sections = [{ id: "project", label: "Project" }] as const;
 
-/** One short page: the text, then the images. Everything optional sits under "More options". */
+/** The filter choices are edited under Showcases, so they load before the form. */
 export function ProjectForm({ project }: { project?: ProjectRecord }) {
+  return (
+    <LoadRecord load={getAdminShowcases}>
+      {(showcases) => <ProjectEditor project={project} filters={showcases.content.filters} />}
+    </LoadRecord>
+  );
+}
+
+/** One short page: the text, then the images. Everything optional sits under "More options". */
+function ProjectEditor({ project, filters }: { project?: ProjectRecord; filters: ProjectFilters }) {
   const router = useRouter();
   const [record, setRecord] = useState(project);
   const [slugTouched, setSlugTouched] = useState(Boolean(project));
@@ -51,11 +60,11 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
   const slugOf = (state: ProjectFormState) => (slugTouched ? state.slug : slugify(state.title));
 
   const { form, setForm, editor, uploadHandlers } = useEditor<ProjectFormState>({
-    initial: fromRecord(project),
+    initial: fromRecord(filters, project),
     updatedAt: project?.updatedAt,
     validate: (state) => validate(state) ?? checkSlug(slugOf(state)),
     save: async (state) => {
-      const input = toInput(state, slugOf(state));
+      const input = toInput(state, slugOf(state), filters);
       const saved = record
         ? await updateAdminProject(record._id, input)
         : await createAdminProject(input);
@@ -63,7 +72,7 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
       if (!record) router.replace(`/admin/projects/${saved._id}`);
       setRecord(saved);
       setSlugTouched(true);
-      return { form: fromRecord(saved), updatedAt: saved.updatedAt };
+      return { form: fromRecord(filters, saved), updatedAt: saved.updatedAt };
     },
     refresh: refreshProjects,
   });
@@ -149,7 +158,7 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
             <SelectField
               label="Project type"
               value={content.caseType}
-              options={caseTypeOptions}
+              options={selectOptions(filters.caseTypes, content.caseType)}
               onChange={(value) => setContent("caseType", value)}
             />
           </Row>
@@ -218,12 +227,12 @@ export function ProjectForm({ project }: { project?: ProjectRecord }) {
             <SelectField
               label="Sector filter"
               value={content.sectorKey}
-              options={sectorOptions}
+              options={selectOptions(filters.sectors, content.sectorKey)}
               onChange={(value) => setContent("sectorKey", value)}
             />
             <CheckboxGroup
-              label="Show under these services"
-              options={categoryOptions}
+              label="Show in these categories"
+              options={filters.workCategories}
               value={content.categories}
               onChange={(value) => setContent("categories", value)}
               hint="Empty picks one from the project type."

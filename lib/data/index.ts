@@ -1,5 +1,6 @@
 import "server-only";
 
+import { withCaseTypeName } from "@/lib/content/showcases-content";
 import { localize } from "@/lib/i18n/server";
 import * as about from "./about";
 import * as logos from "./client-logos";
@@ -21,14 +22,30 @@ const localized =
   async (...args: Args): Promise<T> =>
     localize(await load(...args));
 
+async function getNamedProjects() {
+  const [list, { filters }] = await Promise.all([
+    projects.getAllProjects(),
+    showcases.getShowcasesContent(),
+  ]);
+  return list.map((project) => withCaseTypeName(project, filters));
+}
+
+async function getNamedProject(slug: string) {
+  const [project, { filters }] = await Promise.all([
+    projects.getProjectBySlug(slug),
+    showcases.getShowcasesContent(),
+  ]);
+  return project && withCaseTypeName(project, filters);
+}
+
 export const getAboutContent = localized(about.getAboutContent);
 export const getClientLogos = logos.getClientLogos;
 export const getContactPageContent = localized(contactPage.getContactPageContent);
 export const getHomepageContent = localized(homepage.getHomepageContent);
 export const getHowWeWorkContent = localized(howWeWork.getHowWeWorkContent);
 export const getPrefooterContent = localized(prefooter.getPrefooterContent);
-export const getAllProjects = localized(projects.getAllProjects);
-export const getProjectBySlug = localized(projects.getProjectBySlug);
+export const getAllProjects = localized(getNamedProjects);
+export const getProjectBySlug = localized(getNamedProject);
 export const getServiceEntries = localized(services.getServiceEntries);
 export const getServicePageData = localized(services.getServicePageData);
 export const getServicesPageContent = localized(servicesPage.getServicesPageContent);
