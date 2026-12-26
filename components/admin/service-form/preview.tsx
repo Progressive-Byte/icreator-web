@@ -262,7 +262,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
     case "settings":
       return (
         <div className={lightPanel}>
-          <p className="text-[10px] text-ink-muted">/services/{slug || "…"}</p>
+          <p className="text-[10px] text-ink-muted">Opens {form.pageLink.trim() || `/services/${slug || "…"}`}</p>
           <p className="mt-1 text-[14px] text-[#0071d6]">{form.title || "Service name"}</p>
           <p className="mt-1 text-[10px] leading-[1.5] text-ink-soft">{content.hero.copy}</p>
         </div>

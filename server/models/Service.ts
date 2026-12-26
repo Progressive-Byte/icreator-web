@@ -17,6 +17,8 @@ const serviceSchema = new Schema(
     shortDescription: { type: String, default: "" },
     onHomepage: { type: Boolean },
     homepageLink: { type: String, default: "" },
+    // No default: a service without a saved choice follows its homepage link (services-content.ts).
+    pageLink: { type: String },
     tone: { type: String, enum: serviceTones, required: true },
     chips: { type: [String], default: [] },
     recent: {

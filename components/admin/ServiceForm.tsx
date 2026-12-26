@@ -923,7 +923,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
         </MoreOptions>
       </Section>
 
-      <Section id="settings" title="Settings" description="Address and removal.">
+      <Section id="settings" title="Settings" description="Address, link and removal.">
         <TextField
           label="Page address"
           check={checkSlug}
@@ -941,6 +941,15 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
               {record ? " Changing it breaks links to the old address." : ""}
             </>
           }
+        />
+        <TextField
+          label="Open another page instead"
+          check={checkFile}
+          maxLength={serviceLimits.homepageLink}
+          value={form.pageLink}
+          onChange={(value) => set("pageLink", value)}
+          placeholder="/how-we-work"
+          hint="Optional. For example /how-we-work: every link to this service then opens that page. Empty opens the service's own page. The homepage card has its own setting under Card."
         />
         {record ? (
           <div className="border-t border-white/[0.08] pt-5">

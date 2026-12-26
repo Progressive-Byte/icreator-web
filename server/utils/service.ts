@@ -24,6 +24,7 @@ export type StoredService = {
   shortDescription?: unknown;
   onHomepage?: unknown;
   homepageLink?: unknown;
+  pageLink?: unknown;
   tone?: unknown;
   chips?: unknown;
   recent?: unknown;
@@ -115,6 +116,7 @@ export function toPublicServiceRecord(doc: StoredService): ServiceRecord {
     shortDescription: text(doc.shortDescription),
     ...(typeof doc.onHomepage === "boolean" ? { onHomepage: doc.onHomepage } : {}),
     homepageLink: text(doc.homepageLink),
+    ...(typeof doc.pageLink === "string" ? { pageLink: doc.pageLink } : {}),
     tone: asTone(doc.tone),
     chips: textList(doc.chips),
     recent,

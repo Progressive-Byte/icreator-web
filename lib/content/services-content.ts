@@ -379,6 +379,17 @@ function coverField(record: ServiceRecord) {
   return cover ? { cover } : {};
 }
 
+/**
+ * The page that replaces the service's own one, or "" for none. A service saved before this was a
+ * setting follows its homepage card when that leads outside the services pages.
+ */
+export function servicePageLink(record: ServiceRecord): string {
+  const homepageLink = record.homepageLink?.trim() || defaultsFor(record).homepageLink;
+  const link =
+    record.pageLink?.trim() ?? (/^\/services(?![\w-])/.test(homepageLink) ? "" : homepageLink);
+  return link.replace(/\/+$/, "") === `/services/${record.slug}` ? "" : link;
+}
+
 /** Maps service records into the public list shape used by existing site components. */
 export function toServiceEntries(records: ServiceRecord[]): ServiceEntry[] {
   return sortServiceRecords(records).map((record, index) => ({
@@ -394,6 +405,7 @@ export function toServiceEntries(records: ServiceRecord[]): ServiceEntry[] {
     shortDescription: record.shortDescription?.trim() || defaultsFor(record).shortDescription,
     onHomepage: record.onHomepage ?? defaultsFor(record).onHomepage,
     homepageLink: record.homepageLink?.trim() || defaultsFor(record).homepageLink,
+    href: servicePageLink(record) || `/services/${record.slug}`,
     tone: record.tone as ServiceTone,
     chips: [...record.chips],
     recent: {

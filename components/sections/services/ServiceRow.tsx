@@ -42,7 +42,7 @@ export async function ServiceRow({ service, total, reversed }: ServiceRowProps) 
   return (
     <article id={service.id} className="scroll-mt-32">
       <Link
-        href={`/services/${service.id}`}
+        href={service.href}
         aria-label={t("Explore {service}", { service: service.exploreLabel })}
         style={{ "--tone": toneRgb[service.tone] } as CSSProperties}
         className={cn(
