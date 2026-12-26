@@ -116,7 +116,7 @@ export async function WhoWeAreSection({ content }: { content: AboutContent["whoW
               delay={0.05 * index}
               className="flex flex-col gap-1.5 border-t border-navy/[0.12] pt-6 text-center"
             >
-              <dt className="text-[3.5rem] font-light leading-none tracking-[-0.04em] text-navy lg:text-[80px]">
+              <dt className="text-[3.5rem] font-light leading-none tracking-[-0.04em] text-accent lg:text-[80px]">
                 {stat.value}
               </dt>
               <dd className="text-copy text-ink-soft">{stat.label}</dd>

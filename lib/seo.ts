@@ -37,7 +37,8 @@ export function createMetadata({
 }: MetadataOptions & LocaleOptions = {}): Metadata {
   const resolvedTitle = title ? `${title} — ${siteConfig.name}` : translate(siteConfig.title);
   const resolvedDescription = description ?? translate(siteConfig.description);
-  const url = new URL(path, siteConfig.url);
+  // A string on purpose: Next.js swaps the path of a URL object for the internal one (/en/about).
+  const url = new URL(path, siteConfig.url).href;
 
   return {
     title: resolvedTitle,
