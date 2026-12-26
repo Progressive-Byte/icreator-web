@@ -287,7 +287,7 @@ export function CheckboxGroup({
   required,
 }: {
   label: string;
-  options: readonly string[];
+  options: readonly { id: string; label: string }[];
   value: string[];
   onChange: (value: string[]) => void;
   hint?: ReactNode;
@@ -304,10 +304,10 @@ export function CheckboxGroup({
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option, index) => {
-          const checked = value.includes(option);
+          const checked = value.includes(option.id);
           return (
             <label
-              key={option}
+              key={option.id}
               className={cn(
                 "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors",
                 checked
@@ -324,13 +324,15 @@ export function CheckboxGroup({
                   onChange(
                     event.target.checked
                       ? // Keep the filter list's order so the site shows them consistently.
-                        options.filter((item) => item === option || value.includes(item))
-                      : value.filter((item) => item !== option),
+                        options
+                          .map((item) => item.id)
+                          .filter((item) => item === option.id || value.includes(item))
+                      : value.filter((item) => item !== option.id),
                   )
                 }
                 className="sr-only"
               />
-              {option}
+              {option.label}
             </label>
           );
         })}
@@ -442,7 +444,7 @@ export function PairList<T extends Record<string, string>>({
   );
 }
 
-function PairInput({
+export function PairInput({
   value,
   onChange,
   placeholder,

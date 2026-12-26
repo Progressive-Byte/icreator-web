@@ -59,6 +59,7 @@ const functionalFields = new Set([
   "wechatId",
   "categories",
   "sectorKey",
+  "caseTypeId",
   "workCategory",
   "createdAt",
   "updatedAt",

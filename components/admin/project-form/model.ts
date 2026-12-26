@@ -1,10 +1,20 @@
-import { projectCaseTypes, projectCategories, projectSectors } from "@/lib/data/project-filters";
-import type { ProjectContent, ProjectGalleryImage, ProjectInput, ProjectMedia, ProjectRecord } from "@/types";
+import type {
+  ProjectContent,
+  ProjectFilterOption,
+  ProjectFilters,
+  ProjectGalleryImage,
+  ProjectInput,
+  ProjectMedia,
+  ProjectRecord,
+} from "@/types";
 
-/** Filter options without the "All …" entry the work page puts first. */
-export const sectorOptions = projectSectors.slice(1);
-export const caseTypeOptions = projectCaseTypes.slice(1);
-export const categoryOptions = projectCategories.slice(1);
+/** Choices of a filter, plus the stored one when it was removed from the list since. */
+export function selectOptions(options: ProjectFilterOption[], current: string) {
+  const list = options.map(({ id, label }) => ({ value: id, label }));
+  return !current || list.some(({ value }) => value === current)
+    ? list
+    : [...list, { value: current, label: `${current} (removed)` }];
+}
 
 /** Limits shared with the API validation in server/routes/admin/projects.ts. */
 export const limits = {
@@ -27,13 +37,13 @@ export type ProjectFormState = {
 
 const emptyMedia = (): ProjectMedia => ({ src: "", alt: "" });
 
-export function emptyContent(): ProjectContent {
+export function emptyContent(filters: ProjectFilters): ProjectContent {
   return {
     heroTitle: "",
     heroAccent: "",
     sector: "",
-    sectorKey: sectorOptions[0],
-    caseType: caseTypeOptions[0],
+    sectorKey: filters.sectors[0].id,
+    caseType: filters.caseTypes[0].id,
     categories: [],
     tags: [],
     resultLine: "",
@@ -53,8 +63,8 @@ function media(value: unknown): ProjectMedia {
 }
 
 /** Builds form state from a stored record, filling anything older records lack with defaults. */
-export function fromRecord(record?: ProjectRecord): ProjectFormState {
-  const base = emptyContent();
+export function fromRecord(filters: ProjectFilters, record?: ProjectRecord): ProjectFormState {
+  const base = emptyContent(filters);
 
   if (!record) {
     return { title: "", slug: "", summary: "", featured: false, order: "0", publishedAt: "", content: base };
@@ -76,7 +86,9 @@ export function fromRecord(record?: ProjectRecord): ProjectFormState {
       sector: str(c.sector),
       sectorKey: str(c.sectorKey, base.sectorKey),
       caseType: str(c.caseType, base.caseType),
-      categories: arr<string>(c.categories),
+      categories: arr<string>(c.categories).filter((id) =>
+        filters.workCategories.some((option) => option.id === id),
+      ),
       tags: arr<string>(c.tags),
       resultLine: str(c.resultLine),
       cover: { ...cover, src: record.coverImage || cover.src },
@@ -103,9 +115,16 @@ const categoryForCaseType: Record<string, string> = {
 };
 
 /** Form state to API input: trims text and fills in what "More options" leaves empty. */
-export function toInput(state: ProjectFormState, slug: string): ProjectInput {
+export function toInput(
+  state: ProjectFormState,
+  slug: string,
+  filters: ProjectFilters,
+): ProjectInput {
   const c = state.content;
   const order = Number(state.order);
+  const usualCategory =
+    filters.workCategories.find(({ id }) => id === categoryForCaseType[c.caseType]) ??
+    filters.workCategories[0];
 
   return {
     title: state.title.trim(),
@@ -120,10 +139,7 @@ export function toInput(state: ProjectFormState, slug: string): ProjectInput {
       sector: c.sector.trim(),
       sectorKey: c.sectorKey,
       caseType: c.caseType,
-      categories:
-        c.categories.length > 0
-          ? c.categories
-          : [categoryForCaseType[c.caseType] ?? categoryOptions[0]],
+      categories: c.categories.length > 0 ? c.categories : [usualCategory.id],
       tags: c.tags.length > 0 ? c.tags : c.heroTags.slice(0, limits.tags),
       resultLine: c.resultLine.trim(),
       cover: trimMedia(c.cover.src.trim() || !c.gallery[0] ? c.cover : { src: c.gallery[0].src, alt: c.gallery[0].alt }),

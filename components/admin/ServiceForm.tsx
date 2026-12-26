@@ -41,11 +41,12 @@ import {
 import {
   createAdminService,
   deleteAdminService,
+  getAdminShowcases,
   listAdminServices,
   updateAdminService,
 } from "@/lib/api/admin";
 import { defaultIncludedTitle, serviceLimits, slugifyServiceSlug } from "@/lib/content/services-content";
-import { projectCategories } from "@/lib/data/project-filters";
+import { defaultProjectFilters } from "@/lib/data/project-filters";
 import type { ServiceFeature, ServiceRecord } from "@/types";
 
 /** The services list card, then the service page from top to bottom. */
@@ -78,6 +79,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
   const [slugTouched, setSlugTouched] = useState(Boolean(service));
   const [deleting, setDeleting] = useState(false);
   const [serviceList, setServiceList] = useState<ServiceRecord[]>([]);
+  const [categories, setCategories] = useState(defaultProjectFilters.workCategories);
 
   const slugOf = (state: ServiceFormState) =>
     slugTouched ? state.slug : slugifyServiceSlug(state.title);
@@ -114,6 +116,12 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
         // The form still works; selects just fall back to the current value.
       });
 
+    getAdminShowcases()
+      .then((showcases) => {
+        if (active) setCategories(showcases.content.filters.workCategories);
+      })
+      .catch(() => undefined);
+
     return () => {
       active = false;
     };
@@ -140,10 +148,10 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
 
   const workCategoryOptions = [
     { value: "", label: "Choose a category" },
-    ...projectCategories.slice(1).map((category) => ({ value: category, label: category })),
+    ...categories.map(({ id, label }) => ({ value: id, label })),
     ...(content.workCategory &&
-    !(projectCategories as readonly string[]).includes(content.workCategory)
-      ? [{ value: content.workCategory, label: `${content.workCategory} (custom)` }]
+    !categories.some(({ id }) => id === content.workCategory)
+      ? [{ value: content.workCategory, label: `${content.workCategory} (removed)` }]
       : []),
   ];
 

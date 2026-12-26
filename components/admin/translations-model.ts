@@ -10,6 +10,7 @@ import {
   getShowcases,
 } from "@/lib/api";
 import { getAdminTranslations } from "@/lib/api/admin";
+import { normalizeShowcasesContent, withCaseTypeName } from "@/lib/content/showcases-content";
 import { isTranslatable, messageKey, toMessages } from "@/lib/i18n/translate";
 import { zhHantContent } from "@/lib/i18n/zh-hant/content";
 import { zhHantUi } from "@/lib/i18n/zh-hant/ui";
@@ -43,7 +44,7 @@ function collectTexts(content: unknown, field = ""): string[] {
 }
 
 export async function loadTranslations(): Promise<TranslationsData> {
-  const [record, home, servicesPage, services, howWeWork, about, contact, footer, showcases, projects] =
+  const [record, home, servicesPage, services, howWeWork, about, contact, footer, savedShowcases, savedProjects] =
     await Promise.all([
       getAdminTranslations(),
       getHomepage(),
@@ -56,6 +57,9 @@ export async function loadTranslations(): Promise<TranslationsData> {
       getShowcases(),
       getProjects({ limit: 50 }),
     ]);
+
+  const showcases = normalizeShowcasesContent(savedShowcases);
+  const projects = savedProjects.map((project) => withCaseTypeName(project, showcases.filters));
 
   const pages: Array<[id: string, label: string, content: unknown]> = [
     ["homepage", "Homepage", home],

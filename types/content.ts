@@ -32,8 +32,13 @@ export type Project = {
   heroTitle: string;
   heroAccent: string;
   sector: string;
+  /** Id of a sector filter. */
   sectorKey: string;
+  /** Id of a case type filter in the API; lib/data replaces it with the name to show. */
   caseType: string;
+  /** The case type's id once `caseType` holds its name. */
+  caseTypeId?: string;
+  /** Ids of the category filters. */
   categories: string[];
   tags: string[];
   resultLine: string;
@@ -53,7 +58,7 @@ export type Project = {
  */
 export type ProjectContent = Omit<
   Project,
-  "_id" | "slug" | "order" | "featured" | "publishedAt" | "title" | "summary"
+  "_id" | "slug" | "order" | "featured" | "publishedAt" | "title" | "summary" | "caseTypeId"
 >;
 
 export type HomepageReview = {
@@ -192,7 +197,17 @@ export type ServicesPageContent = {
   faq: { eyebrow: string; heading: string; accent: string; paragraph: string; items: FaqEntry[] };
 };
 
-/** Hero text of the Showcases page (/work). */
+/** One choice of a Showcases filter. Projects and services store the id, so the label can change. */
+export type ProjectFilterOption = { id: string; label: string };
+
+export type ProjectFilters = {
+  /** Not "categories": that name marks ids on projects, which are never translated. */
+  workCategories: ProjectFilterOption[];
+  sectors: ProjectFilterOption[];
+  caseTypes: ProjectFilterOption[];
+};
+
+/** Hero text and project filters of the Showcases page (/work). */
 export type ShowcasesContent = {
   eyebrow: string;
   heading: string;
@@ -201,6 +216,7 @@ export type ShowcasesContent = {
   paragraph: string;
   /** The short facts under the text, e.g. "5+1" service areas. An empty list hides the row. */
   stats: Array<{ value: string; label: string }>;
+  filters: ProjectFilters;
 };
 
 export type FooterLink = { label: string; href: string };

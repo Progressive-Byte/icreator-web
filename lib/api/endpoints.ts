@@ -115,14 +115,14 @@ export function getProjects(options: { featured?: boolean; limit?: number } = {}
   }
   const query = params.toString();
   return apiRequest<Project[]>(`/projects${query ? `?${query}` : ""}`, {
-    next: { revalidate: 60 },
+    next: { revalidate: 60, tags: ["projects"] },
     signal: AbortSignal.timeout(PROJECT_TIMEOUT_MS),
   });
 }
 
 export function getProject(slug: string) {
   return apiRequest<Project>(`/projects/${slug}`, {
-    next: { revalidate: 60 },
+    next: { revalidate: 60, tags: ["projects"] },
     signal: AbortSignal.timeout(PROJECT_TIMEOUT_MS),
   });
 }
