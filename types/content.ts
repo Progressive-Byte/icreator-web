@@ -364,6 +364,8 @@ export type ServiceEntry = {
   onHomepage: boolean;
   /** Where the homepage card leads. */
   homepageLink: string;
+  /** Where every other link to the service leads: its own page, or the one that replaces it. */
+  href: string;
 };
 
 export type Situation = {
@@ -504,6 +506,8 @@ export type ServiceRecord = {
   shortDescription?: string;
   onHomepage?: boolean;
   homepageLink?: string;
+  /** The page to open instead of the service's own one. Empty: its own page. */
+  pageLink?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;

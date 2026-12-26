@@ -21,7 +21,7 @@ export async function ServicesHero({
       chips={services.map((service) => ({
         index: service.index,
         label: service.title,
-        href: `/services/${service.id}`,
+        href: service.href,
       }))}
       link={
         content.linkLabel && linksToSituations

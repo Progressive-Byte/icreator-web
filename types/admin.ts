@@ -145,6 +145,7 @@ export type ServiceInput = {
   shortDescription?: string;
   onHomepage?: boolean;
   homepageLink?: string;
+  pageLink?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;

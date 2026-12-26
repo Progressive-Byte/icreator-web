@@ -252,7 +252,7 @@ export async function ServiceAreasSection({
             <li key={service.id} className="min-w-0">
               <Reveal offset={50} delay={0.04 * index} className="h-full">
                 <Link
-                  href={`/services/${service.id}`}
+                  href={service.href}
                   aria-label={t("{service}: view service", { service: service.title })}
                   className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-[#f3f6f9] transition-[translate,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_18px_36px_-20px_rgba(3,13,20,0.35)] focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A8FE8]"
                 >
