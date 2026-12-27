@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useChineseMode } from "@/components/admin/editor/chinese";
 import { Hint, ImageField } from "@/components/admin/project-form/fields";
 import { isSiteImage } from "@/lib/image-crop";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,8 @@ export function PictureDesign({
   children: ReactNode;
 }) {
   const name = useId();
+  // Whatever the design: the description of the transparent picture is the only text.
+  if (useChineseMode()) return children;
 
   return (
     <>

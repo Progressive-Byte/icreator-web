@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useSiteText } from "@/components/admin/editor/chinese";
 import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
 import {
   AddButton,
@@ -283,6 +284,7 @@ export function CaseList({
   items: ServiceCase[];
   onChange: (items: ServiceCase[]) => void;
 } & UploadHandlers) {
+  const t = useSiteText();
   return (
     <div className="flex flex-col gap-3">
       <CountHeader label="Cases" count={items.length} max={serviceLimits.cases} />
@@ -295,7 +297,7 @@ export function CaseList({
           <ListCard
             key={index}
             label={`Case ${index + 1}`}
-            title={[item.company, item.title].filter(Boolean).join(" · ")}
+            title={[item.company, item.title].filter(Boolean).map((text) => t(text)).join(" · ")}
             thumb={item.image}
             index={index}
             count={items.length}

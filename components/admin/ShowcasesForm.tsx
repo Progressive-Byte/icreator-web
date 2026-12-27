@@ -4,6 +4,7 @@ import { Eye } from "lucide-react";
 import type { ReactNode } from "react";
 import { refreshShowcases } from "@/app/admin/(panel)/showcases/actions";
 import { EditorForm, Section } from "@/components/admin/editor/EditorForm";
+import { useSiteText } from "@/components/admin/editor/chinese";
 import { RowActions } from "@/components/admin/editor/RowActions";
 import { LoadRecord } from "@/components/admin/editor/LoadRecord";
 import { useEditor } from "@/components/admin/editor/useEditor";
@@ -55,8 +56,12 @@ function ShowcasesEditor({ record }: { record: ShowcasesRecord }) {
       viewHref="/work"
       sections={sections}
       editor={editor}
-      preview={(active) =>
-        active === "hero" ? <HeroPreview content={form} /> : <FiltersPreview filters={form.filters} />
+      preview={(active, localize) =>
+        active === "hero" ? (
+          <HeroPreview content={localize(form)} />
+        ) : (
+          <FiltersPreview filters={localize(form.filters)} />
+        )
       }
     >
       <Section
@@ -159,7 +164,7 @@ function OptionList({
   const max = showcasesLimits.filterOptions;
   return (
     <div className="flex flex-col gap-2">
-      <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
+      <span data-zh-head className="flex justify-between gap-3 text-[13px] font-medium text-mist">
         {label}
         <span className="text-[12px] font-normal tabular-nums text-white/55">
           {options.length}/{max}
@@ -200,12 +205,13 @@ function OptionList({
 }
 
 function FiltersPreview({ filters }: { filters: ProjectFilters }) {
+  const t = useSiteText();
   const named = (options: ProjectFilterOption[]) => options.filter(({ label }) => label.trim());
   return (
     <PreviewFrame>
       <div className="flex flex-col gap-4 rounded-lg bg-white p-4 text-ink wrap-anywhere">
         <ul className="flex flex-wrap gap-1.5 text-[10px] font-medium">
-          <li className="rounded-full bg-ink px-2.5 py-1.5 text-white">All work</li>
+          <li className="rounded-full bg-ink px-2.5 py-1.5 text-white">{t("All work")}</li>
           {named(filters.workCategories).map((option, index) => (
             <li key={index} className="rounded-full bg-[#F1F3F5] px-2.5 py-1.5">
               {option.label}
@@ -215,8 +221,8 @@ function FiltersPreview({ filters }: { filters: ProjectFilters }) {
         <div className="grid grid-cols-2 items-start gap-2 text-[10px]">
           {(
             [
-              ["Sector", filters.sectors],
-              ["Case type", filters.caseTypes],
+              [t("Sector"), filters.sectors],
+              [t("Case type"), filters.caseTypes],
             ] as const
           ).map(([title, options]) => (
             <div key={title} className="rounded-xl border border-ink/15 p-2.5">

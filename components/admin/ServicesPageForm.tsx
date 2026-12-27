@@ -76,7 +76,9 @@ function ServicesPageEditor({ record }: { record: ServicesPageRecord }) {
       viewHref="/services"
       sections={sections}
       editor={editor}
-      preview={(active) => <ServicesPagePreview content={form} active={active} />}
+      preview={(active, localize) => (
+        <ServicesPagePreview content={localize(form)} active={active} />
+      )}
     >
       <Section
         id="hero"

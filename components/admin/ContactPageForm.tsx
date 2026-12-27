@@ -77,7 +77,9 @@ function ContactPageEditor({ record }: { record: ContactPageRecord }) {
       viewHref="/contact"
       sections={sections}
       editor={editor}
-      preview={(active) => <ContactPagePreview content={content} active={active} />}
+      preview={(active, localize) => (
+        <ContactPagePreview content={localize(content)} active={active} />
+      )}
     >
       <Section
         id="hero"
@@ -184,6 +186,7 @@ function ContactPageEditor({ record }: { record: ContactPageRecord }) {
         />
         <TextField
           label="WeChat ID"
+          translate={false}
           value={direct.wechatId}
           onChange={(wechatId) => patchDirect({ wechatId })}
           maxLength={limits.contact}

@@ -2,11 +2,12 @@
 
 import { ChevronRight } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
+import { NeedsChinese, useSiteText } from "./chinese";
 import { RowActions } from "./RowActions";
 
 export function CountHeader({ label, count, max }: { label: string; count: number; max: number }) {
   return (
-    <span className="flex justify-between gap-3 text-[14px] font-medium text-white">
+    <span data-zh-head className="flex justify-between gap-3 text-[14px] font-medium text-white">
       {label}
       <span className="text-[12px] font-normal tabular-nums text-white/55">
         {count} of {max}
@@ -41,6 +42,7 @@ export function ListCard({
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const [startsOpen] = useState(!title?.trim());
+  const t = useSiteText();
   const name = title?.trim() || label;
 
   const siblings = () =>
@@ -69,7 +71,7 @@ export function ListCard({
       open={startsOpen}
       className="group/card rounded-xl border border-white/[0.1] bg-white/[0.02] open:bg-white/[0.04]"
     >
-      <summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 rounded-xl py-2 pl-3 pr-2 transition-colors hover:bg-white/[0.04] [&::-webkit-details-marker]:hidden">
+      <summary data-zh-head className="flex min-h-13 cursor-pointer list-none items-center gap-3 rounded-xl py-2 pl-3 pr-2 transition-colors hover:bg-white/[0.04] [&::-webkit-details-marker]:hidden">
         <ChevronRight
           size={16}
           strokeWidth={2}
@@ -84,9 +86,10 @@ export function ListCard({
             className="h-9 w-12 shrink-0 rounded-md bg-white/[0.06] object-cover"
           />
         ) : null}
-        <span className="truncate text-[14px] font-medium text-white">{name}</span>
+        <span className="truncate text-[14px] font-medium text-white">{t(name)}</span>
+        <NeedsChinese className="ml-auto hidden group-has-[[data-zh-missing]]/card:inline-flex" />
         {/* Buttons inside a summary act on their own; they do not toggle the card. */}
-        <span className="ml-auto shrink-0">
+        <span className="ml-auto shrink-0 empty:hidden">
           <RowActions index={index} count={count} onMove={handleMove} onRemove={handleRemove} name={name} />
         </span>
       </summary>
@@ -99,9 +102,10 @@ export function ListCard({
 export function MoreOptions({ label = "Layout options", children }: { label?: string; children: ReactNode }) {
   return (
     <details className="group/more">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-white/60 hover:text-white [&::-webkit-details-marker]:hidden">
+      <summary data-zh-head className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-white/60 hover:text-white [&::-webkit-details-marker]:hidden">
         <ChevronRight size={14} strokeWidth={2} className="transition-transform group-open/more:rotate-90" />
         {label}
+        <NeedsChinese className="ml-1.5 hidden group-has-[[data-zh-missing]]/more:inline-flex" />
       </summary>
       <div className="mt-4 flex flex-col gap-5">{children}</div>
     </details>

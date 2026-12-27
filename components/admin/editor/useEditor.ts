@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "@/components/admin/toast";
 import { ApiError } from "@/lib/api/client";
+import { useChinese, type Chinese } from "./useChinese";
 
 type EditorOptions<T> = {
   initial: T;
@@ -13,6 +14,8 @@ type EditorOptions<T> = {
   save: (form: T) => Promise<{ form: T; updatedAt?: string | null }>;
   /** Clears the public page's cache. A failure here does not undo the save. */
   refresh?: () => Promise<void>;
+  /** False for pages without texts of their own, and for a record that does not exist yet. */
+  chinese?: boolean;
 };
 
 export type Editor = {
@@ -22,17 +25,31 @@ export type Editor = {
   updatedAt: string | null;
   /** Saves, or returns the problem that stopped it so the form can point at the field. */
   submit: () => Promise<string | null>;
+  chinese: Chinese;
 };
 
 /** Form state, saving and unsaved-changes protection shared by every admin editor. */
-export function useEditor<T>({ initial, updatedAt = null, validate, save, refresh }: EditorOptions<T>) {
+export function useEditor<T>({
+  initial,
+  updatedAt = null,
+  validate,
+  save,
+  refresh,
+  chinese: hasChinese = true,
+}: EditorOptions<T>) {
   const [baseline, setBaseline] = useState(initial);
   const [form, setForm] = useState(initial);
   const [savedAt, setSavedAt] = useState(updatedAt);
   const [saving, setSaving] = useState(false);
   const [uploads, setUploads] = useState(0);
 
-  const dirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(baseline), [form, baseline]);
+  const { save: saveChinese, ...chinese } = useChinese(hasChinese, form);
+
+  const englishDirty = useMemo(
+    () => JSON.stringify(form) !== JSON.stringify(baseline),
+    [form, baseline],
+  );
+  const dirty = englishDirty || chinese.dirty;
 
   useEffect(() => {
     if (!dirty) return;
@@ -59,24 +76,49 @@ export function useEditor<T>({ initial, updatedAt = null, validate, save, refres
   async function submit() {
     if (saving || uploads > 0) return null;
 
-    const problem = validate(form);
+    const problem = englishDirty ? validate(form) : null;
     if (problem) return problem;
 
     setSaving(true);
 
     try {
-      const saved = await save(form);
-      setBaseline(saved.form);
-      // Keep anything typed while the save was running.
-      setForm((current) => (current === form ? saved.form : current));
-      setSavedAt(saved.updatedAt ?? null);
+      let current = form;
 
+      if (englishDirty) {
+        const saved = await save(form);
+        current = saved.form;
+        setBaseline(current);
+        // Keep anything typed while the save was running.
+        setForm((latest) => (latest === form ? current : latest));
+        setSavedAt(saved.updatedAt ?? null);
+      }
+
+      const result = await saveChinese(baseline, current);
+      if (result.updatedAt) setSavedAt(result.updatedAt);
+
+      let live = true;
       try {
-        await refresh?.();
-        toast.success("Saved. Your changes are live.");
+        await Promise.all([englishDirty ? refresh?.() : null, result.refresh?.()]);
       } catch (refreshError) {
         console.error("Saved, but the page cache was not refreshed.", refreshError);
-        toast.success("Saved. The site will update within a few minutes.");
+        live = false;
+      }
+
+      if (result.failed) {
+        toast.error(
+          englishDirty
+            ? "The English is saved, but its Chinese could not be updated. Please try again."
+            : "The Chinese could not be saved. Please try again.",
+        );
+      } else {
+        toast.success(
+          [
+            live
+              ? "Saved. Your changes are live."
+              : "Saved. The site will update within a few minutes.",
+            neededNote(result.needed),
+          ].join(" ").trim(),
+        );
       }
     } catch (submitError) {
       toast.error(
@@ -97,6 +139,7 @@ export function useEditor<T>({ initial, updatedAt = null, validate, save, refres
     uploading: uploads > 0,
     updatedAt: savedAt,
     submit,
+    chinese,
   };
 
   return {
@@ -109,4 +152,12 @@ export function useEditor<T>({ initial, updatedAt = null, validate, save, refres
       onError: toast.error,
     },
   };
+}
+
+/** Tells right after a save that visitors of the Chinese page now read some English. */
+function neededNote(count: number) {
+  if (count === 0) return "";
+  return count === 1
+    ? "1 changed text needs new Chinese; the Chinese page shows it in English until then."
+    : `${count} changed texts need new Chinese; the Chinese page shows them in English until then.`;
 }

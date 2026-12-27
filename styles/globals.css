@@ -848,3 +848,20 @@ html.lenis body {
     height: calc(var(--h) * var(--k));
   }
 }
+
+/*
+ * An admin editor showing its Chinese: only the Chinese boxes, and the headings of the parts that
+ * hold one, stay visible. Pictures, links, settings and buttons belong to the English side.
+ */
+[data-zh-form]
+  :not(
+    [data-zh],
+    [data-zh] *,
+    :has([data-zh]),
+    [data-zh-head],
+    [data-zh-head] *,
+    [data-zh-box]
+  ),
+[data-zh-form] [data-zh-box]:has([data-zh]) > [data-zh-empty] {
+  display: none;
+}
