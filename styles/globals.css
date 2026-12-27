@@ -138,6 +138,7 @@
 
 :lang(zh-Hant) :is(h1, h2, h3) {
   text-wrap: balance;
+  line-height: 1.1;
 }
 
 /* The special Latin fonts of landing page 2 have no Chinese. */
