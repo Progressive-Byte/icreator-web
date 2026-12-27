@@ -214,10 +214,11 @@ export function getAdminTranslations() {
   return adminRequest<TranslationsRecord>("/admin/translations");
 }
 
-export function updateAdminTranslations(entries: TranslationEntry[]) {
+/** Saves only the given texts. An empty text goes back to the Chinese that comes with the site. */
+export function updateAdminTranslations(changes: TranslationEntry[]) {
   return adminRequest<TranslationsRecord>("/admin/translations", {
     method: "PATCH",
-    body: { entries },
+    body: { changes },
   });
 }
 

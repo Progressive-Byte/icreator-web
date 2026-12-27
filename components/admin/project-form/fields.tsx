@@ -2,6 +2,7 @@
 
 import { Plus, Upload, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ChineseField, ChineseList, useChineseMode } from "@/components/admin/editor/chinese";
 import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
 import {
   checkFile,
@@ -14,6 +15,7 @@ import { acceptedImageTypes, prepareImage } from "@/components/admin/project-for
 import { adminInput, adminLabel, adminTextarea } from "@/components/admin/styles";
 import { buttonStyles } from "@/components/ui/Button";
 import { uploadAdminImages } from "@/lib/api/admin";
+import { isTranslatable } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils";
 import type { ProjectMedia } from "@/types";
 
@@ -44,12 +46,28 @@ type TextProps = {
   counter?: boolean;
   /** Returns what is wrong with a filled-in value, or null. */
   check?: (value: string) => string | null;
+  /** False for a value that is the same in every language, such as an ID or a phone number. */
+  translate?: boolean;
 };
 
-export function TextField({ label, value, onChange, hint, placeholder, maxLength, required, check }: TextProps) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  hint,
+  placeholder,
+  maxLength,
+  required,
+  check,
+  // A value with a fixed format is a link, a color or an address.
+  translate = !check,
+}: TextProps) {
+  const isChinese = useChineseMode();
   const id = useId();
   const problem = required && !value.trim() ? EMPTY : (check?.(value) ?? null);
   const error = useFieldError(id, problem);
+  if (isChinese) return translate ? <ChineseField label={label} source={value} /> : null;
+
   return (
     <label className={adminLabel} htmlFor={id}>
       <span>
@@ -84,10 +102,13 @@ export function TextArea({
   required,
   counter,
   rows = 4,
-}: TextProps & { rows?: number }) {
+}: Omit<TextProps, "check" | "translate"> & { rows?: number }) {
+  const isChinese = useChineseMode();
   const id = useId();
   const problem = required && !value.trim() ? EMPTY : null;
   const error = useFieldError(id, problem);
+  if (isChinese) return <ChineseField label={label} source={value} multiline />;
+
   return (
     <label className={adminLabel} htmlFor={id}>
       <span>
@@ -190,7 +211,17 @@ export function TagInput({
 }) {
   const id = useId();
   const [draft, setDraft] = useState("");
+  const isChinese = useChineseMode();
   const full = value.length >= max;
+
+  if (isChinese) {
+    return (
+      <ChineseList
+        label={label}
+        items={value.map((source, index) => ({ source, name: `${label} ${index + 1}` }))}
+      />
+    );
+  }
 
   function commit() {
     const next = draft
@@ -394,6 +425,20 @@ export function PairList<T extends Record<string, string>>({
   widths?: string;
 }) {
   const blank = { [keys[0]]: "", [keys[1]]: "" } as T;
+  if (useChineseMode()) {
+    return (
+      <ChineseList
+        label={label}
+        items={items.flatMap((item, index) =>
+          keys
+            // The second field has a format of its own when it is checked, like a link.
+            .filter((key, k) => isTranslatable(key, item[key]) && !(k === 1 && check))
+            .map((key) => ({ source: item[key], name: `${label} ${index + 1}` })),
+        )}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
@@ -459,6 +504,9 @@ export function PairInput({
 }) {
   const id = useId();
   const error = useFieldError(id, problem);
+  const isChinese = useChineseMode();
+  if (isChinese) return <ChineseField source={value} name={label} />;
+
   return (
     <div className="flex flex-col gap-1.5">
       <input
@@ -495,6 +543,15 @@ export function StringList({
   placeholder: string;
   addLabel: string;
 }) {
+  if (useChineseMode()) {
+    return (
+      <ChineseList
+        label={label}
+        items={items.map((source, index) => ({ source, name: `${label} ${index + 1}` }))}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <span className="flex justify-between gap-3 text-[13px] font-medium text-mist">
@@ -565,6 +622,7 @@ export function ImageField({
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [showLink, setShowLink] = useState(false);
+  const isChinese = useChineseMode();
   const altId = useId();
   const id = useId();
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -600,6 +658,11 @@ export function ImageField({
       onUploadingChange(false);
       if (fileRef.current) fileRef.current.value = "";
     }
+  }
+
+  // A picture is shared by both languages; only its description is a text.
+  if (isChinese) {
+    return <ChineseField label={`${label}: description`} source={value.alt} picture={value.src} />;
   }
 
   const textButton =

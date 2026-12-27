@@ -337,6 +337,7 @@ export function OfficeList({
               />
               <TextField
                 label="Phone"
+                translate={false}
                 maxLength={aboutLimits.officePhone}
                 value={item.phone}
                 onChange={(phone) => update({ phone })}

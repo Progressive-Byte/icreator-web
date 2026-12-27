@@ -75,6 +75,7 @@ function ProjectEditor({ project, filters }: { project?: ProjectRecord; filters:
       return { form: fromRecord(filters, saved), updatedAt: saved.updatedAt };
     },
     refresh: refreshProjects,
+    chinese: Boolean(record),
   });
 
   const slug = slugOf(form);
@@ -171,7 +172,7 @@ function ProjectEditor({ project, filters }: { project?: ProjectRecord; filters:
         </section>
 
         <section aria-label="Images" className={cn(adminPanel, "p-5 sm:p-6")}>
-          <h2 className="mb-4 text-[17px] font-medium text-white">Images</h2>
+          <h2 data-zh-head className="mb-4 text-[17px] font-medium text-white">Images</h2>
           <div className="mb-6">
             <ImageField
               label="Cover image"

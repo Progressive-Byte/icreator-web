@@ -34,6 +34,7 @@ function LogosEditor({ record }: { record: ClientLogosRecord }) {
       return { form: saved.content, updatedAt: saved.updatedAt };
     },
     refresh: refreshLogos,
+    chinese: false,
   });
 
   return (

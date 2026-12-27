@@ -1,21 +1,37 @@
 "use client";
 
-import { memo, useCallback, useId, useMemo, useState } from "react";
+import { memo, useCallback, useId, useMemo, useRef, useState } from "react";
 import { refreshTranslations } from "@/app/admin/(panel)/chinese-text/actions";
 import { EditorForm, Section } from "@/components/admin/editor/EditorForm";
+import {
+  bundled,
+  findChinese,
+  toEntries,
+  type ChineseState,
+  type Entries,
+} from "@/components/admin/editor/chinese-model";
 import { LoadRecord } from "@/components/admin/editor/LoadRecord";
 import { useEditor } from "@/components/admin/editor/useEditor";
 import { adminInput, adminTextarea } from "@/components/admin/styles";
-import { updateAdminTranslations } from "@/lib/api/admin";
+import { getAdminTranslations, updateAdminTranslations } from "@/lib/api/admin";
 import { messageKey } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils";
-import type { TranslationEntry } from "@/types";
-import { bundled, loadTranslations, type TranslationsData } from "./translations-model";
+import { loadTranslations, type TranslationsData } from "./translations-model";
 
-type Changed = Record<string, TranslationEntry>;
+const none: Entries = {};
 
-const toChanged = (entries: TranslationEntry[]): Changed =>
-  Object.fromEntries(entries.map((entry) => [messageKey(entry.source), entry]));
+/** The texts that differ from the saved ones. An emptied box goes back to the site's own Chinese. */
+function changesSince(saved: Entries, form: Entries) {
+  return Object.keys({ ...saved, ...form }).flatMap((key) => {
+    const [before, now] = [saved[key], form[key]];
+    if (before?.text === now?.text && before?.review === now?.review) return [];
+    if (!now?.text.trim()) return before ? [{ source: before.source, text: "" }] : [];
+    return [now];
+  });
+}
+
+const find = (form: Entries, source: string) =>
+  findChinese({ saved: form, drafts: none, carried: none }, source);
 
 export function TranslationsForm() {
   return (
@@ -24,18 +40,20 @@ export function TranslationsForm() {
 }
 
 function TranslationsEditor({ data }: { data: TranslationsData }) {
-  const { form, setForm, editor } = useEditor<Changed>({
+  const saved = useRef(data.changed);
+  const { form, setForm, editor } = useEditor<Entries>({
     initial: data.changed,
     updatedAt: data.updatedAt,
     validate: () => null,
-    save: async (changed) => {
-      // An emptied box goes back to the Chinese that comes with the site.
-      const saved = await updateAdminTranslations(
-        Object.values(changed).filter(({ text }) => text.trim() !== ""),
-      );
-      return { form: toChanged(saved.entries), updatedAt: saved.updatedAt };
+    save: async (form) => {
+      const changes = changesSince(saved.current, form);
+      const record =
+        changes.length > 0 ? await updateAdminTranslations(changes) : await getAdminTranslations();
+      saved.current = toEntries(record.entries);
+      return { form: saved.current, updatedAt: record.updatedAt };
     },
     refresh: refreshTranslations,
+    chinese: false,
   });
   const [search, setSearch] = useState("");
   const [onlyMissing, setOnlyMissing] = useState(false);
@@ -45,7 +63,7 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
   const missing = useMemo(
     () =>
       data.groups.flatMap((group) =>
-        group.texts.map(messageKey).filter((key) => !form[key]?.text.trim() && !bundled[key]),
+        group.texts.filter((source) => find(form, source).state !== "ok").map(messageKey),
       ),
     [data.groups, form],
   );
@@ -67,7 +85,7 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
     const key = messageKey(source);
     if (onlyMissing && !missingAtStart.has(key)) return false;
     if (!query) return true;
-    return `${source}\n${form[key]?.text ?? bundled[key] ?? ""}`.toLowerCase().includes(query);
+    return `${source}\n${find(form, source).text}`.toLowerCase().includes(query);
   };
 
   return (
@@ -107,17 +125,21 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
             key={group.id}
             id={group.id}
             title={group.label}
-            description="The English is changed on its own page in this admin. If you change an English text, write its Chinese again here. Until then visitors see the English."
+            description="The English is changed on its own page in this admin. The Chinese can be written there too: open the page and choose 中文 at the top."
           >
             {texts.length > 0 ? (
-              texts.map((source) => (
-                <TextPair
-                  key={source}
-                  source={source}
-                  text={form[messageKey(source)]?.text ?? bundled[messageKey(source)] ?? ""}
-                  onChange={change}
-                />
-              ))
+              texts.map((source) => {
+                const { text, state } = find(form, source);
+                return (
+                  <TextPair
+                    key={source}
+                    source={source}
+                    text={text}
+                    state={state}
+                    onChange={change}
+                  />
+                );
+              })
             ) : (
               <p className="text-[14px] text-white/60">No texts to show here.</p>
             )}
@@ -131,10 +153,12 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
 const TextPair = memo(function TextPair({
   source,
   text,
+  state,
   onChange,
 }: {
   source: string;
   text: string;
+  state: ChineseState;
   onChange: (source: string, text: string) => void;
 }) {
   const id = useId();
@@ -147,15 +171,29 @@ const TextPair = memo(function TextPair({
       >
         {source}
       </label>
-      <textarea
-        id={id}
-        lang="zh-Hant"
-        value={text}
-        onChange={(event) => onChange(source, event.target.value)}
-        maxLength={3000}
-        placeholder="Write the Chinese here"
-        className={cn(adminTextarea, "field-sizing-content min-h-11", !text.trim() && "border-[#ffc46b]/60")}
-      />
+      <div className="flex flex-col gap-2">
+        <textarea
+          id={id}
+          lang="zh-Hant"
+          value={text}
+          onChange={(event) => onChange(source, event.target.value)}
+          maxLength={3000}
+          placeholder="Write the Chinese here"
+          className={cn(adminTextarea, "field-sizing-content min-h-11", state !== "ok" && "border-[#ffc46b]/60")}
+        />
+        {state === "review" ? (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] leading-[1.45] text-[#ffd595]">
+            The English was changed. Correct this Chinese, or keep it if it still fits.
+            <button
+              type="button"
+              onClick={() => onChange(source, text)}
+              className="rounded-md border border-[#ffc46b]/50 px-2.5 py-1 font-medium text-white transition-colors hover:border-[#ffc46b] hover:bg-[#ffc46b]/10"
+            >
+              It still fits
+            </button>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 });

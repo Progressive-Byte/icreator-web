@@ -11,42 +11,23 @@ import {
 } from "@/lib/api";
 import { getAdminTranslations } from "@/lib/api/admin";
 import { normalizeShowcasesContent, withCaseTypeName } from "@/lib/content/showcases-content";
-import { isTranslatable, messageKey, toMessages } from "@/lib/i18n/translate";
-import { zhHantContent } from "@/lib/i18n/zh-hant/content";
+import { textsWithoutChinese, toEntries, type Entries } from "@/components/admin/editor/chinese-model";
+import { collectTexts, messageKey } from "@/lib/i18n/translate";
 import { zhHantUi } from "@/lib/i18n/zh-hant/ui";
-import type { TranslationEntry } from "@/types";
-
-/** The Chinese that comes with the site; used until a text is changed here. */
-export const bundled = { ...toMessages(zhHantContent), ...toMessages(zhHantUi) };
 
 export type TextGroup = { id: string; label: string; texts: string[] };
 
 export type TranslationsData = {
   groups: TextGroup[];
-  /** Changed texts by message key. */
-  changed: Record<string, TranslationEntry>;
+  /** Texts changed in the admin, by message key. */
+  changed: Entries;
   updatedAt: string | null;
 };
 
-/** The English sentences inside a piece of content, in page order. */
-function collectTexts(content: unknown, field = ""): string[] {
-  if (typeof content === "string") {
-    return content.trim() && isTranslatable(field, content) ? [content] : [];
-  }
-  if (Array.isArray(content)) return content.flatMap((item) => collectTexts(item, field));
-  if (content && typeof content === "object") {
-    // An empty value tells whether the field itself is one that is never translated.
-    return Object.entries(content).flatMap(([key, value]) =>
-      isTranslatable(key, "text") ? collectTexts(value, key) : [],
-    );
-  }
-  return [];
-}
-
-export async function loadTranslations(): Promise<TranslationsData> {
-  const [record, home, servicesPage, services, howWeWork, about, contact, footer, savedShowcases, savedProjects] =
+/** Everything the site shows, as visitors get it. */
+async function loadContent() {
+  const [home, servicesPage, services, howWeWork, about, contact, footer, savedShowcases, savedProjects] =
     await Promise.all([
-      getAdminTranslations(),
       getHomepage(),
       getServicesPage(),
       getServices(),
@@ -60,29 +41,34 @@ export async function loadTranslations(): Promise<TranslationsData> {
 
   const showcases = normalizeShowcasesContent(savedShowcases);
   const projects = savedProjects.map((project) => withCaseTypeName(project, showcases.filters));
+  return { home, servicesPage, services, howWeWork, about, contact, footer, showcases, projects };
+}
+
+export async function loadTranslations(): Promise<TranslationsData> {
+  const [record, content] = await Promise.all([getAdminTranslations(), loadContent()]);
 
   const pages: Array<[id: string, label: string, content: unknown]> = [
-    ["homepage", "Homepage", home],
-    ["services-page", "Services page", servicesPage],
-    ...services.map(
+    ["homepage", "Homepage", content.home],
+    ["services-page", "Services page", content.servicesPage],
+    ...content.services.map(
       (service) =>
         [`service-${service.slug}`, service.title, service] as [string, string, unknown],
     ),
-    ["showcases", "Showcases", showcases],
-    ["projects", "Projects", projects],
-    ["how-we-work", "How we work", howWeWork],
-    ["about", "About", about],
-    ["contact", "Contact", contact],
-    ["footer", "Footer", footer],
+    ["showcases", "Showcases", content.showcases],
+    ["projects", "Projects", content.projects],
+    ["how-we-work", "How we work", content.howWeWork],
+    ["about", "About", content.about],
+    ["contact", "Contact", content.contact],
+    ["footer", "Footer", content.footer],
     ["interface", "Buttons & forms", Object.keys(zhHantUi)],
   ];
 
   // A sentence used on several pages has one translation, listed where it appears first.
   const seen = new Set<string>();
-  const groups = pages.map(([id, label, content]) => ({
+  const groups = pages.map(([id, label, page]) => ({
     id,
     label,
-    texts: collectTexts(content).filter((text) => {
+    texts: collectTexts(page).filter((text) => {
       const key = messageKey(text);
       if (seen.has(key)) return false;
       seen.add(key);
@@ -92,9 +78,45 @@ export async function loadTranslations(): Promise<TranslationsData> {
 
   return {
     groups: groups.filter((group) => group.texts.length > 0),
-    changed: Object.fromEntries(
-      record.entries.map((entry) => [messageKey(entry.source), entry]),
-    ),
+    changed: toEntries(record.entries),
     updatedAt: record.updatedAt,
   };
+}
+
+/** A page with texts that visitors of the Chinese site still read in English. */
+export type ChineseGap = { label: string; kind?: string; href: string; count: number };
+
+export async function loadChineseGaps(): Promise<ChineseGap[]> {
+  const [record, content] = await Promise.all([getAdminTranslations(), loadContent()]);
+  const texts = { saved: toEntries(record.entries), drafts: {}, carried: {} };
+
+  const pages: Array<Omit<ChineseGap, "count"> & { content: unknown }> = [
+    { label: "Homepage", href: "/admin/homepage", content: content.home },
+    { label: "Services page", href: "/admin/services-page", content: content.servicesPage },
+    { label: "Showcases", href: "/admin/showcases", content: content.showcases },
+    { label: "How we work", href: "/admin/how-we-work", content: content.howWeWork },
+    { label: "About", href: "/admin/about", content: content.about },
+    { label: "Contact", href: "/admin/contact-page", content: content.contact },
+    { label: "Footer", href: "/admin/prefooter", content: content.footer },
+    ...content.services.map((service) => ({
+      label: service.title,
+      kind: "Service",
+      href: `/admin/services/${service._id}`,
+      content: service,
+    })),
+    ...content.projects.map((project) => ({
+      label: project.title,
+      kind: "Project",
+      href: `/admin/projects/${project._id}`,
+      content: project,
+    })),
+  ];
+
+  return pages
+    .map(({ content: page, href, ...rest }) => ({
+      ...rest,
+      href: `${href}?lang=zh`,
+      count: textsWithoutChinese(page, texts).length,
+    }))
+    .filter(({ count }) => count > 0);
 }

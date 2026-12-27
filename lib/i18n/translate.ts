@@ -75,6 +75,38 @@ export function isTranslatable(field: string, value: string) {
   );
 }
 
+export type TextPlace = { path: string; text: string };
+
+/**
+ * The English sentences inside a piece of content with the place of each ("faq.items.2.question"),
+ * in page order. Fields named in `skip` are left out.
+ */
+export function collectPlaces(
+  content: unknown,
+  skip?: ReadonlySet<string>,
+  field = "",
+  path = "",
+): TextPlace[] {
+  if (typeof content === "string") {
+    return content.trim() && isTranslatable(field, content) ? [{ path, text: content }] : [];
+  }
+  if (Array.isArray(content)) {
+    return content.flatMap((item, index) => collectPlaces(item, skip, field, `${path}.${index}`));
+  }
+  if (content && typeof content === "object") {
+    return Object.entries(content).flatMap(([key, value]) =>
+      functionalFields.has(key) || skip?.has(key)
+        ? []
+        : collectPlaces(value, skip, key, path ? `${path}.${key}` : key),
+    );
+  }
+  return [];
+}
+
+export function collectTexts(content: unknown, skip?: ReadonlySet<string>): string[] {
+  return collectPlaces(content, skip).map(({ text }) => text);
+}
+
 /** Translates every readable text inside a piece of content and keeps its shape. */
 export function translateContent<T>(content: T, t: Translate, field = ""): T {
   if (typeof content === "string") {

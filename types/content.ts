@@ -676,4 +676,9 @@ export type User = {
 };
 
 /** A Chinese text changed in the admin, found by its English original. */
-export type TranslationEntry = { source: string; text: string };
+export type TranslationEntry = {
+  source: string;
+  text: string;
+  /** The Chinese of an older version of the English. Visitors see the English until it is checked. */
+  review?: boolean;
+};

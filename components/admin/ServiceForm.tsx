@@ -100,6 +100,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
       return { form: fromRecord(saved), updatedAt: saved.updatedAt };
     },
     refresh: refreshServices,
+    chinese: Boolean(record),
   });
 
   const slug = slugOf(form);
@@ -200,8 +201,13 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
       saveLabel={record ? "Save changes" : "Create service"}
       sections={sections}
       editor={editor}
-      preview={(active) => (
-        <ServicePreview form={form} slug={slug} services={serviceList} active={active} />
+      preview={(active, localize) => (
+        <ServicePreview
+          form={localize(form)}
+          slug={slug}
+          services={localize(serviceList)}
+          active={active}
+        />
       )}
     >
       <Section
@@ -498,6 +504,8 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
         <Row>
           <TextField
             label="Heading"
+            // Until it is changed here, the heading is a text of the site and not of this service.
+            translate={Boolean(content.included.title)}
             required
             maxLength={serviceLimits.sectionTitle}
             value={included.title[0]}
@@ -507,6 +515,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
           />
           <TextField
             label="Heading, second line"
+            translate={Boolean(content.included.title)}
             maxLength={serviceLimits.sectionTitle}
             value={included.title[1]}
             onChange={(value) =>

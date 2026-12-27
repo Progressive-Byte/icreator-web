@@ -115,7 +115,9 @@ function HowWeWorkEditor({ record }: { record: HowWeWorkRecord }) {
       viewHref="/how-we-work"
       sections={sections}
       editor={editor}
-      preview={(active) => <HowWeWorkPreviewPanel content={form} active={active} />}
+      preview={(active, localize) => (
+        <HowWeWorkPreviewPanel content={localize(form)} active={active} />
+      )}
     >
       <Section
         id="hero"

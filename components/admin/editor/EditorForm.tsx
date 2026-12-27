@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -14,7 +15,12 @@ import {
 import { toast } from "@/components/admin/toast";
 import { adminPanel } from "@/components/admin/styles";
 import { buttonStyles } from "@/components/ui/Button";
+import { localizeHref } from "@/lib/i18n/config";
+import { translateContent } from "@/lib/i18n/translate";
 import { cn, formatDate } from "@/lib/utils";
+import { flushSync } from "react-dom";
+import { ChineseContext, toSiteText, useChineseMode } from "./chinese";
+import { ChineseIntro, LanguageSwitch, NextGap, useMissingBySection } from "./ChineseBar";
 import { FlaggedFields } from "./field-errors";
 import type { Editor } from "./useEditor";
 
@@ -27,8 +33,11 @@ type EditorFormProps<Id extends string> = {
   saveLabel?: string;
   sections: ReadonlyArray<{ id: Id; label: string }>;
   editor: Editor;
-  /** Shown beside the fields; follows the open section. */
-  preview?: (active: Id) => ReactNode;
+  /**
+   * Shown beside the fields; follows the open section. `localize` gives content in the language
+   * that is being edited.
+   */
+  preview?: (active: Id, localize: <T>(content: T) => T) => ReactNode;
   children: ReactNode;
 };
 
@@ -46,9 +55,20 @@ export function EditorForm<Id extends string>({
   preview,
   children,
 }: EditorFormProps<Id>) {
+  const { chinese } = editor;
+  const isChinese = chinese.language === "zh";
   const formRef = useRef<HTMLFormElement>(null);
+  const fieldsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Id>(sections[0].id);
   const [flagged, setFlagged] = useState<ReadonlySet<string>>(new Set());
+  const missing = useMissingBySection(fieldsRef, isChinese);
+  const { find, change } = chinese;
+  const chineseContext = useMemo(
+    () => (isChinese ? { find, change } : null),
+    [isChinese, find, change],
+  );
+  const localize = <T,>(content: T): T =>
+    isChinese ? translateContent(content, toSiteText(find)) : content;
   const canSave = editor.dirty && !editor.saving && !editor.uploading;
 
   useEffect(() => {
@@ -87,6 +107,8 @@ export function EditorForm<Id extends string>({
       return;
     }
 
+    // The problem is in the English, so that is what has to be on the screen.
+    flushSync(() => chinese.show("en"));
     const fields = formRef.current ? findProblems(formRef.current) : [];
     setFlagged(new Set(fields.map((field) => field.id)));
     if (fields[0]) showField(fields[0]);
@@ -119,12 +141,18 @@ export function EditorForm<Id extends string>({
             <h1 className="truncate text-[24px] font-normal leading-tight tracking-[-0.02em] text-white">
               {title}
             </h1>
-            <SaveStatus editor={editor} />
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+              <SaveStatus editor={editor} />
+              {isChinese && chinese.ready ? (
+                <NextGap chinese={chinese} fields={fieldsRef} onShowField={showField} />
+              ) : null}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {chinese.enabled ? <LanguageSwitch chinese={chinese} /> : null}
             {viewHref ? (
               <a
-                href={viewHref}
+                href={isChinese ? localizeHref(viewHref, "zh-hant") : viewHref}
                 target="_blank"
                 rel="noreferrer"
                 className={buttonStyles({ variant: "ghost", size: "md", className: "h-10 gap-2 px-3 text-[13px]" })}
@@ -163,6 +191,12 @@ export function EditorForm<Id extends string>({
                 )}
               >
                 {section.label}
+                {missing.get(section.id) ? (
+                  <span className="ml-2 inline-block min-w-5 rounded-full bg-[#ffc46b]/20 px-1.5 text-center text-[11px] font-semibold leading-[18px] tabular-nums text-[#ffd595]">
+                    {missing.get(section.id)}
+                    <span className="sr-only"> without Chinese</span>
+                  </span>
+                ) : null}
               </button>
             ))}
           </nav>
@@ -178,13 +212,22 @@ export function EditorForm<Id extends string>({
         )}
       >
         <div className={cn("min-w-0", !preview && "max-w-[900px]")}>
-          <ActiveSection value={active}>
-            <FlaggedFields value={flagged}>{children}</FlaggedFields>
-          </ActiveSection>
+          {isChinese ? <ChineseIntro chinese={chinese} /> : null}
+          <div
+            ref={fieldsRef}
+            data-zh-form={isChinese ? "" : undefined}
+            hidden={isChinese && !chinese.ready}
+          >
+            <ChineseContext value={chineseContext}>
+              <ActiveSection value={active}>
+                <FlaggedFields value={flagged}>{children}</FlaggedFields>
+              </ActiveSection>
+            </ChineseContext>
+          </div>
         </div>
         {preview ? (
           <aside aria-label="Preview" className="min-w-0 xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto">
-            {preview(active)}
+            <ChineseContext value={chineseContext}>{preview(active, localize)}</ChineseContext>
           </aside>
         ) : null}
       </div>
@@ -204,7 +247,7 @@ function SaveStatus({ editor }: { editor: Editor }) {
           : "Not saved yet";
 
   return (
-    <p aria-live="polite" className="mt-1 flex items-center gap-2 text-[13px] text-white/60">
+    <p aria-live="polite" className="flex items-center gap-2 text-white/60">
       <span
         aria-hidden
         className={cn("size-2 rounded-full", editor.dirty ? "bg-[#ffc46b]" : "bg-[#5fd39a]")}
@@ -250,16 +293,25 @@ export function Section({
   children: ReactNode;
 }) {
   const active = useContext(ActiveSection);
+  const isChinese = useChineseMode();
   return (
     <section
       data-section={id}
+      data-zh-box
       hidden={active !== null && active !== id}
       aria-label={title}
       className={cn(adminPanel, "p-5 sm:p-6")}
     >
-      <h2 className="text-[17px] font-medium text-white">{title}</h2>
+      <h2 data-zh-head className="text-[17px] font-medium text-white">
+        {title}
+      </h2>
       {description ? <p className="mt-1 text-[13px] text-white/60">{description}</p> : null}
       <div className="mt-6 flex flex-col gap-6">{children}</div>
+      {isChinese ? (
+        <p data-zh-head data-zh-empty className="mt-3 text-[14px] text-white/60">
+          Nothing to translate here. This part is the same in both languages.
+        </p>
+      ) : null}
     </section>
   );
 }

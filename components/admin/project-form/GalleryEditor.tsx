@@ -3,6 +3,7 @@
 import { GripVertical, ImagePlus, RefreshCw, X } from "lucide-react";
 import { Reorder, useDragControls } from "motion/react";
 import { useId, useRef, useState, type DragEvent } from "react";
+import { ChineseField, useChineseMode } from "@/components/admin/editor/chinese";
 import { FieldError, useFieldError } from "@/components/admin/editor/field-errors";
 import { Hint, move } from "@/components/admin/project-form/fields";
 import { acceptedImageTypes, prepareImage } from "@/components/admin/project-form/prepare-image";
@@ -42,6 +43,7 @@ export function GalleryEditor({
   const [dropping, setDropping] = useState(false);
   const id = useId();
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const isChinese = useChineseMode();
   const missing = required && items.length === 0 ? "Add at least one image." : null;
   const flagged = useFieldError(id, missing);
   const error = uploadError ?? flagged;
@@ -97,6 +99,21 @@ export function GalleryEditor({
     event.preventDefault();
     setDropping(false);
     void addFiles(event.dataTransfer.files);
+  }
+
+  if (isChinese) {
+    return (
+      <div className="flex flex-col gap-5">
+        {items.map((item, index) => (
+          <ChineseField
+            key={item.src}
+            label={`Image ${index + 1}: description`}
+            source={item.alt}
+            picture={item.src}
+          />
+        ))}
+      </div>
+    );
   }
 
   return (

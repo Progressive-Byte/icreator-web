@@ -88,7 +88,9 @@ function HomepageEditor({ record }: { record: HomepageRecord }) {
       viewHref="/"
       sections={sections}
       editor={editor}
-      preview={(active) => <HomepagePreviewPanel content={form} active={active} />}
+      preview={(active, localize) => (
+        <HomepagePreviewPanel content={localize(form)} active={active} />
+      )}
     >
       <Section id="hero" title="Top of page" description="The first thing visitors see.">
         <TextField
