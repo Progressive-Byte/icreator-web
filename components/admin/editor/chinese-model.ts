@@ -1,10 +1,18 @@
-import { collectPlaces, messageKey, toMessages, type TextPlace } from "@/lib/i18n/translate";
+import type { ChineseLocale } from "@/lib/i18n/config";
+import { collectPlaces, messageKey, toMessages, type Messages, type TextPlace } from "@/lib/i18n/translate";
+import { zhHansContent } from "@/lib/i18n/zh-hans/content";
+import { zhHansUi } from "@/lib/i18n/zh-hans/ui";
 import { zhHantContent } from "@/lib/i18n/zh-hant/content";
 import { zhHantUi } from "@/lib/i18n/zh-hant/ui";
 import type { TranslationEntry } from "@/types";
 
 /** The Chinese that comes with the site; used until a text is changed in the admin. */
-export const bundled = { ...toMessages(zhHantContent), ...toMessages(zhHantUi) };
+const bundledByLocale: Record<ChineseLocale, Messages> = {
+  "zh-hant": { ...toMessages(zhHantContent), ...toMessages(zhHantUi) },
+  "zh-hans": { ...toMessages(zhHansContent), ...toMessages(zhHansUi) },
+};
+
+export const bundledFor = (locale: ChineseLocale) => bundledByLocale[locale];
 
 /** Chinese texts by the message key of their English. */
 export type Entries = Record<string, TranslationEntry>;
@@ -28,6 +36,7 @@ export function ownTexts(content: unknown): string[] {
 }
 
 export type ChineseTexts = {
+  locale: ChineseLocale;
   saved: Entries;
   /** Changed in the open editor and not saved yet. */
   drafts: Entries;
@@ -41,9 +50,9 @@ export type ChineseTexts = {
  */
 export type ChineseState = "ok" | "missing" | "review";
 
-export function findChinese({ saved, drafts, carried }: ChineseTexts, source: string) {
+export function findChinese({ locale, saved, drafts, carried }: ChineseTexts, source: string) {
   const key = messageKey(source);
-  const site = bundled[key] ?? "";
+  const site = bundledFor(locale)[key] ?? "";
   const stored = saved[key];
   const entry =
     drafts[key] ??
@@ -156,13 +165,14 @@ export function carryOver(
 }
 
 /** What has to be sent to the server for the texts of `content`. An empty text removes the entry. */
-export function changesToSave(content: unknown, { saved, drafts, carried }: ChineseTexts) {
+export function changesToSave(content: unknown, { locale, saved, drafts, carried }: ChineseTexts) {
   return ownTexts(content).flatMap((source): TranslationEntry[] => {
     const key = messageKey(source);
-    const draft = drafts[key] ?? (saved[key] || bundled[key] ? undefined : carried[key]);
+    const site = bundledFor(locale)[key];
+    const draft = drafts[key] ?? (saved[key] || site ? undefined : carried[key]);
     if (!draft) return [];
 
-    const text = draft.text.trim() === bundled[key] ? "" : draft.text.trim();
+    const text = draft.text.trim() === site ? "" : draft.text.trim();
     const review = Boolean(text && draft.review);
     const stored = saved[key];
     const same = text

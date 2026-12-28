@@ -122,27 +122,27 @@
 
 /* Chinese type has no italics, so accent lines are only coloured. Outside a layer to win over
    the `italic` utility. */
-:lang(zh-Hant) :is(em, .italic) {
+:is(:lang(zh-Hant), :lang(zh-Hans)) :is(em, .italic) {
   font-style: normal;
 }
 
 /* The light weight of Chinese system fonts is too thin for small text; and no line ends with one
    lonely character. */
-:lang(zh-Hant) :is(p, li, dd).font-light {
+:is(:lang(zh-Hant), :lang(zh-Hans)) :is(p, li, dd).font-light {
   font-weight: 400;
 }
 
-:lang(zh-Hant) :is(p, li, dd) {
+:is(:lang(zh-Hant), :lang(zh-Hans)) :is(p, li, dd) {
   text-wrap: pretty;
 }
 
-:lang(zh-Hant) :is(h1, h2, h3) {
+:is(:lang(zh-Hant), :lang(zh-Hans)) :is(h1, h2, h3) {
   text-wrap: balance;
   line-height: 1.1;
 }
 
 /* The special Latin fonts of landing page 2 have no Chinese. */
-:lang(zh-Hant) :is(.lp2-subtitle, .lp2-cluster-inner) {
+:is(:lang(zh-Hant), :lang(zh-Hans)) :is(.lp2-subtitle, .lp2-cluster-inner) {
   font-family: inherit;
 }
 
@@ -159,12 +159,23 @@
   }
 
   /* Chinese uses the visitor's own system font after the Latin one, so there is no
-     large font file to download. */
+     large font file to download. Traditional and Simplified pick their own regional faces. */
   :lang(zh-Hant) body,
   textarea:lang(zh-Hant) {
     font-family:
       var(--font-zh-punctuation), var(--font-inter-tight), "PingFang HK", "PingFang TC", "Microsoft JhengHei UI",
       "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC", sans-serif;
+  }
+
+  :lang(zh-Hans) body,
+  textarea:lang(zh-Hans) {
+    font-family:
+      var(--font-zh-punctuation), var(--font-inter-tight), "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+      "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  }
+
+  :is(:lang(zh-Hant), :lang(zh-Hans)) body,
+  textarea:is(:lang(zh-Hant), :lang(zh-Hans)) {
     line-break: strict;
   }
 

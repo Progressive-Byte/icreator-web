@@ -7,7 +7,8 @@ import type { Chinese, EditorLanguage } from "./useChinese";
 
 const languages: Array<{ id: EditorLanguage; label: string; lang?: string }> = [
   { id: "en", label: "English" },
-  { id: "zh", label: "中文", lang: "zh-Hant" },
+  { id: "zh-hant", label: "繁體", lang: "zh-Hant" },
+  { id: "zh-hans", label: "简体", lang: "zh-Hans" },
 ];
 
 /** Switches every box of the page between its English and its Chinese. */
@@ -32,13 +33,13 @@ export function LanguageSwitch({ chinese }: { chinese: Chinese }) {
             )}
           >
             <span lang={lang}>{label}</span>
-            {id === "zh" && chinese.missing > 0 ? (
+            {id !== "en" && chinese.missing[id] > 0 ? (
               <span
-                title={needText(chinese.missing)}
+                title={needText(chinese.missing[id])}
                 className="min-w-5 rounded-full bg-[#ffc46b] px-1.5 py-0.5 text-center text-[11px] font-semibold leading-[1.25] tabular-nums text-navy"
               >
-                <span aria-hidden>{chinese.missing}</span>
-                <span className="sr-only">{needText(chinese.missing)}</span>
+                <span aria-hidden>{chinese.missing[id]}</span>
+                <span className="sr-only">{needText(chinese.missing[id])}</span>
               </span>
             ) : null}
           </button>
@@ -81,12 +82,13 @@ export function NextGap({
     onShowField(box);
   }
 
-  if (chinese.missing === 0) {
+  const count = chinese.missing[chinese.locale];
+  if (count === 0) {
     return <span className="text-[#8fe3bb]">Every text has Chinese</span>;
   }
   return (
     <span className="flex items-center gap-2 text-[#ffd595]">
-      {needText(chinese.missing)}
+      {needText(count)}
       <button type="button" onClick={showNext} className="font-medium text-accent hover:text-white">
         Show the next one
       </button>

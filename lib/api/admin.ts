@@ -1,5 +1,6 @@
 import { ApiError } from "@/lib/api/client";
 import { clearAdminSession, getAdminToken } from "@/lib/admin/session";
+import type { ChineseLocale } from "@/lib/i18n/config";
 import type {
   AboutInput,
   AboutRecord,
@@ -210,15 +211,15 @@ export function updateAdminShowcases(input: ShowcasesInput) {
   });
 }
 
-export function getAdminTranslations() {
-  return adminRequest<TranslationsRecord>("/admin/translations");
+export function getAdminTranslations(locale: ChineseLocale = "zh-hant") {
+  return adminRequest<TranslationsRecord>(`/admin/translations?locale=${locale}`);
 }
 
 /** Saves only the given texts. An empty text goes back to the Chinese that comes with the site. */
-export function updateAdminTranslations(changes: TranslationEntry[]) {
+export function updateAdminTranslations(locale: ChineseLocale, changes: TranslationEntry[]) {
   return adminRequest<TranslationsRecord>("/admin/translations", {
     method: "PATCH",
-    body: { changes },
+    body: { locale, changes },
   });
 }
 
