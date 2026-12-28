@@ -8,15 +8,16 @@ import { contentLinks, pageLinks } from "@/components/admin/navigation";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { adminError, adminPanel } from "@/components/admin/styles";
-import { loadChineseGaps, type ChineseGap } from "@/components/admin/translations-model";
+import { loadChineseGaps, type ChineseGap, type ChineseGaps } from "@/components/admin/translations-model";
 import { getAdminStats } from "@/lib/api/admin";
+import { chineseLocales, localeInfo } from "@/lib/i18n/config";
 import { cn, formatDate } from "@/lib/utils";
 import type { AdminStats } from "@/types";
 
 export function DashboardPage() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [gaps, setGaps] = useState<ChineseGap[] | "failed" | null>(null);
+  const [gaps, setGaps] = useState<ChineseGaps | "failed" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -123,10 +124,9 @@ export function DashboardPage() {
 }
 
 /** The pages where the Chinese site still shows some English. Each opens on its Chinese. */
-function ChineseGaps({ gaps }: { gaps: ChineseGap[] | "failed" | null }) {
-  const found = Array.isArray(gaps) ? gaps : [];
-  const pages = found.filter(({ kind }) => kind !== "Project");
-  const projects = found.filter(({ kind }) => kind === "Project");
+function ChineseGaps({ gaps }: { gaps: ChineseGaps | "failed" | null }) {
+  const found = gaps && gaps !== "failed" ? gaps : null;
+  const present = chineseLocales.filter((locale) => (found?.[locale]?.length ?? 0) > 0);
 
   return (
     <section className={cn(adminPanel, "mt-8 overflow-hidden")}>
@@ -144,38 +144,59 @@ function ChineseGaps({ gaps }: { gaps: ChineseGap[] | "failed" | null }) {
         <p role="alert" className="px-5 py-6 text-[14px] text-[#ffb0b0]">
           The Chinese texts could not be checked. Reload the page to try again.
         </p>
-      ) : gaps.length === 0 ? (
+      ) : present.length === 0 ? (
         <p className="px-5 py-6 text-[14px] text-[#8fe3bb]">Every text has Chinese.</p>
       ) : (
-        <ul className="divide-y divide-white/[0.08]">
-          {pages.map((gap) => (
-            <GapRow key={gap.href} gap={gap} />
-          ))}
-          {projects.length > 0 ? (
-            <li>
-              <details className="group/projects">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-white/[0.04] [&::-webkit-details-marker]:hidden">
-                  <span className="flex min-w-0 items-center gap-2 text-[14px] font-medium text-white">
-                    <ChevronRight
-                      size={16}
-                      strokeWidth={2}
-                      className="shrink-0 text-white/55 transition-transform group-open/projects:rotate-90"
-                    />
-                    {projects.length === 1 ? "1 project" : `${projects.length} projects`}
-                  </span>
-                  <GapCount count={projects.reduce((sum, { count }) => sum + count, 0)} />
-                </summary>
-                <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08] bg-white/[0.02] pl-6">
-                  {projects.map((gap) => (
-                    <GapRow key={gap.href} gap={gap} />
-                  ))}
-                </ul>
-              </details>
-            </li>
-          ) : null}
-        </ul>
+        present.map((locale, index) => (
+          <div key={locale} className={cn(index > 0 && "border-t border-white/[0.08]")}>
+            <div className="px-5 pt-4 pb-1">
+              <h3
+                lang={localeInfo[locale].html}
+                className="text-[13px] font-medium text-white/60"
+              >
+                {localeInfo[locale].name}
+              </h3>
+            </div>
+            <GapList gaps={found?.[locale] ?? []} />
+          </div>
+        ))
       )}
     </section>
+  );
+}
+
+function GapList({ gaps }: { gaps: ChineseGap[] }) {
+  const pages = gaps.filter(({ kind }) => kind !== "Project");
+  const projects = gaps.filter(({ kind }) => kind === "Project");
+
+  return (
+    <ul className="divide-y divide-white/[0.08]">
+      {pages.map((gap) => (
+        <GapRow key={gap.href} gap={gap} />
+      ))}
+      {projects.length > 0 ? (
+        <li>
+          <details className="group/projects">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-white/[0.04] [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 items-center gap-2 text-[14px] font-medium text-white">
+                <ChevronRight
+                  size={16}
+                  strokeWidth={2}
+                  className="shrink-0 text-white/55 transition-transform group-open/projects:rotate-90"
+                />
+                {projects.length === 1 ? "1 project" : `${projects.length} projects`}
+              </span>
+              <GapCount count={projects.reduce((sum, { count }) => sum + count, 0)} />
+            </summary>
+            <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08] bg-white/[0.02] pl-6">
+              {projects.map((gap) => (
+                <GapRow key={gap.href} gap={gap} />
+              ))}
+            </ul>
+          </details>
+        </li>
+      ) : null}
+    </ul>
   );
 }
 

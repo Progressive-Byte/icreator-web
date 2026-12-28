@@ -56,16 +56,17 @@ export function EditorForm<Id extends string>({
   children,
 }: EditorFormProps<Id>) {
   const { chinese } = editor;
-  const isChinese = chinese.language === "zh";
+  const isChinese = chinese.language !== "en";
   const formRef = useRef<HTMLFormElement>(null);
   const fieldsRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Id>(sections[0].id);
   const [flagged, setFlagged] = useState<ReadonlySet<string>>(new Set());
   const missing = useMissingBySection(fieldsRef, isChinese);
   const { find, change } = chinese;
+  const chineseLocale = chinese.locale;
   const chineseContext = useMemo(
-    () => (isChinese ? { find, change } : null),
-    [isChinese, find, change],
+    () => (isChinese ? { find, change, locale: chineseLocale } : null),
+    [isChinese, find, change, chineseLocale],
   );
   const localize = <T,>(content: T): T =>
     isChinese ? translateContent(content, toSiteText(find)) : content;
@@ -152,7 +153,7 @@ export function EditorForm<Id extends string>({
             {chinese.enabled ? <LanguageSwitch chinese={chinese} /> : null}
             {viewHref ? (
               <a
-                href={isChinese ? localizeHref(viewHref, "zh-hant") : viewHref}
+                href={isChinese ? localizeHref(viewHref, chinese.locale) : viewHref}
                 target="_blank"
                 rel="noreferrer"
                 className={buttonStyles({ variant: "ghost", size: "md", className: "h-10 gap-2 px-3 text-[13px]" })}

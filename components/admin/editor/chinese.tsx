@@ -2,11 +2,12 @@
 
 import { createContext, useContext, useId, useMemo, type ReactNode } from "react";
 import { adminTextarea } from "@/components/admin/styles";
+import { localeInfo } from "@/lib/i18n/config";
 import { isTranslatable, messageKey, type Translate } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils";
 import type { Chinese } from "./useChinese";
 
-type ChineseContextValue = Pick<Chinese, "find" | "change">;
+type ChineseContextValue = Pick<Chinese, "find" | "change" | "locale">;
 
 /** Set while an editor shows its Chinese. Fields then show the English with a box for the Chinese. */
 export const ChineseContext = createContext<ChineseContextValue | null>(null);
@@ -87,7 +88,7 @@ export function ChineseField({
         </label>
         <textarea
           id={id}
-          lang="zh-Hant"
+          lang={localeInfo[chinese.locale].html}
           value={text}
           rows={1}
           maxLength={3000}

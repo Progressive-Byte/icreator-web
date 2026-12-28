@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { refreshTranslations } from "@/app/admin/(panel)/chinese-text/actions";
 import { getAdminTranslations, updateAdminTranslations } from "@/lib/api/admin";
+import { chineseLocales, type ChineseLocale } from "@/lib/i18n/config";
 import { messageKey } from "@/lib/i18n/translate";
 import {
   carryOver,
@@ -12,10 +13,11 @@ import {
   ownTexts,
   textsWithoutChinese,
   toEntries,
+  type ChineseTexts,
   type Entries,
 } from "./chinese-model";
 
-export type EditorLanguage = "en" | "zh";
+export type EditorLanguage = "en" | ChineseLocale;
 
 /** What a finished save did with the Chinese. */
 export type ChineseSaveResult = {
@@ -28,28 +30,35 @@ export type ChineseSaveResult = {
 };
 
 const PARAM = "lang";
-const linkAsksForChinese = () =>
-  typeof window !== "undefined" && new URLSearchParams(window.location.search).get(PARAM) === "zh";
+const none: Entries = {};
+const defaultChinese: ChineseLocale = "zh-hant";
+const emptyDrafts: Record<ChineseLocale, Entries> = { "zh-hant": none, "zh-hans": none };
+
+const linkAsksForChinese = (): EditorLanguage | null => {
+  if (typeof window === "undefined") return null;
+  const value = new URLSearchParams(window.location.search).get(PARAM);
+  if (value === "zh-hans") return "zh-hans";
+  if (value === "zh" || value === "zh-hant") return "zh-hant";
+  return null;
+};
 
 /** Keeps the language in the address, so reloading the page stays in it. */
 function rememberLanguage(language: EditorLanguage) {
   const url = new URL(window.location.href);
-  if (language === "zh") url.searchParams.set(PARAM, "zh");
-  else url.searchParams.delete(PARAM);
+  if (language === "en") url.searchParams.delete(PARAM);
+  else url.searchParams.set(PARAM, language);
   window.history.replaceState(null, "", url);
 }
-
-const none: Entries = {};
 
 /** The Chinese side of an editor: which language is shown, the texts, and saving them. */
 export function useChinese<T>(enabled: boolean, form: T) {
   const [language, setLanguage] = useState<EditorLanguage>(() =>
-    enabled && linkAsksForChinese() ? "zh" : "en",
+    enabled ? (linkAsksForChinese() ?? "en") : "en",
   );
   /** Null until loaded. */
-  const [saved, setSaved] = useState<Entries | null>(null);
+  const [saved, setSaved] = useState<Record<ChineseLocale, Entries> | null>(null);
   const [failed, setFailed] = useState(false);
-  const [drafts, setDrafts] = useState<Entries>(none);
+  const [drafts, setDrafts] = useState<Record<ChineseLocale, Entries>>(emptyDrafts);
   /** The version of the page the Chinese was last looked at with. */
   const [checked, setChecked] = useState(form);
 
@@ -60,8 +69,12 @@ export function useChinese<T>(enabled: boolean, form: T) {
     request.current += 1;
     const own = request.current;
     try {
-      const { entries } = await getAdminTranslations();
-      const loaded = toEntries(entries);
+      const records = await Promise.all(
+        chineseLocales.map((locale) => getAdminTranslations(locale)),
+      );
+      const loaded = Object.fromEntries(
+        chineseLocales.map((locale, index) => [locale, toEntries(records[index].entries)]),
+      ) as Record<ChineseLocale, Entries>;
       if (own === request.current) {
         setSaved(loaded);
         setFailed(false);
@@ -79,7 +92,8 @@ export function useChinese<T>(enabled: boolean, form: T) {
     const start = async () => {
       await load();
       // Pages stay alive in the background, so a link may open one that is already there.
-      if (active && linkAsksForChinese()) setLanguage("zh");
+      const requested = linkAsksForChinese();
+      if (active && requested) setLanguage(requested);
     };
     void Promise.resolve().then(start);
     return () => {
@@ -87,36 +101,64 @@ export function useChinese<T>(enabled: boolean, form: T) {
     };
   }, [enabled, load]);
 
-  const texts = useMemo(() => {
-    const store = { saved: saved ?? none, drafts };
-    return { ...store, carried: saved ? carryOver(checked, form, store) : none };
-  }, [saved, drafts, checked, form]);
+  const textsFor = useCallback(
+    (locale: ChineseLocale): ChineseTexts => {
+      const store = { locale, saved: saved?.[locale] ?? none, drafts: drafts[locale] ?? none };
+      return { ...store, carried: saved ? carryOver(checked, form, store) : none };
+    },
+    [saved, drafts, checked, form],
+  );
+
+  const activeLocale: ChineseLocale = language === "en" ? defaultChinese : language;
 
   const dirty = useMemo(
-    () => enabled && saved !== null && changesToSave(form, texts).length > 0,
-    [enabled, saved, form, texts],
+    () =>
+      enabled &&
+      saved !== null &&
+      chineseLocales.some((locale) => changesToSave(form, textsFor(locale)).length > 0),
+    [enabled, saved, form, textsFor],
   );
+
   const missing = useMemo(
-    () => (enabled && saved ? textsWithoutChinese(form, texts).length : 0),
-    [enabled, saved, form, texts],
+    () =>
+      Object.fromEntries(
+        chineseLocales.map((locale) => [
+          locale,
+          enabled && saved ? textsWithoutChinese(form, textsFor(locale)).length : 0,
+        ]),
+      ) as Record<ChineseLocale, number>,
+    [enabled, saved, form, textsFor],
   );
 
   function show(next: EditorLanguage) {
     if (next === language) return;
-    if (next === "en") {
+    if (next === "en" && language !== "en") {
       // From here on the English may change again; the Chinese belongs to the texts as they are now.
-      setDrafts((current) => ({ ...texts.carried, ...current }));
+      setDrafts((current) => ({
+        ...current,
+        [language]: { ...textsFor(language).carried, ...current[language] },
+      }));
       setChecked(form);
     }
     setLanguage(next);
     rememberLanguage(next);
   }
 
-  const find = useCallback((source: string) => findChinese(texts, source), [texts]);
+  const find = useCallback(
+    (source: string) => findChinese(textsFor(activeLocale), source),
+    [textsFor, activeLocale],
+  );
+
   const change = useCallback(
     (source: string, text: string) =>
-      setDrafts((current) => ({ ...current, [messageKey(source)]: { source, text } })),
-    [],
+      setDrafts((current) => ({
+        ...current,
+        [activeLocale]: {
+          ...current[activeLocale],
+          [messageKey(source)]: { source, text },
+        },
+      })),
+    [activeLocale],
   );
 
   /** Runs after the English was saved: `before` and `after` are the page before and after it. */
@@ -129,45 +171,72 @@ export function useChinese<T>(enabled: boolean, form: T) {
     const stored = saved ?? (await load());
     if (!stored) return { ...nothing, failed: newTexts.length > 0 };
 
-    const store = { saved: stored, drafts };
-    const changes = [
-      ...changesToSave(after, { ...store, carried: carryOver(checked, after, store) }),
-      ...outdatedReviews(before, after, stored),
-    ];
-
-    let latest = stored;
+    const latest: Record<ChineseLocale, Entries> = { ...stored };
+    const savedLocales = new Set<ChineseLocale>();
     let updatedAt: string | null = null;
-    if (changes.length > 0) {
+    let failedLocales = false;
+
+    for (const locale of chineseLocales) {
+      const localeSaved = stored[locale] ?? none;
+      const store = { locale, saved: localeSaved, drafts: drafts[locale] ?? none };
+      const changes = [
+        ...changesToSave(after, { ...store, carried: carryOver(checked, after, store) }),
+        ...outdatedReviews(before, after, localeSaved),
+      ];
+      if (changes.length === 0) continue;
+
       request.current += 1;
       try {
-        const record = await updateAdminTranslations(changes);
-        latest = toEntries(record.entries);
+        const record = await updateAdminTranslations(locale, changes);
+        latest[locale] = toEntries(record.entries);
         updatedAt = record.updatedAt;
+        savedLocales.add(locale);
       } catch (error) {
         console.error("The Chinese texts were not saved.", error);
-        return { ...nothing, failed: true };
+        failedLocales = true;
       }
     }
 
     setSaved(latest);
-    // Keep anything typed while the save was running.
-    setDrafts((current) =>
-      Object.fromEntries(Object.entries(current).filter(([key, draft]) => draft !== drafts[key])),
-    );
-    setChecked(after);
+    if (savedLocales.size > 0) {
+      // Keep anything typed while the save was running, for the locales that were saved.
+      setDrafts((current) => {
+        const next = { ...current };
+        for (const locale of savedLocales) {
+          const old = drafts[locale] ?? none;
+          next[locale] = Object.fromEntries(
+            Object.entries(current[locale] ?? none).filter(
+              ([key, draft]) => draft !== old[key],
+            ),
+          );
+        }
+        return next;
+      });
+    }
+    if (!failedLocales) setChecked(after);
 
-    const result = { saved: latest, drafts: none, carried: none };
+    const needsChinese = (source: string) =>
+      chineseLocales.some(
+        (locale) =>
+          findChinese(
+            { locale, saved: latest[locale] ?? none, drafts: none, carried: none },
+            source,
+          ).state !== "ok",
+      );
+
     return {
-      failed: false,
+      failed: failedLocales,
       updatedAt,
-      needed: newTexts.filter((source) => findChinese(result, source).state !== "ok").length,
-      ...(changes.length > 0 ? { refresh: refreshTranslations } : {}),
+      needed: newTexts.filter(needsChinese).length,
+      ...(savedLocales.size > 0 ? { refresh: refreshTranslations } : {}),
     };
   }
 
   return {
     enabled,
     language,
+    /** The Chinese variant currently being edited. */
+    locale: activeLocale,
     show,
     /** False while the Chinese texts are loading. */
     ready: saved !== null,
@@ -177,6 +246,7 @@ export function useChinese<T>(enabled: boolean, form: T) {
       void load();
     },
     dirty,
+    /** Texts still without Chinese, per variant. */
     missing,
     find,
     change,

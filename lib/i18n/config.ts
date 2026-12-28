@@ -1,8 +1,12 @@
 /**
  * Languages of the public site. English has no prefix (/about); other languages live under their
- * own (/zh-hant/about). next.config.mjs maps the unprefixed URLs onto app/[lang].
+ * own (/zh-hant/about, /zh-hans/about). next.config.mjs maps the unprefixed URLs onto app/[lang].
  */
-export const locales = ["en", "zh-hant"] as const;
+export const chineseLocales = ["zh-hant", "zh-hans"] as const;
+
+export type ChineseLocale = (typeof chineseLocales)[number];
+
+export const locales = ["en", ...chineseLocales] as const;
 
 export type Locale = (typeof locales)[number];
 
@@ -12,10 +16,15 @@ export const defaultLocale: Locale = "en";
 export const localeInfo: Record<Locale, { html: string; og: string; label: string; name: string }> = {
   en: { html: "en", og: "en_US", label: "EN", name: "English" },
   "zh-hant": { html: "zh-Hant", og: "zh_HK", label: "繁", name: "繁體中文" },
+  "zh-hans": { html: "zh-Hans", og: "zh_CN", label: "简", name: "简体中文" },
 };
 
 export function isLocale(value: unknown): value is Locale {
   return locales.includes(value as Locale);
+}
+
+export function isChineseLocale(value: unknown): value is ChineseLocale {
+  return chineseLocales.includes(value as ChineseLocale);
 }
 
 /** The path without its language, e.g. "/zh-hant/about" and "/en/about" → "/about". */

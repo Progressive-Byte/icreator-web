@@ -2,16 +2,17 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { getTranslations, isApiUnavailable } from "@/lib/api";
+import type { ChineseLocale } from "@/lib/i18n/config";
 import type { TranslationEntry } from "@/types";
 
 /** Chinese texts changed in the admin. Without them the texts that come with the site are used. */
-export async function getTranslationOverrides(): Promise<TranslationEntry[]> {
+export async function getTranslationOverrides(locale: ChineseLocale): Promise<TranslationEntry[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("translations");
 
   try {
-    const entries: unknown = await getTranslations();
+    const entries: unknown = await getTranslations(locale);
     return Array.isArray(entries)
       ? entries.filter(
           (entry): entry is TranslationEntry =>

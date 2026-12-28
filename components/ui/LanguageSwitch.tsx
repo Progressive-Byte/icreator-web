@@ -16,7 +16,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
       role="group"
       aria-label={t("Language")}
       className={cn(
-        "h-[34px] w-[84px] items-center rounded-full bg-white/[0.04] p-1 text-[13px] font-medium leading-none text-[#b5bbbf]",
+        "h-[34px] w-[122px] items-center rounded-full bg-white/[0.04] p-1 text-[13px] font-medium leading-none text-[#b5bbbf]",
         className,
       )}
     >

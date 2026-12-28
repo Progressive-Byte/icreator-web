@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
+import { chineseLocales, isChineseLocale, type ChineseLocale } from "../../../lib/i18n/config";
 import { messageKey } from "../../../lib/i18n/translate";
 import { Translations } from "../../models/Translations";
 import { HttpError, sendSuccess } from "../../utils/http";
@@ -9,6 +10,7 @@ const MAX_ENTRIES = 10_000;
 const MAX_ATTEMPTS = 5;
 
 const changesSchema = z.object({
+  locale: z.enum(chineseLocales).default("zh-hant"),
   changes: z
     .array(
       z.object({
@@ -41,8 +43,12 @@ function toTranslationsRecord(doc: StoredTranslations | null): TranslationsRecor
 const isDuplicateKey = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error && error.code === 11000;
 
-export const getAdminTranslations: RequestHandler = async (_req, res) => {
-  sendSuccess(res, toTranslationsRecord(await Translations.findOne({ key: "zh-hant" }).lean()));
+const localeOf = (value: unknown): ChineseLocale =>
+  typeof value === "string" && isChineseLocale(value) ? value : "zh-hant";
+
+export const getAdminTranslations: RequestHandler = async (req, res) => {
+  const locale = localeOf(req.query.locale);
+  sendSuccess(res, toTranslationsRecord(await Translations.findOne({ key: locale }).lean()));
 };
 
 /** Applies only the given changes, so two people (or tabs) never undo each other's texts. */
@@ -56,8 +62,10 @@ export const updateAdminTranslations: RequestHandler = async (req, res) => {
     throw new HttpError(422, message, "VALIDATION_ERROR");
   }
 
+  const locale = parsed.data.locale;
+
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-    const current = await Translations.findOne({ key: "zh-hant" }).lean();
+    const current = await Translations.findOne({ key: locale }).lean();
     const entries = new Map<string, TranslationEntry>(
       toTranslationsRecord(current).entries.map((entry) => [messageKey(entry.source), entry]),
     );
@@ -76,7 +84,7 @@ export const updateAdminTranslations: RequestHandler = async (req, res) => {
 
     if (!current) {
       try {
-        const created = await Translations.create({ key: "zh-hant", ...next });
+        const created = await Translations.create({ key: locale, ...next });
         sendSuccess(res, toTranslationsRecord(created.toObject()));
         return;
       } catch (error) {
@@ -87,7 +95,7 @@ export const updateAdminTranslations: RequestHandler = async (req, res) => {
 
     // Only when nobody saved since it was read; otherwise the changes are applied to that version.
     const saved = await Translations.findOneAndUpdate(
-      { key: "zh-hant", updatedAt: current.updatedAt },
+      { key: locale, updatedAt: current.updatedAt },
       { $set: next },
       { returnDocument: "after", runValidators: true },
     ).lean();

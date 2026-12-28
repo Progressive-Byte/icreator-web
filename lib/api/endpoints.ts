@@ -14,6 +14,7 @@ import type {
   TranslationEntry,
   UploadedImage,
 } from "@/types";
+import type { ChineseLocale } from "@/lib/i18n/config";
 import { apiRequest } from "./client";
 
 /** Project reads give up after this long, so a hung backend falls back instead of stalling pages. */
@@ -70,8 +71,8 @@ export function getPrefooter() {
   });
 }
 
-export function getTranslations() {
-  return apiRequest<TranslationEntry[]>("/translations", {
+export function getTranslations(locale: ChineseLocale) {
+  return apiRequest<TranslationEntry[]>(`/translations?locale=${locale}`, {
     next: { revalidate: 60, tags: ["translations"] },
     signal: AbortSignal.timeout(TRANSLATIONS_TIMEOUT_MS),
   });
