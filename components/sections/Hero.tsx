@@ -38,7 +38,7 @@ export function Hero({ content }: { content: HomepageContent["hero"] }) {
             ease={EASE_OVERLAY}
             className="relative inline-flex"
           >
-            <span className="eyebrow-pill-gradient relative inline-flex min-h-6 min-w-[241px] max-w-full items-center justify-center rounded-full border border-white/[0.16] bg-[#0B1A26] px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-mist shadow-[0_0_20px_-6px_rgba(1,156,254,0.45)]">
+            <span className="eyebrow-pill-gradient relative inline-flex min-h-8 min-w-[241px] max-w-full items-center justify-center rounded-full border border-white/[0.16] bg-[#0B1A26] px-5 py-1.5 text-[12px] font-semibold uppercase sm:text-[14px] tracking-[0.1em] text-mist shadow-[0_0_20px_-6px_rgba(1,156,254,0.45)]">
               <span className="relative z-10">{content.eyebrow}</span>
               <BorderBeam duration={6} />
             </span>

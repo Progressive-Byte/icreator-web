@@ -44,8 +44,8 @@ export async function ReviewsSection({ content }: { content: HomepageContent["re
             </div>
           </div>
 
-          <div className="sticky top-[250px] h-[156px] w-[302px] shrink-0">
-            <Reveal offset={-40} className="absolute top-0 left-1/2 -translate-x-1/2">
+          <div className="sticky top-[250px] flex w-[302px] shrink-0 flex-col items-center gap-4">
+            <Reveal offset={-40}>
               <p className={eyebrowClass}>{content.eyebrow}</p>
             </Reveal>
             <TextReveal
@@ -54,7 +54,7 @@ export async function ReviewsSection({ content }: { content: HomepageContent["re
               stagger={0.012}
               segments={headingSegments}
               accentClassName="italic text-[#01a2ff]"
-              className={`absolute bottom-0 left-1/2 -translate-x-1/2 text-[64px] ${headingClass}`}
+              className={`text-[64px] ${headingClass}`}
             />
           </div>
 
