@@ -7,9 +7,64 @@ export const defaultVideoCategories: VideoCategory[] = [
     text: "Turning complex data into clear visuals.",
     videos: [
       {
-        title: "HOWONE: AI platform advertising",
+        title: "HOWONE - AI Platform Advertising",
         thumb: "/images/videos/howonelogo.webp",
         videoUrl: "https://qiniu.icreatorevent.com/3MG/howoneLOGO.mp4",
+      },
+      {
+        title: "stellash - Workflow Explained",
+        thumb: "/images/videos/stellashlogo.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/stellashLOGO.mp4",
+      },
+      {
+        title: "AutoClaw AI",
+        thumb: "/images/videos/0330autoclaw.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/0330AutoClaw.m4v",
+      },
+      {
+        title: "NUCTECH System",
+        thumb: "/images/videos/nuctech.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/NUSTACH%20Full%20and%20FInal%20Video.mp4",
+      },
+      {
+        title: "C-SMART COLI",
+        thumb: "/images/videos/c-smart.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/C-SMART%20-fin.mp4",
+      },
+      {
+        title: "DEINAI APP",
+        thumb: "/images/videos/tuzhan-eg.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/tuzhan-Eg.mp4",
+      },
+      {
+        title: "SO GOOD APP",
+        thumb: "/images/videos/0605-shuoguo-sogood.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/0605-SHUOGUO%20SOGOOD.mp4",
+      },
+      {
+        title: "MOKA AI - Platform Advertising",
+        thumb: "/images/videos/moka-0512.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/moka-0512.mp4",
+      },
+      {
+        title: "AGENT MIRA - AI Product Feature",
+        thumb: "/images/videos/shenduyuanlilogo.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/shenduyuanliLOGO.mp4",
+      },
+      {
+        title: "Inf Code - AI Product Feature Demo",
+        thumb: "/images/videos/infcode-sy.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/InfCode%20SY.mp4",
+      },
+      {
+        title: "ORTA - AI Platform Advertising",
+        thumb: "/images/videos/ortalogo.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/ortaLOGO.mp4",
+      },
+      {
+        title: "MoleculeMind",
+        thumb: "/images/videos/moleculemind.webp",
+        videoUrl: "https://qiniu.icreatorevent.com/3MG/moleculemind.mp4",
       },
       {
         title: "TRAE: platform advertising",
@@ -17,44 +72,9 @@ export const defaultVideoCategories: VideoCategory[] = [
         videoUrl: "https://qiniu.icreatorevent.com/3MG/TRAE.mp4",
       },
       {
-        title: "Auto Claw: AI platform advertising",
-        thumb: "/images/videos/0330autoclaw.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/0330AutoClaw.m4v",
-      },
-      {
-        title: "Stellash: workflow explained",
-        thumb: "/images/videos/stellashlogo.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/3MG/stellashLOGO.mp4",
-      },
-      {
         title: "BaiYi Sharing Platform: AI platform advertising",
         thumb: "/images/videos/baiyi-xiao.webp",
         videoUrl: "https://qiniu.icreatorevent.com/3MG/baiyi-xiao%20.m4v",
-      },
-      {
-        title: "MOKA: AI platform advertising",
-        thumb: "/images/videos/moka-0512.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/3MG/moka-0512.mp4",
-      },
-      {
-        title: "DEINAI: platform features showcase",
-        thumb: "/images/videos/tuzhan-eg.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/3MG/tuzhan-Eg.mp4",
-      },
-      {
-        title: "MoleculeMind: UI animation",
-        thumb: "/images/videos/moleculemind.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/3MG/moleculemind.mp4",
-      },
-      {
-        title: "Inf Code: AI product feature demo",
-        thumb: "/images/videos/infcode-sy.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/3MG/InfCode%20SY.mp4",
-      },
-      {
-        title: "SO GOOD APP: UI animation",
-        thumb: "/images/videos/0605-shuoguo-sogood.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/0605-SHUOGUO%20SOGOOD.mp4",
       },
       {
         title: "LEAF BIOTECH: production process, UI animation",
@@ -62,19 +82,9 @@ export const defaultVideoCategories: VideoCategory[] = [
         videoUrl: "https://qiniu.icreatorevent.com/3MG/0911-LF-E.m4v",
       },
       {
-        title: "ORTA: AI platform advertising",
-        thumb: "/images/videos/ortalogo.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/3MG/ortaLOGO.mp4",
-      },
-      {
         title: "X-HUB: smart maker ecosystem",
         thumb: "/images/videos/xhub-zhinengshangtai.webp",
         videoUrl: "https://qiniu.icreatorevent.com/3MG/XHUB-ZHINENGSHANGTAI.mp4",
-      },
-      {
-        title: "Agent Mira: AI product feature demo",
-        thumb: "/images/videos/shenduyuanlilogo.webp",
-        videoUrl: "https://qiniu.icreatorevent.com/3MG/shenduyuanliLOGO.mp4",
       },
       {
         title: "MolVortex: AI platform animation",
