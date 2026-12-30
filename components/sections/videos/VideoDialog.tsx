@@ -18,6 +18,8 @@ export function VideoDialog({ video, onClose }: { video: VideoItem; onClose: () 
     const { style } = document.documentElement;
     const overflow = style.overflow;
     dialog?.showModal();
+    // Safari only plays sound when asked during the click; `autoPlay` alone is not enough there.
+    void dialog?.querySelector("video")?.play().catch(() => {});
     style.overflow = "hidden";
     return () => {
       style.overflow = overflow;
