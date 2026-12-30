@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...services
       .filter((service) => service.href === `/services/${service.id}`)
       .flatMap((service) => page(service.href, 0.7)),
+    ...page("/videos", 0.8),
     ...page("/blog", 0.8),
     ...posts.flatMap((post) => page(`/blog/${post.slug}`, 0.6)),
     ...page("/how-we-work", 0.7),

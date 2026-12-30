@@ -15,6 +15,7 @@ import type {
   ShowcasesContent,
   TranslationEntry,
   UploadedImage,
+  VideosPageContent,
 } from "@/types";
 import type { ChineseLocale } from "@/lib/i18n/config";
 import { apiRequest } from "./client";
@@ -31,6 +32,7 @@ const PREFOOTER_TIMEOUT_MS = 8_000;
 const SHOWCASES_TIMEOUT_MS = 8_000;
 const TRANSLATIONS_TIMEOUT_MS = 8_000;
 const BLOG_TIMEOUT_MS = 8_000;
+const VIDEOS_TIMEOUT_MS = 8_000;
 
 export function getHomepage() {
   return apiRequest<HomepageContent>("/homepage", {
@@ -92,6 +94,13 @@ export function getBlogPage() {
   return apiRequest<BlogPageContent>("/blog-page", {
     next: { revalidate: 60, tags: ["blog-page"] },
     signal: AbortSignal.timeout(BLOG_TIMEOUT_MS),
+  });
+}
+
+export function getVideosPage() {
+  return apiRequest<VideosPageContent>("/videos-page", {
+    next: { revalidate: 60, tags: ["videos-page"] },
+    signal: AbortSignal.timeout(VIDEOS_TIMEOUT_MS),
   });
 }
 

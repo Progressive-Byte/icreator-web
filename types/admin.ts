@@ -19,6 +19,7 @@ import type {
   ServiceDetailContent,
   ServiceRecent,
   ServiceTone,
+  VideosPageContent,
 } from "./content";
 
 export type AdminUser = {
@@ -61,6 +62,11 @@ export type ProjectInput = {
 
 export type BlogPageRecord = {
   content: BlogPageContent;
+  updatedAt: string | null;
+};
+
+export type VideosPageRecord = {
+  content: VideosPageContent;
   updatedAt: string | null;
 };
 

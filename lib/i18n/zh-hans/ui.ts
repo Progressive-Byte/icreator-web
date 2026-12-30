@@ -249,4 +249,9 @@ export const zhHansUi: Record<string, string> = {
   "Articles": "文章",
   "New articles are on the way.": "新文章即将推出。",
   "Back to All Articles": "返回全部文章",
+
+  // Videos
+  "Animation, live-action and AI video work by iCreator for technology and consumer brands.": "创意者 iCreator 为科技与消费品牌制作的动画、实拍与 AI 视频作品。",
+  "Close video": "关闭视频",
+  "New videos are on the way.": "新视频即将推出。",
 };

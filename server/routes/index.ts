@@ -17,6 +17,7 @@ import { getService, listServices } from "./services";
 import { getServicesPageContent } from "./services-page";
 import { getShowcasesContent } from "./showcases";
 import { getTranslations } from "./translations";
+import { getVideosPageContent } from "./videos-page";
 import { deleteUpload, uploadFiles, uploadImages, uploadLimiter } from "./uploads";
 
 export const apiRouter = Router();
@@ -36,6 +37,7 @@ apiRouter.get("/client-logos", getClientLogos);
 apiRouter.get("/prefooter", getPrefooterContent);
 apiRouter.get("/showcases", getShowcasesContent);
 apiRouter.get("/blog-page", getBlogPageContent);
+apiRouter.get("/videos-page", getVideosPageContent);
 apiRouter.get("/translations", getTranslations);
 apiRouter.get("/services-page", getServicesPageContent);
 apiRouter.get("/services", listServices);

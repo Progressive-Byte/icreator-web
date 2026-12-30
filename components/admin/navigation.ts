@@ -13,6 +13,7 @@ import {
   Info,
   LayoutDashboard,
   PanelBottom,
+  Video,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -37,6 +38,7 @@ export const pageLinks: AdminLink[] = [
   { href: "/admin/services-page", label: "Services page", icon: Layers, description: "The text around the service cards" },
   { href: "/admin/showcases", label: "Showcases", icon: GalleryHorizontalEnd, description: "Text at the top of the Showcases page" },
   { href: "/admin/blog-page", label: "Blog page", icon: NotebookText, description: "The text around the articles" },
+  { href: "/admin/videos", label: "Videos", icon: Video, description: "Add and arrange the videos on the Video page" },
   { href: "/admin/how-we-work", label: "How we work", icon: Workflow, description: "Plans, process and FAQ" },
   { href: "/admin/about", label: "About", icon: Info, description: "Every section of the About page" },
   { href: "/admin/contact-page", label: "Contact", icon: Phone, description: "Contact page, form choices and direct contact details" },

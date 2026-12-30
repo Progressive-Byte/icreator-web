@@ -285,4 +285,9 @@ export const zhHantUi: Record<string, string> = {
   "Articles": "文章",
   "New articles are on the way.": "新文章即將推出。",
   "Back to All Articles": "返回全部文章",
+
+  // Videos
+  "Animation, live-action and AI video work by iCreator for technology and consumer brands.": "創意者 iCreator 為科技與消費品牌製作的動畫、實拍與 AI 影片作品。",
+  "Close video": "關閉影片",
+  "New videos are on the way.": "新影片即將推出。",
 };

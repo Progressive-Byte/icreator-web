@@ -14,6 +14,7 @@ import * as projects from "./projects";
 import * as services from "./services";
 import * as servicesPage from "./services-page";
 import * as showcases from "./showcases";
+import * as videosPage from "./videos-page";
 
 /**
  * What the public pages read: the content of ./*.ts in the language of the page. Route handlers
@@ -62,3 +63,4 @@ export const getServiceEntries = localized(services.getServiceEntries);
 export const getServicePageData = localized(services.getServicePageData);
 export const getServicesPageContent = localized(servicesPage.getServicesPageContent);
 export const getShowcasesContent = localized(showcases.getShowcasesContent);
+export const getVideosPageContent = localized(videosPage.getVideosPageContent);

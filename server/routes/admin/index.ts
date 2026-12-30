@@ -39,6 +39,7 @@ import {
   updateProject,
 } from "./projects";
 import { getStats } from "./stats";
+import { getAdminVideosPage, updateAdminVideosPage } from "./videos-page";
 
 export const adminRouter = Router();
 
@@ -66,6 +67,8 @@ adminRouter.get("/showcases", getAdminShowcases);
 adminRouter.patch("/showcases", updateAdminShowcases);
 adminRouter.get("/blog-page", getAdminBlogPage);
 adminRouter.patch("/blog-page", updateAdminBlogPage);
+adminRouter.get("/videos-page", getAdminVideosPage);
+adminRouter.patch("/videos-page", updateAdminVideosPage);
 adminRouter.get("/translations", getAdminTranslations);
 adminRouter.patch("/translations", updateAdminTranslations);
 

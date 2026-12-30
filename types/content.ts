@@ -671,6 +671,28 @@ export type BlogPageContent = {
   intro: { heading: string; accent: string };
 };
 
+export type VideoItem = {
+  title: string;
+  /** Picture of the card. */
+  thumb: string;
+  /** A YouTube or Vimeo link, or a video file. */
+  videoUrl: string;
+};
+
+export type VideoCategory = { title: string; text: string; videos: VideoItem[] };
+
+/** Everything on /videos. Categories without videos are not shown. */
+export type VideosPageContent = {
+  hero: {
+    heading: string;
+    /** Second heading line, in blue. May be empty. */
+    accent: string;
+    paragraph: string;
+  };
+  /** Not called "categories": the translations skip that name (see lib/i18n/translate.ts). */
+  groups: VideoCategory[];
+};
+
 export type ContactMessage = {
   _id: string;
   name: string;

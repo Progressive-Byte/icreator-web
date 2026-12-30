@@ -39,6 +39,8 @@ import type {
   TranslationEntry,
   TranslationsRecord,
   UploadedImage,
+  VideosPageContent,
+  VideosPageRecord,
 } from "@/types";
 import { getApiUrl } from "./base";
 
@@ -221,6 +223,14 @@ export function getAdminBlogPage() {
 
 export function updateAdminBlogPage(input: BlogPageContent) {
   return adminRequest<BlogPageRecord>("/admin/blog-page", { method: "PATCH", body: input });
+}
+
+export function getAdminVideosPage() {
+  return adminRequest<VideosPageRecord>("/admin/videos-page");
+}
+
+export function updateAdminVideosPage(input: VideosPageContent) {
+  return adminRequest<VideosPageRecord>("/admin/videos-page", { method: "PATCH", body: input });
 }
 
 export function listAdminPosts(filters: { page?: number; pageSize?: number } = {}) {
