@@ -1,21 +1,48 @@
 "use client";
 
-import { memo, useCallback, useId, useMemo, useState } from "react";
+import { memo, useCallback, useId, useMemo, useRef, useState } from "react";
 import { refreshTranslations } from "@/app/admin/(panel)/chinese-text/actions";
 import { EditorForm, Section } from "@/components/admin/editor/EditorForm";
+import {
+  bundledFor,
+  findChinese,
+  toEntries,
+  type ChineseState,
+  type Entries,
+} from "@/components/admin/editor/chinese-model";
 import { LoadRecord } from "@/components/admin/editor/LoadRecord";
 import { useEditor } from "@/components/admin/editor/useEditor";
 import { adminInput, adminTextarea } from "@/components/admin/styles";
 import { updateAdminTranslations } from "@/lib/api/admin";
+import { chineseLocales, localeInfo, type ChineseLocale } from "@/lib/i18n/config";
 import { messageKey } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils";
-import type { TranslationEntry } from "@/types";
-import { bundled, loadTranslations, type TranslationsData } from "./translations-model";
+import { loadTranslations, type TranslationsData } from "./translations-model";
 
-type Changed = Record<string, TranslationEntry>;
+const none: Entries = {};
 
-const toChanged = (entries: TranslationEntry[]): Changed =>
-  Object.fromEntries(entries.map((entry) => [messageKey(entry.source), entry]));
+type FormEntries = Record<ChineseLocale, Entries>;
+
+/** The texts that differ from the saved ones. An emptied box goes back to the site's own Chinese. */
+function changesSince(saved: Entries, form: Entries) {
+  return Object.keys({ ...saved, ...form }).flatMap((key) => {
+    const [before, now] = [saved[key], form[key]];
+    if (before?.text === now?.text && before?.review === now?.review) return [];
+    if (!now?.text.trim()) return before ? [{ source: before.source, text: "" }] : [];
+    return [now];
+  });
+}
+
+function latestDate(dates: Record<ChineseLocale, string | null>) {
+  let latest: string | null = null;
+  for (const date of Object.values(dates)) {
+    if (date && (!latest || date > latest)) latest = date;
+  }
+  return latest;
+}
+
+const find = (form: FormEntries, locale: ChineseLocale, source: string) =>
+  findChinese({ locale, saved: form[locale] ?? none, drafts: none, carried: none }, source);
 
 export function TranslationsForm() {
   return (
@@ -24,19 +51,28 @@ export function TranslationsForm() {
 }
 
 function TranslationsEditor({ data }: { data: TranslationsData }) {
-  const { form, setForm, editor } = useEditor<Changed>({
+  const saved = useRef<FormEntries>(data.changed);
+  const { form, setForm, editor } = useEditor<FormEntries>({
     initial: data.changed,
-    updatedAt: data.updatedAt,
+    updatedAt: latestDate(data.updatedAt),
     validate: () => null,
-    save: async (changed) => {
-      // An emptied box goes back to the Chinese that comes with the site.
-      const saved = await updateAdminTranslations(
-        Object.values(changed).filter(({ text }) => text.trim() !== ""),
-      );
-      return { form: toChanged(saved.entries), updatedAt: saved.updatedAt };
+    save: async (form) => {
+      const nextSaved: FormEntries = { ...saved.current };
+      let updatedAt = latestDate(data.updatedAt);
+      for (const locale of chineseLocales) {
+        const changes = changesSince(saved.current[locale] ?? none, form[locale] ?? none);
+        if (changes.length === 0) continue;
+        const record = await updateAdminTranslations(locale, changes);
+        nextSaved[locale] = toEntries(record.entries);
+        updatedAt = record.updatedAt ?? updatedAt;
+      }
+      saved.current = nextSaved;
+      return { form: saved.current, updatedAt };
     },
     refresh: refreshTranslations,
+    chinese: false,
   });
+  const [locale, setLocale] = useState<ChineseLocale>("zh-hant");
   const [search, setSearch] = useState("");
   const [onlyMissing, setOnlyMissing] = useState(false);
   // The list stays as it is while typing in it: a text filled in just now does not disappear.
@@ -45,21 +81,24 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
   const missing = useMemo(
     () =>
       data.groups.flatMap((group) =>
-        group.texts.map(messageKey).filter((key) => !form[key]?.text.trim() && !bundled[key]),
+        group.texts
+          .filter((source) => find(form, locale, source).state !== "ok")
+          .map(messageKey),
       ),
-    [data.groups, form],
+    [data.groups, form, locale],
   );
 
   const change = useCallback(
     (source: string, text: string) =>
       setForm((current) => {
         const key = messageKey(source);
-        const next = { ...current };
-        if (text === (bundled[key] ?? "")) delete next[key];
+        const entries = current[locale] ?? none;
+        const next = { ...entries };
+        if (text === (bundledFor(locale)[key] ?? "")) delete next[key];
         else next[key] = { source, text };
-        return next;
+        return { ...current, [locale]: next };
       }),
-    [setForm],
+    [setForm, locale],
   );
 
   const query = search.trim().toLowerCase();
@@ -67,17 +106,47 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
     const key = messageKey(source);
     if (onlyMissing && !missingAtStart.has(key)) return false;
     if (!query) return true;
-    return `${source}\n${form[key]?.text ?? bundled[key] ?? ""}`.toLowerCase().includes(query);
+    return `${source}\n${find(form, locale, source).text}`.toLowerCase().includes(query);
   };
 
   return (
     <EditorForm
       title="Chinese text"
-      viewHref="/zh-hant"
+      viewHref={`/${locale}`}
       sections={data.groups.map(({ id, label }) => ({ id, label }))}
       editor={editor}
     >
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div
+          role="group"
+          aria-label="Chinese variant"
+          className="flex rounded-lg border border-white/[0.16] p-0.5"
+        >
+          {chineseLocales.map((item) => {
+            const active = locale === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={active}
+                title={localeInfo[item].name}
+                onClick={() => {
+                  setLocale(item);
+                  setMissingAtStart(new Set());
+                  setOnlyMissing(false);
+                }}
+                className={cn(
+                  "flex h-[34px] items-center rounded-md px-3.5 text-[13px] font-medium transition-colors",
+                  active ? "bg-white text-navy" : "text-white/70 hover:text-white",
+                )}
+              >
+                <span lang={localeInfo[item].html}>
+                  {item === "zh-hant" ? "繁體" : "简体"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         <input
           type="search"
           value={search}
@@ -107,17 +176,22 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
             key={group.id}
             id={group.id}
             title={group.label}
-            description="The English is changed on its own page in this admin. If you change an English text, write its Chinese again here. Until then visitors see the English."
+            description="The English is changed on its own page in this admin. The Chinese can be written there too: open the page and choose 繁體 or 简体 at the top."
           >
             {texts.length > 0 ? (
-              texts.map((source) => (
-                <TextPair
-                  key={source}
-                  source={source}
-                  text={form[messageKey(source)]?.text ?? bundled[messageKey(source)] ?? ""}
-                  onChange={change}
-                />
-              ))
+              texts.map((source) => {
+                const { text, state } = find(form, locale, source);
+                return (
+                  <TextPair
+                    key={source}
+                    source={source}
+                    text={text}
+                    state={state}
+                    locale={locale}
+                    onChange={change}
+                  />
+                );
+              })
             ) : (
               <p className="text-[14px] text-white/60">No texts to show here.</p>
             )}
@@ -131,10 +205,14 @@ function TranslationsEditor({ data }: { data: TranslationsData }) {
 const TextPair = memo(function TextPair({
   source,
   text,
+  state,
+  locale,
   onChange,
 }: {
   source: string;
   text: string;
+  state: ChineseState;
+  locale: ChineseLocale;
   onChange: (source: string, text: string) => void;
 }) {
   const id = useId();
@@ -147,15 +225,29 @@ const TextPair = memo(function TextPair({
       >
         {source}
       </label>
-      <textarea
-        id={id}
-        lang="zh-Hant"
-        value={text}
-        onChange={(event) => onChange(source, event.target.value)}
-        maxLength={3000}
-        placeholder="Write the Chinese here"
-        className={cn(adminTextarea, "field-sizing-content min-h-11", !text.trim() && "border-[#ffc46b]/60")}
-      />
+      <div className="flex flex-col gap-2">
+        <textarea
+          id={id}
+          lang={localeInfo[locale].html}
+          value={text}
+          onChange={(event) => onChange(source, event.target.value)}
+          maxLength={3000}
+          placeholder="Write the Chinese here"
+          className={cn(adminTextarea, "field-sizing-content min-h-11", state !== "ok" && "border-[#ffc46b]/60")}
+        />
+        {state === "review" ? (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] leading-[1.45] text-[#ffd595]">
+            The English was changed. Correct this Chinese, or keep it if it still fits.
+            <button
+              type="button"
+              onClick={() => onChange(source, text)}
+              className="rounded-md border border-[#ffc46b]/50 px-2.5 py-1 font-medium text-white transition-colors hover:border-[#ffc46b] hover:bg-[#ffc46b]/10"
+            >
+              It still fits
+            </button>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 });

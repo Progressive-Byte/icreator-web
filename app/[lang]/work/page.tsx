@@ -18,7 +18,7 @@ export default async function WorkPage() {
   return (
     <>
       <WorkHero content={content} />
-      <WorkGrid projects={projects} />
+      <WorkGrid projects={projects} filters={content.filters} />
       <WorkCta />
     </>
   );

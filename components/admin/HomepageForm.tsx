@@ -33,6 +33,7 @@ const sections: Array<{ id: PreviewSection; label: string }> = [
   { id: "partners", label: "Partners" },
   { id: "reviews", label: "Reviews" },
   { id: "why", label: "Why us" },
+  { id: "blog", label: "Blog" },
   { id: "consult", label: "Contact form" },
 ];
 
@@ -80,6 +81,7 @@ function HomepageEditor({ record }: { record: HomepageRecord }) {
   const patchPartners = patch("partners");
   const patchReviews = patch("reviews");
   const patchWhy = patch("why");
+  const patchBlog = patch("blog");
   const patchConsult = patch("consult");
 
   return (
@@ -88,7 +90,9 @@ function HomepageEditor({ record }: { record: HomepageRecord }) {
       viewHref="/"
       sections={sections}
       editor={editor}
-      preview={(active) => <HomepagePreviewPanel content={form} active={active} />}
+      preview={(active, localize) => (
+        <HomepagePreviewPanel content={localize(form)} active={active} />
+      )}
     >
       <Section id="hero" title="Top of page" description="The first thing visitors see.">
         <TextField
@@ -339,6 +343,35 @@ function HomepageEditor({ record }: { record: HomepageRecord }) {
           max={homepageLimits.points}
           placeholder="What gets better"
           addLabel="Add point"
+        />
+      </Section>
+
+      <Section
+        id="blog"
+        title="Blog section"
+        description="Shows your 3 newest articles. It is hidden while no article is published."
+      >
+        <ManagedElsewhere links={[{ href: "/admin/articles", label: "Articles" }]}>
+          The articles themselves are written under
+        </ManagedElsewhere>
+        <LabelField value={form.blog.eyebrow} onChange={(eyebrow) => patchBlog({ eyebrow })} />
+        <HeadingFields value={form.blog} onChange={patchBlog} />
+        <TextArea
+          label="Text"
+          value={form.blog.paragraph}
+          onChange={(paragraph) => patchBlog({ paragraph })}
+          maxLength={homepageLimits.paragraph}
+          hint="Optional."
+          counter
+          rows={3}
+        />
+        <TextField
+          label="Button text"
+          value={form.blog.buttonLabel}
+          onChange={(buttonLabel) => patchBlog({ buttonLabel })}
+          maxLength={homepageLimits.buttonLabel}
+          hint="Opens the Blog page."
+          required
         />
       </Section>
 

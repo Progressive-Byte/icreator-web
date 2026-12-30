@@ -25,7 +25,7 @@ export function ProjectsPage() {
         </span>
       )}
       detail={(project) =>
-        [project.content?.sector, project.content?.caseType, project.featured ? "Featured" : ""]
+        [project.content?.sector, project.featured ? "Featured" : ""]
           .filter(Boolean)
           .join(" · ")
       }

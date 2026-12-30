@@ -3,6 +3,7 @@
 import { Eye } from "lucide-react";
 import { refreshPrefooter } from "@/app/admin/(panel)/prefooter/actions";
 import { checkEmail, checkLink, checkPhone } from "@/components/admin/editor/field-errors";
+import { useSiteText } from "@/components/admin/editor/chinese";
 import { CountHeader, ListCard } from "@/components/admin/editor/ListCard";
 import { EditorForm, Section } from "@/components/admin/editor/EditorForm";
 import { ManagedElsewhere } from "@/components/admin/editor/ManagedElsewhere";
@@ -66,9 +67,9 @@ function PrefooterEditor({ record }: { record: PrefooterRecord }) {
       viewHref="/"
       sections={sections}
       editor={editor}
-      preview={(active) =>
+      preview={(active, localize) =>
         active !== "logo" ? (
-          <FooterPreview footer={footer} />
+          <FooterPreview footer={localize(footer)} />
         ) : (
           <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02]">
             <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
@@ -193,6 +194,7 @@ function PrefooterEditor({ record }: { record: PrefooterRecord }) {
         </Row>
         <TextField
           label="WeChat ID"
+          translate={false}
           value={footer.wechatId}
           onChange={(wechatId) => patch({ wechatId })}
           maxLength={prefooterLimits.contact}
@@ -367,15 +369,16 @@ function OfficeList({
 }
 
 function FooterPreview({ footer }: { footer: FooterContent }) {
+  const t = useSiteText();
   const contact = [
     footer.email,
     ...footer.phones,
     footer.whatsapp && "WhatsApp",
-    footer.wechatId && "WeChat",
+    footer.wechatId && t("WeChat"),
   ].filter((item) => item.trim());
   const columns = [
-    { title: "Company", items: footer.companyLinks.map((link) => link.label) },
-    { title: "Connect", items: contact },
+    { title: t("Company"), items: footer.companyLinks.map((link) => link.label) },
+    { title: t("Connect"), items: contact },
   ];
   const small = "text-[8px] uppercase tracking-[0.14em] text-mist/60";
 
@@ -400,7 +403,7 @@ function FooterPreview({ footer }: { footer: FooterContent }) {
           </span>
           {footer.whatsapp.trim() ? (
             <span className="inline-flex h-6 items-center rounded-md border border-white/[0.16] bg-white/[0.07] px-3">
-              Chat on WhatsApp
+              {t("Chat on WhatsApp")}
             </span>
           ) : null}
         </div>
@@ -416,7 +419,7 @@ function FooterPreview({ footer }: { footer: FooterContent }) {
             </div>
           ))}
         </div>
-        <p className={cn(small, "mt-5")}>Offices</p>
+        <p className={cn(small, "mt-5")}>{t("Offices")}</p>
         <div className="mt-2 grid grid-cols-2 gap-4">
           {footer.offices.map((office, index) => (
             <div key={index}>
@@ -429,7 +432,7 @@ function FooterPreview({ footer }: { footer: FooterContent }) {
           © {new Date().getFullYear()} {footer.copyright}
         </p>
         <p className="mt-1 text-[8px] text-mist/70">
-          {["Privacy policy", ...footer.socialLinks.map((link) => link.label)]
+          {[t("Privacy policy"), ...footer.socialLinks.map((link) => link.label)]
             .filter((label) => label.trim())
             .join(" · ")}
         </p>

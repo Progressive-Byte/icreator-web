@@ -1,26 +1,23 @@
-export const projectCategories = [
-  "All work",
-  "Brand strategy",
-  "PR & reputation",
-  "Events",
-  "Content",
-  "Visual & motion",
-  "Co-creation",
-] as const;
+import type { ProjectFilters } from "../../types";
 
-export const projectSectors = [
-  "All sectors",
-  "Hard-tech",
-  "AI",
-  "AI Agent",
-  "Large-model",
-] as const;
+const options = (labels: string[]) => labels.map((label) => ({ id: label, label }));
 
-export const projectCaseTypes = [
-  "All case types",
-  "Brand programme",
-  "Launch event",
-  "PR & whitepaper",
-  "Visual & motion",
-  "Growth co-creation",
-] as const;
+/** The filters of the Showcases page until they are changed in the admin (Showcases → Filters). */
+export const defaultProjectFilters: ProjectFilters = {
+  workCategories: options([
+    "Brand strategy",
+    "PR & reputation",
+    "Events",
+    "Content",
+    "Visual & motion",
+    "Co-creation",
+  ]),
+  sectors: options(["Hard-tech", "AI", "AI Agent", "Large-model"]),
+  caseTypes: options([
+    "Brand programme",
+    "Launch event",
+    "PR & whitepaper",
+    "Visual & motion",
+    "Growth co-creation",
+  ]),
+};

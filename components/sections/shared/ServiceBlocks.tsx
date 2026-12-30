@@ -117,7 +117,7 @@ export function PairsWellWith({
             <li key={service.id}>
               <Reveal offset={40} delay={0.05 * index}>
                 <Link
-                  href={`/services/${service.id}`}
+                  href={service.href}
                   className="group flex flex-col gap-4"
                 >
                   <ServiceVisual

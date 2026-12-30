@@ -12,7 +12,7 @@ import { buttonStyles } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { Paginated } from "@/types";
 
-type ListRecord = { _id: string; title: string; order: number };
+type ListRecord = { _id: string; title: string; order?: number };
 
 type RecordListProps<T extends ListRecord> = {
   title: string;
@@ -23,7 +23,9 @@ type RecordListProps<T extends ListRecord> = {
   /** Must be stable between renders. */
   load: (filters: { page: number; pageSize: number }) => Promise<Paginated<T>>;
   remove: (id: string) => Promise<unknown>;
-  saveOrder: (id: string, order: number) => Promise<unknown>;
+  /** Leave out for lists that sort themselves; `orderNote` then says how. */
+  saveOrder?: (id: string, order: number) => Promise<unknown>;
+  orderNote?: string;
   refresh: () => Promise<void>;
   thumb: (record: T) => ReactNode;
   detail: (record: T) => ReactNode;
@@ -44,7 +46,10 @@ async function loadAll<T extends ListRecord>(load: RecordListProps<T>["load"]) {
   return items;
 }
 
-/** The projects and services lists: search, open, delete, and drag into the site's order. */
+const orders = (records: ListRecord[]) =>
+  new Map(records.map(({ _id, order = 0 }) => [_id, order]));
+
+/** The projects, services and articles lists: search, open, delete, and drag into the site's order. */
 export function RecordList<T extends ListRecord>({
   title,
   description,
@@ -53,6 +58,7 @@ export function RecordList<T extends ListRecord>({
   load,
   remove,
   saveOrder,
+  orderNote = "",
   refresh,
   thumb,
   detail,
@@ -74,7 +80,7 @@ export function RecordList<T extends ListRecord>({
     loadAll(load)
       .then((records) => {
         if (!active) return;
-        stored.current = new Map(records.map((record) => [record._id, record.order]));
+        stored.current = orders(records);
         setItems(records);
       })
       .catch((loadError: unknown) => {
@@ -95,7 +101,7 @@ export function RecordList<T extends ListRecord>({
     try {
       await starter.run();
       const records = await loadAll(load);
-      stored.current = new Map(records.map((record) => [record._id, record.order]));
+      stored.current = orders(records);
       setItems(records);
       await refresh().catch(() => undefined);
     } catch (startError) {
@@ -110,6 +116,7 @@ export function RecordList<T extends ListRecord>({
   const showStarter = Boolean(starter) && items?.length === 0;
 
   function persist(next: T[]) {
+    if (!saveOrder) return;
     queue.current = queue.current.then(async () => {
       const changed = next
         .map((record, index) => ({ id: record._id, order: index + 1 }))
@@ -201,9 +208,11 @@ export function RecordList<T extends ListRecord>({
         </div>
         <p aria-live="polite" className="text-[13px] text-white/60">
           {status ||
-            (search
-              ? "Clear the search to change the order."
-              : "Drag to change the order on the site.")}
+            (!saveOrder
+              ? orderNote
+              : search
+                ? "Clear the search to change the order."
+                : "Drag to change the order on the site.")}
         </p>
       </div>
 
@@ -253,7 +262,7 @@ export function RecordList<T extends ListRecord>({
               key={record._id}
               record={record}
               href={`${basePath}/${record._id}`}
-              sortable={!search}
+              sortable={Boolean(saveOrder) && !search}
               deleting={deletingId === record._id}
               thumb={thumb(record)}
               detail={detail(record)}

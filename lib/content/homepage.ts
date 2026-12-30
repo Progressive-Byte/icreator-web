@@ -117,6 +117,13 @@ export const defaultHomepageContent: HomepageContent = {
       "Staged delivery and reviews that turn the work into reusable brand assets.",
     ],
   },
+  blog: {
+    eyebrow: "Blog",
+    heading: "Latest from",
+    accent: "Creative Notes.",
+    paragraph: "Regular insights on animation, brand visuals and B2B video marketing.",
+    buttonLabel: "View All Articles",
+  },
   consult: {
     eyebrow: "Book a consult",
     heading: "Tell us what",
@@ -310,6 +317,7 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
   const partners = isRecord(root.partners) ? root.partners : {};
   const reviews = isRecord(root.reviews) ? root.reviews : {};
   const why = isRecord(root.why) ? root.why : {};
+  const blog = isRecord(root.blog) ? root.blog : {};
   const consult = isRecord(root.consult) ? root.consult : {};
 
   return {
@@ -360,6 +368,13 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
       problems: asTextList(why.problems, defaults.why.problems),
       resultsTitle: asText(why.resultsTitle, defaults.why.resultsTitle),
       results: asTextList(why.results, defaults.why.results),
+    },
+    blog: {
+      eyebrow: asText(blog.eyebrow, defaults.blog.eyebrow),
+      heading: asText(blog.heading, defaults.blog.heading),
+      accent: asText(blog.accent, defaults.blog.accent),
+      paragraph: asText(blog.paragraph, defaults.blog.paragraph),
+      buttonLabel: asText(blog.buttonLabel, defaults.blog.buttonLabel),
     },
     consult: {
       eyebrow: asText(consult.eyebrow, defaults.consult.eyebrow),

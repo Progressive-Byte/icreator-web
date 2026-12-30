@@ -60,9 +60,10 @@ function ToastCard({ toast: { id, kind, message } }: { toast: Toast }) {
 
   useEffect(() => {
     if (paused) return;
-    const timer = setTimeout(() => dismiss(id), DURATION[kind]);
+    // Longer messages stay as long as errors, so there is time to read them.
+    const timer = setTimeout(() => dismiss(id), message.length > 80 ? DURATION.error : DURATION[kind]);
     return () => clearTimeout(timer);
-  }, [id, kind, paused]);
+  }, [id, kind, message, paused]);
 
   return (
     <div

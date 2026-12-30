@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import {
   ServiceDetailHero,
@@ -20,7 +20,9 @@ import {
 } from "@/components/sections/shared/ServiceBlocks";
 import { serviceDetails } from "@/lib/content/service-details";
 import { getAllProjects, getServicePageData } from "@/lib/data";
+import { localizeHref } from "@/lib/i18n/config";
 import { createLocalizedMetadata } from "@/lib/i18n/metadata";
+import { getLocale } from "@/lib/i18n/server";
 
 type ServiceDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -72,6 +74,12 @@ async function ServiceDetailContent({ params }: ServiceDetailPageProps) {
   }
 
   const { entry: service, detail, entries: services, serviceOptions } = data;
+
+  // Another page stands in for this one (Services → Settings in the admin).
+  if (service.href !== `/services/${slug}`) {
+    redirect(localizeHref(service.href, await getLocale()));
+  }
+
   const projects = await getAllProjects();
 
   return (

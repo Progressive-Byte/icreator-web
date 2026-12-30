@@ -14,7 +14,7 @@ const nextConfig = {
     beforeFiles: [
       { source: "/", destination: "/en" },
       {
-        source: "/:path((?!(?:en|zh-hant|admin|api|_next|_vercel)(?:/|$))(?!.*\\.[a-z0-9]+$).*)",
+        source: "/:path((?!(?:en|zh-hant|zh-hans|admin|api|_next|_vercel)(?:/|$))(?!.*\\.[a-z0-9]+$).*)",
         destination: "/en/:path",
       },
     ],

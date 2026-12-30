@@ -101,7 +101,7 @@ export async function SiteFooter() {
                 {services.map((service) => (
                   <li key={service.id}>
                     <Link
-                      href={`/services/${service.id}`}
+                      href={service.href}
                       className="transition-colors hover:text-white"
                     >
                       {service.title}

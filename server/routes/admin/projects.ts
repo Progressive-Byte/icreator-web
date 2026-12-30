@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
-import { projectCaseTypes, projectCategories, projectSectors } from "../../../lib/data/project-filters";
+import { showcasesLimits } from "../../../lib/content/showcases-content";
 import { Project } from "../../models/Project";
 import { cropSchema } from "../../utils/crop";
 import { HttpError, sendSuccess } from "../../utils/http";
@@ -32,10 +32,8 @@ const galleryImage = z.object({
   span: z.enum(["full", "half"]),
 });
 
-// Filter values must match the lists the work page filters by, or the project never shows up.
-const sectorKey = z.enum(projectSectors.slice(1) as [string, ...string[]]);
-const caseType = z.enum(projectCaseTypes.slice(1) as [string, ...string[]]);
-const category = z.enum(projectCategories.slice(1) as [string, ...string[]]);
+/** Id of an option in Showcases → Filters. Options can be removed later, so any id is accepted. */
+const filterId = (label: string) => required(showcasesLimits.filterId, label);
 
 const tagList = (max: number) => z.array(required(40, "Tag")).max(max);
 
@@ -43,9 +41,12 @@ const contentSchema = z.object({
   heroTitle: required(120, "Hero title"),
   heroAccent: line(120),
   sector: required(80, "Sector label"),
-  sectorKey,
-  caseType,
-  categories: z.array(category).min(1, "Pick at least one service category").max(6),
+  sectorKey: filterId("Sector"),
+  caseType: filterId("Case type"),
+  categories: z
+    .array(filterId("Category"))
+    .min(1, "Pick at least one category")
+    .max(showcasesLimits.filterOptions),
   tags: tagList(4),
   resultLine: line(120),
   cover: z.object({ src: imageUrl, alt: line(300), crop: cropSchema }),

@@ -227,6 +227,12 @@ const serviceFields = {
       "The homepage link must start with https:// or /",
     )
     .optional(),
+  pageLink: line(serviceLimits.homepageLink)
+    .refine(
+      (value) => value === "" || /^(https?:\/\/|\/)/i.test(value),
+      "The page to open must start with https:// or /",
+    )
+    .optional(),
   tone: z.enum(serviceTones),
   chips: z.array(required(serviceLimits.chip, "Chip")).max(serviceLimits.chips),
   recent: z.object({
@@ -391,6 +397,7 @@ export const updateService: RequestHandler = async (req, res) => {
   if (input.shortDescription !== undefined) service.shortDescription = input.shortDescription;
   if (input.onHomepage !== undefined) service.onHomepage = input.onHomepage;
   if (input.homepageLink !== undefined) service.homepageLink = input.homepageLink;
+  if (input.pageLink !== undefined) service.pageLink = input.pageLink;
   if (input.tone !== undefined) service.tone = input.tone;
   if (input.chips !== undefined) service.chips = input.chips;
 

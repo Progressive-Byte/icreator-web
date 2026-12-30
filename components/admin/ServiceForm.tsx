@@ -41,11 +41,12 @@ import {
 import {
   createAdminService,
   deleteAdminService,
+  getAdminShowcases,
   listAdminServices,
   updateAdminService,
 } from "@/lib/api/admin";
 import { defaultIncludedTitle, serviceLimits, slugifyServiceSlug } from "@/lib/content/services-content";
-import { projectCategories } from "@/lib/data/project-filters";
+import { defaultProjectFilters } from "@/lib/data/project-filters";
 import type { ServiceFeature, ServiceRecord } from "@/types";
 
 /** The services list card, then the service page from top to bottom. */
@@ -78,6 +79,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
   const [slugTouched, setSlugTouched] = useState(Boolean(service));
   const [deleting, setDeleting] = useState(false);
   const [serviceList, setServiceList] = useState<ServiceRecord[]>([]);
+  const [categories, setCategories] = useState(defaultProjectFilters.workCategories);
 
   const slugOf = (state: ServiceFormState) =>
     slugTouched ? state.slug : slugifyServiceSlug(state.title);
@@ -98,6 +100,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
       return { form: fromRecord(saved), updatedAt: saved.updatedAt };
     },
     refresh: refreshServices,
+    chinese: Boolean(record),
   });
 
   const slug = slugOf(form);
@@ -113,6 +116,12 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
       .catch(() => {
         // The form still works; selects just fall back to the current value.
       });
+
+    getAdminShowcases()
+      .then((showcases) => {
+        if (active) setCategories(showcases.content.filters.workCategories);
+      })
+      .catch(() => undefined);
 
     return () => {
       active = false;
@@ -140,10 +149,10 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
 
   const workCategoryOptions = [
     { value: "", label: "Choose a category" },
-    ...projectCategories.slice(1).map((category) => ({ value: category, label: category })),
+    ...categories.map(({ id, label }) => ({ value: id, label })),
     ...(content.workCategory &&
-    !(projectCategories as readonly string[]).includes(content.workCategory)
-      ? [{ value: content.workCategory, label: `${content.workCategory} (custom)` }]
+    !categories.some(({ id }) => id === content.workCategory)
+      ? [{ value: content.workCategory, label: `${content.workCategory} (removed)` }]
       : []),
   ];
 
@@ -192,8 +201,13 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
       saveLabel={record ? "Save changes" : "Create service"}
       sections={sections}
       editor={editor}
-      preview={(active) => (
-        <ServicePreview form={form} slug={slug} services={serviceList} active={active} />
+      preview={(active, localize) => (
+        <ServicePreview
+          form={localize(form)}
+          slug={slug}
+          services={localize(serviceList)}
+          active={active}
+        />
       )}
     >
       <Section
@@ -490,6 +504,8 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
         <Row>
           <TextField
             label="Heading"
+            // Until it is changed here, the heading is a text of the site and not of this service.
+            translate={Boolean(content.included.title)}
             required
             maxLength={serviceLimits.sectionTitle}
             value={included.title[0]}
@@ -499,6 +515,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
           />
           <TextField
             label="Heading, second line"
+            translate={Boolean(content.included.title)}
             maxLength={serviceLimits.sectionTitle}
             value={included.title[1]}
             onChange={(value) =>
@@ -915,7 +932,7 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
         </MoreOptions>
       </Section>
 
-      <Section id="settings" title="Settings" description="Address and removal.">
+      <Section id="settings" title="Settings" description="Address, link and removal.">
         <TextField
           label="Page address"
           check={checkSlug}
@@ -933,6 +950,15 @@ export function ServiceForm({ service }: { service?: ServiceRecord }) {
               {record ? " Changing it breaks links to the old address." : ""}
             </>
           }
+        />
+        <TextField
+          label="Open another page instead"
+          check={checkFile}
+          maxLength={serviceLimits.homepageLink}
+          value={form.pageLink}
+          onChange={(value) => set("pageLink", value)}
+          placeholder="/how-we-work"
+          hint="Optional. For example /how-we-work: every link to this service then opens that page. Empty opens the service's own page. The homepage card has its own setting under Card."
         />
         {record ? (
           <div className="border-t border-white/[0.08] pt-5">

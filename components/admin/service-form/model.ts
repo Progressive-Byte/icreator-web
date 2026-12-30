@@ -1,6 +1,7 @@
 import {
   cloneServiceDetailContent,
   emptyServiceDetailContent,
+  servicePageLink,
   toServiceEntries,
 } from "@/lib/content/services-content";
 import { isSiteImage } from "@/lib/image-crop";
@@ -31,6 +32,7 @@ export type ServiceFormState = {
   shortDescription: string;
   onHomepage: boolean;
   homepageLink: string;
+  pageLink: string;
   tone: ServiceTone;
   chips: string[];
   recent: {
@@ -170,6 +172,7 @@ export function fromRecord(record?: ServiceRecord | null): ServiceFormState {
       shortDescription: "",
       onHomepage: true,
       homepageLink: "/services",
+      pageLink: "",
       tone: "blue",
       chips: [],
       recent: { project: "", company: "", thumb: emptyMedia() },
@@ -195,6 +198,7 @@ export function fromRecord(record?: ServiceRecord | null): ServiceFormState {
     shortDescription: entry.shortDescription,
     onHomepage: entry.onHomepage,
     homepageLink: entry.homepageLink,
+    pageLink: servicePageLink(record),
     tone: record.tone,
     chips: [...record.chips],
     recent: {
@@ -339,6 +343,7 @@ export function toInput(state: ServiceFormState, slug: string): ServiceInput {
     shortDescription: state.shortDescription.trim(),
     onHomepage: state.onHomepage,
     homepageLink: state.homepageLink.trim(),
+    pageLink: state.pageLink.trim(),
     tone: state.tone,
     chips: cleanStrings(state.chips),
     recent: {
@@ -528,6 +533,9 @@ export function validate(state: ServiceFormState, slug: string): string | null {
   }
   if (state.homepageLink.trim() && !imagePattern.test(state.homepageLink.trim())) {
     return "The homepage card link must be a page like /services or a full web address.";
+  }
+  if (state.pageLink.trim() && !imagePattern.test(state.pageLink.trim())) {
+    return "The page to open must be a page like /how-we-work or a full web address.";
   }
   const thumbProblem = optionalImageProblem(state.recent.thumb.src, "The recent project picture");
   if (thumbProblem) return thumbProblem;

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useSiteText } from "@/components/admin/editor/chinese";
 import { PreviewFrame, PreviewIntro } from "@/components/admin/editor/preview";
 import { ServiceVisual } from "@/components/sections/shared/ServiceBlocks";
 import { FigmaImage } from "@/components/ui/FigmaImage";
@@ -46,6 +47,7 @@ export function ServicePreview(props: PreviewProps) {
 
 function SectionBody({ form, slug, services, active }: PreviewProps) {
   const { content } = form;
+  const t = useSiteText();
 
   switch (active) {
     case "card":
@@ -98,11 +100,11 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
       );
 
     case "included": {
-      const [heading, accent] = content.included.title ?? defaultIncludedTitle;
+      const [heading, accent] = content.included.title ?? defaultIncludedTitle.map((line) => t(line));
       return (
         <div className={darkPanel}>
           <PreviewIntro
-            eyebrow={content.included.eyebrow || "What's included"}
+            eyebrow={content.included.eyebrow || t("What’s included")}
             heading={heading}
             accent={accent}
             text={content.included.copy}
@@ -129,7 +131,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
       return (
         <div className={darkPanel}>
           <PreviewIntro
-            eyebrow="Process"
+            eyebrow={t("Process")}
             heading={content.process.title[0]}
             accent={content.process.title[1]}
             text={content.process.pill}
@@ -144,7 +146,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
       return (
         <div className={lightPanel}>
           <PreviewIntro
-            eyebrow="Selected work"
+            eyebrow={t("Selected work")}
             heading={content.selectedWork.title[0]}
             accent={content.selectedWork.title[1]}
           />
@@ -163,7 +165,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
             </div>
           ) : (
             <p className="mt-4 rounded-lg bg-[#f3f6f9] p-3 text-[10px] text-ink-soft">
-              Shows projects from {content.workCategory || "the chosen category"} here.
+              Shows projects from the chosen work category here.
             </p>
           )}
         </div>
@@ -187,7 +189,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
     case "faq":
       return (
         <div className={lightPanel}>
-          <PreviewIntro eyebrow="FAQ" heading="Questions," accent="answered." />
+          <PreviewIntro eyebrow={t("FAQ")} heading={t("Questions,")} accent={t("answered.")} />
           <ul className="mt-4 border-t border-navy/10 text-[10px] font-medium">
             {content.faqs.map((item, index) => (
               <li key={index} className="border-b border-navy/10 py-2">
@@ -201,7 +203,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
     case "pairs":
       return (
         <div className={lightPanel}>
-          <p className="text-[17px] leading-[1.1] tracking-[-0.02em]">Pairs well with</p>
+          <p className="text-[17px] leading-[1.1] tracking-[-0.02em]">{t("Pairs well with")}</p>
           <p className="mt-1.5 text-[10px] text-ink-soft">{content.pairs.note}</p>
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             {content.pairs.items.map((pair, index) => {
@@ -240,14 +242,14 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
       return (
         <div className={darkPanel}>
           <PreviewIntro
-            eyebrow="Book a consult"
+            eyebrow={t("Book a consult")}
             heading={consult.title[0]}
             accent={consult.title[1]}
             text={consult.copy}
             dark
           />
           <div className="mt-4 flex flex-col gap-2 rounded-lg border border-white/[0.1] bg-navy/60 p-3 text-[9px]">
-            <span>Service</span>
+            <span>{t("Service")}</span>
             <span className="rounded-md border border-white/[0.12] px-2 py-1.5 text-body">
               {consult.service || "Choose a service"}
             </span>
@@ -262,7 +264,7 @@ function SectionBody({ form, slug, services, active }: PreviewProps) {
     case "settings":
       return (
         <div className={lightPanel}>
-          <p className="text-[10px] text-ink-muted">/services/{slug || "…"}</p>
+          <p className="text-[10px] text-ink-muted">Opens {form.pageLink.trim() || `/services/${slug || "…"}`}</p>
           <p className="mt-1 text-[14px] text-[#0071d6]">{form.title || "Service name"}</p>
           <p className="mt-1 text-[10px] leading-[1.5] text-ink-soft">{content.hero.copy}</p>
         </div>

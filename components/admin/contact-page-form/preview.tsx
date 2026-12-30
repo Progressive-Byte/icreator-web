@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useSiteText } from "@/components/admin/editor/chinese";
 import { PreviewFrame, PreviewIntro } from "@/components/admin/editor/preview";
 import { contactRows } from "@/lib/content/contact-page-content";
 import { cn } from "@/lib/utils";
@@ -13,9 +14,10 @@ function Picture({ src, className }: { src: string; className: string }) {
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
+  const t = useSiteText();
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-[8px] text-mist">{label}</span>
+      <span className="text-[8px] text-mist">{t(label)}</span>
       <span className="truncate rounded-md border border-white/[0.12] bg-white/[0.04] px-2 py-1.5 text-[9px] text-white/60">
         {children}
       </span>
@@ -25,6 +27,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function SectionBody({ content, active }: { content: ContactPageContent; active: PreviewSection }) {
   const { hero, form, direct, faq } = content;
+  const t = useSiteText();
 
   if (active === "hero") {
     return (
@@ -43,7 +46,7 @@ function SectionBody({ content, active }: { content: ContactPageContent; active:
       <div className="bg-hero-sweep rounded-xl p-3">
         <div className="flex flex-col gap-3 rounded-lg border border-white/[0.12] bg-white/[0.04] p-3.5 wrap-anywhere">
           <p className="text-[15px] leading-[1.2] text-white">{form.heading || "Heading"}</p>
-          <p className="-mb-1.5 text-[8px] text-mist">What is this about?</p>
+          <p className="-mb-1.5 text-[8px] text-mist">{t("What is this about?")}</p>
           <ul className="flex flex-wrap gap-1">
             {form.topics.map((topic, index) => (
               <li
@@ -60,11 +63,13 @@ function SectionBody({ content, active }: { content: ContactPageContent; active:
             ))}
           </ul>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Your name">e.g. Chan Tai Man</Field>
+            <Field label="Your name">{t("e.g. Chan Tai Man")}</Field>
             <Field label="Work email">name@company.com</Field>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-[8px] text-mist">When do you want to start?</span>
+            <span className="text-[8px] text-mist">
+              {t("When do you want to start? (optional)")}
+            </span>
             <ul className="rounded-md border border-white/[0.12] bg-white/[0.04] py-1 text-[9px] text-white/80">
               {form.timeframes.map((option, index) => (
                 <li key={index} className="px-2 py-1">
@@ -98,25 +103,26 @@ function SectionBody({ content, active }: { content: ContactPageContent; active:
               key={index}
               className="flex justify-between gap-3 border-b border-white/[0.12] py-2"
             >
-              <span className="shrink-0">{row.label}</span>
+              <span className="shrink-0">{t(row.label)}</span>
               <span className="text-right">{row.value}</span>
             </li>
           ))}
         </ul>
         {direct.whatsapp ? (
           <span className="rounded-md border border-white/[0.16] bg-white/[0.07] py-2 text-center text-white">
-            Chat on WhatsApp
+            {t("Chat on WhatsApp")}
           </span>
         ) : null}
         {[
-          { src: direct.whatsappQr.src, title: "WhatsApp", text: "Scan to start a chat" },
+          { src: direct.whatsappQr.src, wechat: false, title: "WhatsApp", text: t("Scan to start a chat") },
           {
             src: direct.wechatQr.src,
-            title: "WeChat",
+            title: t("WeChat"),
             text: direct.wechatId && `ID: ${direct.wechatId}`,
+            wechat: true,
           },
         ].map((row) =>
-          row.src || (row.title === "WeChat" && row.text) ? (
+          row.src || (row.wechat && row.text) ? (
             <div key={row.title} className="flex items-center gap-2.5">
               <Picture src={row.src} className="size-14 rounded-md bg-white object-contain" />
               <div>

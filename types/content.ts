@@ -1,4 +1,5 @@
 import type { ImageCrop } from "../lib/image-crop";
+import type { Locale } from "../lib/i18n/config";
 export type PostStatus = "draft" | "published";
 
 export type MessageStatus = "new" | "read" | "archived";
@@ -32,8 +33,13 @@ export type Project = {
   heroTitle: string;
   heroAccent: string;
   sector: string;
+  /** Id of a sector filter. */
   sectorKey: string;
+  /** Id of a case type filter in the API; lib/data replaces it with the name to show. */
   caseType: string;
+  /** The case type's id once `caseType` holds its name. */
+  caseTypeId?: string;
+  /** Ids of the category filters. */
   categories: string[];
   tags: string[];
   resultLine: string;
@@ -53,7 +59,7 @@ export type Project = {
  */
 export type ProjectContent = Omit<
   Project,
-  "_id" | "slug" | "order" | "featured" | "publishedAt" | "title" | "summary"
+  "_id" | "slug" | "order" | "featured" | "publishedAt" | "title" | "summary" | "caseTypeId"
 >;
 
 export type HomepageReview = {
@@ -121,6 +127,14 @@ export type HomepageContent = {
     problems: string[];
     resultsTitle: string;
     results: string[];
+  };
+  /** The text around the newest articles; hidden while nothing is published. */
+  blog: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+    buttonLabel: string;
   };
   consult: {
     eyebrow: string;
@@ -192,7 +206,17 @@ export type ServicesPageContent = {
   faq: { eyebrow: string; heading: string; accent: string; paragraph: string; items: FaqEntry[] };
 };
 
-/** Hero text of the Showcases page (/work). */
+/** One choice of a Showcases filter. Projects and services store the id, so the label can change. */
+export type ProjectFilterOption = { id: string; label: string };
+
+export type ProjectFilters = {
+  /** Not "categories": that name marks ids on projects, which are never translated. */
+  workCategories: ProjectFilterOption[];
+  sectors: ProjectFilterOption[];
+  caseTypes: ProjectFilterOption[];
+};
+
+/** Hero text and project filters of the Showcases page (/work). */
 export type ShowcasesContent = {
   eyebrow: string;
   heading: string;
@@ -201,6 +225,7 @@ export type ShowcasesContent = {
   paragraph: string;
   /** The short facts under the text, e.g. "5+1" service areas. An empty list hides the row. */
   stats: Array<{ value: string; label: string }>;
+  filters: ProjectFilters;
 };
 
 export type FooterLink = { label: string; href: string };
@@ -348,6 +373,8 @@ export type ServiceEntry = {
   onHomepage: boolean;
   /** Where the homepage card leads. */
   homepageLink: string;
+  /** Where every other link to the service leads: its own page, or the one that replaces it. */
+  href: string;
 };
 
 export type Situation = {
@@ -488,6 +515,8 @@ export type ServiceRecord = {
   shortDescription?: string;
   onHomepage?: boolean;
   homepageLink?: string;
+  /** The page to open instead of the service's own one. Empty: its own page. */
+  pageLink?: string;
   tone: ServiceTone;
   chips: string[];
   recent: ServiceRecent;
@@ -595,18 +624,73 @@ export type HowWeWorkContent = {
   };
 };
 
-export type Post = {
+export type PostHeadingBlock = { type: "heading"; text: string };
+/** Paragraphs are separated by an empty line. */
+export type PostTextBlock = { type: "text"; text: string };
+/** The size is missing for pictures added with a link. */
+export type PostImageBlock = {
+  type: "image";
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+};
+export type PostBlock = PostHeadingBlock | PostTextBlock | PostImageBlock;
+
+/** An article as written in one language. */
+export type PostVersion = { title: string; excerpt: string; blocks: PostBlock[] };
+
+type PostBase = {
   _id: string;
-  title: string;
   slug: string;
-  excerpt: string;
-  content: string;
-  coverImage?: string;
-  tags: string[];
-  status: PostStatus;
+  coverImage: string;
   publishedAt: string;
-  createdAt: string;
   updatedAt: string;
+};
+
+/** An article with everything needed to read it, in the languages it was written in. */
+export type Post = PostBase & { versions: Partial<Record<Locale, PostVersion>> };
+
+/** An article in a list: only the languages that are finished, without the text. */
+export type PostSummary = PostBase & {
+  versions: Partial<Record<Locale, Pick<PostVersion, "title" | "excerpt">>>;
+};
+
+/** The text around the articles on /blog. */
+export type BlogPageContent = {
+  hero: {
+    heading: string;
+    /** Second heading line, in blue. May be empty. */
+    accent: string;
+    paragraph: string;
+    /** Empty hides the link. */
+    linkLabel: string;
+    linkHref: string;
+  };
+  /** The large text above the cards. The accent is grey. */
+  intro: { heading: string; accent: string };
+};
+
+export type VideoItem = {
+  title: string;
+  /** Picture of the card. */
+  thumb: string;
+  /** A YouTube or Vimeo link, or a video file. */
+  videoUrl: string;
+};
+
+export type VideoCategory = { title: string; text: string; videos: VideoItem[] };
+
+/** Everything on /videos. Categories without videos are not shown. */
+export type VideosPageContent = {
+  hero: {
+    heading: string;
+    /** Second heading line, in blue. May be empty. */
+    accent: string;
+    paragraph: string;
+  };
+  /** Not called "categories": the translations skip that name (see lib/i18n/translate.ts). */
+  groups: VideoCategory[];
 };
 
 export type ContactMessage = {
@@ -656,4 +740,9 @@ export type User = {
 };
 
 /** A Chinese text changed in the admin, found by its English original. */
-export type TranslationEntry = { source: string; text: string };
+export type TranslationEntry = {
+  source: string;
+  text: string;
+  /** The Chinese of an older version of the English. Visitors see the English until it is checked. */
+  review?: boolean;
+};

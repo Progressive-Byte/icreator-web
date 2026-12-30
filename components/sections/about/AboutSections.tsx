@@ -116,7 +116,7 @@ export async function WhoWeAreSection({ content }: { content: AboutContent["whoW
               delay={0.05 * index}
               className="flex flex-col gap-1.5 border-t border-navy/[0.12] pt-6 text-center"
             >
-              <dt className="text-[3.5rem] font-light leading-none tracking-[-0.04em] text-navy lg:text-[80px]">
+              <dt className="text-[3.5rem] font-light leading-none tracking-[-0.04em] text-accent lg:text-[80px]">
                 {stat.value}
               </dt>
               <dd className="text-copy text-ink-soft">{stat.label}</dd>
@@ -252,7 +252,7 @@ export async function ServiceAreasSection({
             <li key={service.id} className="min-w-0">
               <Reveal offset={50} delay={0.04 * index} className="h-full">
                 <Link
-                  href={`/services/${service.id}`}
+                  href={service.href}
                   aria-label={t("{service}: view service", { service: service.title })}
                   className="group flex h-full flex-col overflow-hidden rounded-[14px] bg-[#f3f6f9] transition-[translate,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_18px_36px_-20px_rgba(3,13,20,0.35)] focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A8FE8]"
                 >

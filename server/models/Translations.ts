@@ -7,7 +7,12 @@ const translationsSchema = new Schema(
     entries: {
       type: [
         new Schema(
-          { source: { type: String, required: true }, text: { type: String, required: true } },
+          {
+            source: { type: String, required: true },
+            text: { type: String, required: true },
+            // Carried over from an older English text; hidden from visitors until it is checked.
+            review: { type: Boolean },
+          },
           { _id: false },
         ),
       ],

@@ -14,13 +14,14 @@ import { DURATION, EASE_APPEAR, EASE_OUT_EXPO } from "@/lib/motion";
 import { siteConfig } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-type NavLink = { href: string; label: string; external?: boolean };
+type NavLink = { href: string; label: string };
 
 const links: NavLink[] = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
   { href: "/work", label: "Showcases" },
-  { href: "https://www.animationhk.com/", label: "Video", external: true },
+  { href: "/videos", label: "Video" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -33,14 +34,6 @@ type NavItemProps = { link: NavLink; className: string; onClick?: () => void };
  */
 function NavItem({ link, ...props }: NavItemProps) {
   const t = useT();
-  if (link.external) {
-    return (
-      <a href={link.href} target="_blank" rel="noopener noreferrer" {...props}>
-        {t(link.label)}
-      </a>
-    );
-  }
-
   return (
     <Suspense
       fallback={

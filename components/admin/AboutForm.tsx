@@ -73,7 +73,9 @@ function AboutEditor({ record }: { record: AboutRecord }) {
       viewHref="/about"
       sections={sections}
       editor={editor}
-      preview={(active) => <AboutPreviewPanel content={form} active={active} />}
+      preview={(active, localize) => (
+        <AboutPreviewPanel content={localize(form)} active={active} />
+      )}
     >
       <Section
         id="hero"
