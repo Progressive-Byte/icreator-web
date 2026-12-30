@@ -1,11 +1,14 @@
 import type {
   AboutContent,
+  BlogPageContent,
   ClientLogosContent,
   ContactMessage,
   ContactPageContent,
   HomepageContent,
   HowWeWorkContent,
   MessageStatus,
+  Post,
+  PostStatus,
   PrefooterContent,
   ImageFocus,
   ServiceCardStyle,
@@ -16,6 +19,7 @@ import type {
   ServiceDetailContent,
   ServiceRecent,
   ServiceTone,
+  VideosPageContent,
 } from "./content";
 
 export type AdminUser = {
@@ -54,6 +58,27 @@ export type ProjectInput = {
   order?: number;
   publishedAt?: string;
   content: ProjectContent;
+};
+
+export type BlogPageRecord = {
+  content: BlogPageContent;
+  updatedAt: string | null;
+};
+
+export type VideosPageRecord = {
+  content: VideosPageContent;
+  updatedAt: string | null;
+};
+
+/** An article as the admin sees it, drafts and unfinished languages included. */
+export type PostRecord = Post & { title: string; status: PostStatus };
+
+export type PostInput = {
+  slug?: string;
+  coverImage: string;
+  status: PostStatus;
+  publishedAt: string;
+  versions: Post["versions"];
 };
 
 export type AdminMessageFilters = {

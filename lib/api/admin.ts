@@ -14,6 +14,8 @@ import type {
   AdminServiceFilters,
   AdminStats,
   AdminUser,
+  BlogPageContent,
+  BlogPageRecord,
   ApiResponse,
   ContactMessage,
   HomepageInput,
@@ -22,6 +24,8 @@ import type {
   HowWeWorkRecord,
   MessageStatus,
   Paginated,
+  PostInput,
+  PostRecord,
   PrefooterInput,
   PrefooterRecord,
   ProjectInput,
@@ -35,6 +39,8 @@ import type {
   TranslationEntry,
   TranslationsRecord,
   UploadedImage,
+  VideosPageContent,
+  VideosPageRecord,
 } from "@/types";
 import { getApiUrl } from "./base";
 
@@ -209,6 +215,42 @@ export function updateAdminShowcases(input: ShowcasesInput) {
     method: "PATCH",
     body: input,
   });
+}
+
+export function getAdminBlogPage() {
+  return adminRequest<BlogPageRecord>("/admin/blog-page");
+}
+
+export function updateAdminBlogPage(input: BlogPageContent) {
+  return adminRequest<BlogPageRecord>("/admin/blog-page", { method: "PATCH", body: input });
+}
+
+export function getAdminVideosPage() {
+  return adminRequest<VideosPageRecord>("/admin/videos-page");
+}
+
+export function updateAdminVideosPage(input: VideosPageContent) {
+  return adminRequest<VideosPageRecord>("/admin/videos-page", { method: "PATCH", body: input });
+}
+
+export function listAdminPosts(filters: { page?: number; pageSize?: number } = {}) {
+  return adminRequest<Paginated<PostRecord>>(`/admin/posts${toQuery(filters)}`);
+}
+
+export function getAdminPost(id: string) {
+  return adminRequest<PostRecord>(`/admin/posts/${id}`);
+}
+
+export function createAdminPost(input: PostInput) {
+  return adminRequest<PostRecord>("/admin/posts", { method: "POST", body: input });
+}
+
+export function updateAdminPost(id: string, input: PostInput) {
+  return adminRequest<PostRecord>(`/admin/posts/${id}`, { method: "PATCH", body: input });
+}
+
+export function deleteAdminPost(id: string) {
+  return adminRequest<{ id: string }>(`/admin/posts/${id}`, { method: "DELETE" });
 }
 
 export function getAdminTranslations(locale: ChineseLocale = "zh-hant") {

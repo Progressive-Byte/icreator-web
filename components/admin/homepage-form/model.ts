@@ -105,6 +105,7 @@ export function toInput(state: HomepageContent): HomepageInput {
       resultsTitle: state.why.resultsTitle.trim(),
       results: trimList(state.why.results),
     },
+    blog: trimAll(state.blog),
     consult: trimAll(state.consult),
     reviews: {
       eyebrow: state.reviews.eyebrow.trim(),
@@ -162,7 +163,7 @@ export function validate(state: HomepageContent): string | null {
     return "The video cover URL must start with https:// or /.";
   }
 
-  const { services, partners, reviews, why, consult } = state;
+  const { services, partners, reviews, why, blog, consult } = state;
 
   if (!services.eyebrow.trim()) return "Add the small label of the services section.";
   if (!services.heading.trim()) return "Add the heading of the services section.";
@@ -185,6 +186,10 @@ export function validate(state: HomepageContent): string | null {
   if ([...why.problems, ...why.results].some((point) => point.trim().length > homepageLimits.point)) {
     return `Keep each Why us point under ${homepageLimits.point} characters.`;
   }
+
+  if (!blog.eyebrow.trim()) return "Add the small label of the blog section.";
+  if (!blog.heading.trim()) return "Add the heading of the blog section.";
+  if (!blog.buttonLabel.trim()) return "Add the button text of the blog section.";
 
   if (!consult.eyebrow.trim()) return "Add the small label of the contact form section.";
   if (!consult.heading.trim()) return "Add the heading of the contact form section.";

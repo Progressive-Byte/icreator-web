@@ -1,3 +1,4 @@
+import { BlogSection } from "@/components/sections/blog/BlogSection";
 import { Hero } from "@/components/sections/Hero";
 import { ReviewsSection } from "@/components/sections/ReviewsSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
@@ -6,17 +7,18 @@ import { WhoWeServe } from "@/components/sections/shared/WhoWeServe";
 import { WhySection } from "@/components/sections/WhySection";
 import { WorkSection } from "@/components/sections/WorkSection";
 import { toServiceOptions } from "@/lib/content/services-content";
-import { getClientLogos, getHomepageContent, getServiceEntries } from "@/lib/data";
+import { getClientLogos, getHomepageContent, getPostCards, getServiceEntries } from "@/lib/data";
 import { createLocalizedMetadata } from "@/lib/i18n/metadata";
 
 export const generateMetadata = () =>
   createLocalizedMetadata({ path: "/" });
 
 export default async function HomePage() {
-  const [homepage, services, logos] = await Promise.all([
+  const [homepage, services, logos, posts] = await Promise.all([
     getHomepageContent(),
     getServiceEntries(),
     getClientLogos(),
+    getPostCards(3),
   ]);
 
   return (
@@ -39,6 +41,8 @@ export default async function HomePage() {
       <ReviewsSection content={homepage.reviews} />
 
       <WhySection content={homepage.why} />
+
+      {posts.length > 0 ? <BlogSection content={homepage.blog} posts={posts} /> : null}
 
       {/* The footer mask (and its room below lg) comes from the site layout. */}
       <BookConsultSection

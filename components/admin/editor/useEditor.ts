@@ -16,6 +16,8 @@ type EditorOptions<T> = {
   refresh?: () => Promise<void>;
   /** False for pages without texts of their own, and for a record that does not exist yet. */
   chinese?: boolean;
+  /** Said after a save, for records that are not on the site yet. */
+  savedNote?: (form: T) => string | null;
 };
 
 export type Editor = {
@@ -36,6 +38,7 @@ export function useEditor<T>({
   save,
   refresh,
   chinese: hasChinese = true,
+  savedNote,
 }: EditorOptions<T>) {
   const [baseline, setBaseline] = useState(initial);
   const [form, setForm] = useState(initial);
@@ -113,9 +116,10 @@ export function useEditor<T>({
       } else {
         toast.success(
           [
-            live
-              ? "Saved. Your changes are live."
-              : "Saved. The site will update within a few minutes.",
+            savedNote?.(current) ??
+              (live
+                ? "Saved. Your changes are live."
+                : "Saved. The site will update within a few minutes."),
             neededNote(result.needed),
           ].join(" ").trim(),
         );
