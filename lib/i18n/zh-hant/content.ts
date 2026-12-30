@@ -1282,4 +1282,15 @@ export const zhHantContent: Record<string, string> = {
     "Averix 標誌疊加在戴透明眼鏡、深色兜帽的女士肖像上",
   "All case types": "全部案例類型",
   "All sectors": "全部行業",
+
+  // Blog
+  "Latest from": "最新文章",
+  "Creative Notes.": "創意手記。",
+  "View All Articles": "查看全部文章",
+  "Creative Notes": "創意手記",
+  "on animation and brand.": "Creative Notes",
+  "Regular insights on animation, brand visuals and B2B video marketing.": "持續分享動畫創作、品牌視覺與 B 端影片營銷思考。",
+  "Want to talk first?": "想先聊一聊？",
+  "Insights on animation, brand visuals": "持續分享動畫創作、品牌視覺與 B 端影片營銷思考",
+  "and B2B video marketing.": "Constantly share insights on animation, brand visuals and B2B video marketing.",
 };

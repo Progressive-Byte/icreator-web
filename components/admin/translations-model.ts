@@ -1,5 +1,6 @@
 import {
   getAboutPage,
+  getBlogPage,
   getContactPage,
   getHomepage,
   getHowWeWorkPage,
@@ -27,22 +28,44 @@ export type TranslationsData = {
 
 /** Everything the site shows, as visitors get it. */
 async function loadContent() {
-  const [home, servicesPage, services, howWeWork, about, contact, footer, savedShowcases, savedProjects] =
-    await Promise.all([
-      getHomepage(),
-      getServicesPage(),
-      getServices(),
-      getHowWeWorkPage(),
-      getAboutPage(),
-      getContactPage(),
-      getPrefooter(),
-      getShowcases(),
-      getProjects({ limit: 50 }),
-    ]);
+  const [
+    home,
+    servicesPage,
+    services,
+    howWeWork,
+    about,
+    contact,
+    footer,
+    blogPage,
+    savedShowcases,
+    savedProjects,
+  ] = await Promise.all([
+    getHomepage(),
+    getServicesPage(),
+    getServices(),
+    getHowWeWorkPage(),
+    getAboutPage(),
+    getContactPage(),
+    getPrefooter(),
+    getBlogPage(),
+    getShowcases(),
+    getProjects({ limit: 50 }),
+  ]);
 
   const showcases = normalizeShowcasesContent(savedShowcases);
   const projects = savedProjects.map((project) => withCaseTypeName(project, showcases.filters));
-  return { home, servicesPage, services, howWeWork, about, contact, footer, showcases, projects };
+  return {
+    home,
+    servicesPage,
+    services,
+    howWeWork,
+    about,
+    contact,
+    footer,
+    blogPage,
+    showcases,
+    projects,
+  };
 }
 
 export async function loadTranslations(): Promise<TranslationsData> {
@@ -60,6 +83,7 @@ export async function loadTranslations(): Promise<TranslationsData> {
     ),
     ["showcases", "Showcases", content.showcases],
     ["projects", "Projects", content.projects],
+    ["blog-page", "Blog page", content.blogPage],
     ["how-we-work", "How we work", content.howWeWork],
     ["about", "About", content.about],
     ["contact", "Contact", content.contact],
@@ -106,6 +130,7 @@ export async function loadChineseGaps(): Promise<ChineseGaps> {
     { label: "Homepage", href: "/admin/homepage", content: content.home },
     { label: "Services page", href: "/admin/services-page", content: content.servicesPage },
     { label: "Showcases", href: "/admin/showcases", content: content.showcases },
+    { label: "Blog page", href: "/admin/blog-page", content: content.blogPage },
     { label: "How we work", href: "/admin/how-we-work", content: content.howWeWork },
     { label: "About", href: "/admin/about", content: content.about },
     { label: "Contact", href: "/admin/contact-page", content: content.contact },

@@ -1,10 +1,18 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
 import { getAdminAbout, updateAdminAbout } from "./about";
+import { getAdminBlogPage, updateAdminBlogPage } from "./blog-page";
 import { getAdminClientLogos, updateAdminClientLogos } from "./client-logos";
 import { getAdminContactPage, updateAdminContactPage } from "./contact-page";
 import { getAdminHomepage, updateAdminHomepage } from "./homepage";
 import { getAdminHowWeWork, updateAdminHowWeWork } from "./how-we-work";
+import {
+  createPost,
+  deletePost,
+  getAdminPost,
+  listAdminPosts,
+  updatePost,
+} from "./posts";
 import { getAdminPrefooter, updateAdminPrefooter } from "./prefooter";
 import { getAdminShowcases, updateAdminShowcases } from "./showcases";
 import { getAdminTranslations, updateAdminTranslations } from "./translations";
@@ -56,6 +64,8 @@ adminRouter.patch("/prefooter", updateAdminPrefooter);
 
 adminRouter.get("/showcases", getAdminShowcases);
 adminRouter.patch("/showcases", updateAdminShowcases);
+adminRouter.get("/blog-page", getAdminBlogPage);
+adminRouter.patch("/blog-page", updateAdminBlogPage);
 adminRouter.get("/translations", getAdminTranslations);
 adminRouter.patch("/translations", updateAdminTranslations);
 
@@ -73,6 +83,12 @@ adminRouter.get("/messages", listMessages);
 adminRouter.get("/messages/:id", getMessage);
 adminRouter.patch("/messages/:id", updateMessage);
 adminRouter.delete("/messages/:id", deleteMessage);
+
+adminRouter.get("/posts", listAdminPosts);
+adminRouter.get("/posts/:id", getAdminPost);
+adminRouter.post("/posts", createPost);
+adminRouter.patch("/posts/:id", updatePost);
+adminRouter.delete("/posts/:id", deletePost);
 
 adminRouter.get("/projects", listAdminProjects);
 adminRouter.get("/projects/:id", getAdminProject);

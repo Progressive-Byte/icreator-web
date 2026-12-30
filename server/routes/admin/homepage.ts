@@ -95,6 +95,13 @@ export const contentSchema = z.object({
     resultsTitle: required(homepageLimits.cardTitle, "Card title"),
     results: points,
   }),
+  blog: z.object({
+    eyebrow: required(homepageLimits.eyebrow, "Small label"),
+    heading: required(homepageLimits.heading, "Heading"),
+    accent: line(homepageLimits.accent),
+    paragraph: line(homepageLimits.paragraph),
+    buttonLabel: required(homepageLimits.buttonLabel, "Button text"),
+  }),
   consult: z.object({
     eyebrow: required(homepageLimits.eyebrow, "Small label"),
     heading: required(homepageLimits.heading, "Heading"),

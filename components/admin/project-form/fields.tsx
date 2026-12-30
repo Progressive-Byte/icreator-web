@@ -17,7 +17,7 @@ import { buttonStyles } from "@/components/ui/Button";
 import { uploadAdminImages } from "@/lib/api/admin";
 import { isTranslatable } from "@/lib/i18n/translate";
 import { cn } from "@/lib/utils";
-import type { ProjectMedia } from "@/types";
+import type { ProjectMedia, UploadedImage } from "@/types";
 
 /* ------------------------------------------------------------------ */
 /* Layout                                                              */
@@ -607,6 +607,7 @@ export function ImageField({
   keepEdges,
   onUploadingChange,
   onError,
+  onUploaded,
   previewClassName = "aspect-[16/9] w-40",
 }: {
   label: string;
@@ -617,6 +618,8 @@ export function ImageField({
   showAlt?: boolean;
   /** For pictures with a transparent background, which uploads would otherwise crop. */
   keepEdges?: boolean;
+  /** Called after `onChange`, for forms that also keep the size of the picture. */
+  onUploaded?: (image: UploadedImage) => void;
   previewClassName?: string;
 } & UploadState) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -648,7 +651,10 @@ export function ImageField({
 
     try {
       const [image] = await uploadAdminImages([await prepareImage(file)], { keepEdges });
-      if (image) setSrc(image.url);
+      if (image) {
+        setSrc(image.url);
+        onUploaded?.(image);
+      }
     } catch (failure) {
       const message = failure instanceof Error ? failure.message : "Upload failed.";
       setUploadError(message);

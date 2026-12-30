@@ -1,4 +1,5 @@
 import type { ImageCrop } from "../lib/image-crop";
+import type { Locale } from "../lib/i18n/config";
 export type PostStatus = "draft" | "published";
 
 export type MessageStatus = "new" | "read" | "archived";
@@ -126,6 +127,14 @@ export type HomepageContent = {
     problems: string[];
     resultsTitle: string;
     results: string[];
+  };
+  /** The text around the newest articles; hidden while nothing is published. */
+  blog: {
+    eyebrow: string;
+    heading: string;
+    accent: string;
+    paragraph: string;
+    buttonLabel: string;
   };
   consult: {
     eyebrow: string;
@@ -615,18 +624,51 @@ export type HowWeWorkContent = {
   };
 };
 
-export type Post = {
+export type PostHeadingBlock = { type: "heading"; text: string };
+/** Paragraphs are separated by an empty line. */
+export type PostTextBlock = { type: "text"; text: string };
+/** The size is missing for pictures added with a link. */
+export type PostImageBlock = {
+  type: "image";
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+};
+export type PostBlock = PostHeadingBlock | PostTextBlock | PostImageBlock;
+
+/** An article as written in one language. */
+export type PostVersion = { title: string; excerpt: string; blocks: PostBlock[] };
+
+type PostBase = {
   _id: string;
-  title: string;
   slug: string;
-  excerpt: string;
-  content: string;
-  coverImage?: string;
-  tags: string[];
-  status: PostStatus;
+  coverImage: string;
   publishedAt: string;
-  createdAt: string;
   updatedAt: string;
+};
+
+/** An article with everything needed to read it, in the languages it was written in. */
+export type Post = PostBase & { versions: Partial<Record<Locale, PostVersion>> };
+
+/** An article in a list: only the languages that are finished, without the text. */
+export type PostSummary = PostBase & {
+  versions: Partial<Record<Locale, Pick<PostVersion, "title" | "excerpt">>>;
+};
+
+/** The text around the articles on /blog. */
+export type BlogPageContent = {
+  hero: {
+    heading: string;
+    /** Second heading line, in blue. May be empty. */
+    accent: string;
+    paragraph: string;
+    /** Empty hides the link. */
+    linkLabel: string;
+    linkHref: string;
+  };
+  /** The large text above the cards. The accent is grey. */
+  intro: { heading: string; accent: string };
 };
 
 export type ContactMessage = {

@@ -21,6 +21,7 @@ const links: NavLink[] = [
   { href: "/services", label: "Services" },
   { href: "/work", label: "Showcases" },
   { href: "https://www.animationhk.com/", label: "Video", external: true },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

@@ -277,4 +277,12 @@ export const zhHantUi: Record<string, string> = {
   "2D animation": "2D 動畫",
   "3D animation": "3D 動畫",
   "Hong Kong · Shenzhen": "香港 · 深圳",
+
+  // Blog
+  "Regular insights from iCreator on animation, brand visuals and B2B video marketing.": "創意者 iCreator 持續分享動畫創作、品牌視覺與 B 端影片營銷思考。",
+  "Article not found": "找不到此文章",
+  "Blog": "博客",
+  "Articles": "文章",
+  "New articles are on the way.": "新文章即將推出。",
+  "Back to All Articles": "返回全部文章",
 };

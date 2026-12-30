@@ -1099,4 +1099,15 @@ export const zhHansContent: Record<string, string> = {
   "Averix logo over a portrait of a woman in clear glasses and a dark hood": "Averix 标志叠加在戴透明眼镜、深色兜帽的女士肖像上",
   "All case types": "全部案例类型",
   "All sectors": "全部行业",
+
+  // Blog
+  "Latest from": "最新文章",
+  "Creative Notes.": "创意手记。",
+  "View All Articles": "查看全部文章",
+  "Creative Notes": "创意手记",
+  "on animation and brand.": "Creative Notes",
+  "Regular insights on animation, brand visuals and B2B video marketing.": "持续分享动画创作、品牌视觉与 B 端视频营销思考。",
+  "Want to talk first?": "想先聊一聊？",
+  "Insights on animation, brand visuals": "持续分享动画创作、品牌视觉与 B 端视频营销思考",
+  "and B2B video marketing.": "Constantly share insights on animation, brand visuals and B2B video marketing.",
 };

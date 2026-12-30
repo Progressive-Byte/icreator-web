@@ -1,11 +1,13 @@
 import type {
   AboutContent,
+  BlogPageContent,
   ClientLogosContent,
   ContactInput,
   ContactPageContent,
   HomepageContent,
   HowWeWorkContent,
   Post,
+  PostSummary,
   PrefooterContent,
   Project,
   ServiceRecord,
@@ -28,6 +30,7 @@ const CONTACT_PAGE_TIMEOUT_MS = 8_000;
 const PREFOOTER_TIMEOUT_MS = 8_000;
 const SHOWCASES_TIMEOUT_MS = 8_000;
 const TRANSLATIONS_TIMEOUT_MS = 8_000;
+const BLOG_TIMEOUT_MS = 8_000;
 
 export function getHomepage() {
   return apiRequest<HomepageContent>("/homepage", {
@@ -85,6 +88,13 @@ export function getShowcases() {
   });
 }
 
+export function getBlogPage() {
+  return apiRequest<BlogPageContent>("/blog-page", {
+    next: { revalidate: 60, tags: ["blog-page"] },
+    signal: AbortSignal.timeout(BLOG_TIMEOUT_MS),
+  });
+}
+
 export function getServicesPage() {
   return apiRequest<ServicesPageContent>("/services-page", {
     next: { revalidate: 60, tags: ["services-page"] },
@@ -128,13 +138,18 @@ export function getProject(slug: string) {
   });
 }
 
-export function getPosts(limit?: number) {
-  const query = limit ? `?limit=${limit}` : "";
-  return apiRequest<Post[]>(`/posts${query}`);
+export function getPosts() {
+  return apiRequest<PostSummary[]>("/posts", {
+    next: { revalidate: 60, tags: ["posts"] },
+    signal: AbortSignal.timeout(BLOG_TIMEOUT_MS),
+  });
 }
 
 export function getPost(slug: string) {
-  return apiRequest<Post>(`/posts/${slug}`);
+  return apiRequest<Post>(`/posts/${encodeURIComponent(slug)}`, {
+    next: { revalidate: 60, tags: ["posts"] },
+    signal: AbortSignal.timeout(BLOG_TIMEOUT_MS),
+  });
 }
 
 export function sendContactMessage(input: ContactInput) {

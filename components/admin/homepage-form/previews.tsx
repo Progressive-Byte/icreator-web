@@ -351,6 +351,26 @@ function WhyPreviewBody({ content }: { content: HomepageContent["why"] }) {
   );
 }
 
+function BlogPreviewBody({ content }: { content: HomepageContent["blog"] }) {
+  return (
+    <div className="rounded-xl bg-white px-4 py-6">
+      <PreviewIntro {...content} text={content.paragraph} />
+      <div aria-hidden className="mt-4 grid grid-cols-3 gap-2">
+        {[0, 1, 2].map((card) => (
+          <div key={card}>
+            <div className="aspect-[16/10] rounded-md bg-ink/10" />
+            <div className="mt-2 h-1.5 rounded-full bg-ink/20" />
+            <div className="mt-1 h-1 w-1/2 rounded-full bg-ink/10" />
+          </div>
+        ))}
+      </div>
+      <p className="mx-auto mt-4 w-fit rounded-full bg-ink px-3 py-1.5 text-[8px] font-medium text-white">
+        {content.buttonLabel}
+      </p>
+    </div>
+  );
+}
+
 function ConsultPreviewBody({ content }: { content: HomepageContent["consult"] }) {
   return (
     <div className="bg-sweep rounded-xl px-4 py-6">
@@ -397,6 +417,8 @@ export function HomepagePreviewPanel({
           <PartnersPreviewBody content={content.partners} />
         ) : active === "why" ? (
           <WhyPreviewBody content={content.why} />
+        ) : active === "blog" ? (
+          <BlogPreviewBody content={content.blog} />
         ) : active === "consult" ? (
           <ConsultPreviewBody content={content.consult} />
         ) : (

@@ -2,12 +2,12 @@ import { model, Schema, type InferSchemaType } from "mongoose";
 
 const postSchema = new Schema(
   {
+    // Copied from the first written language on every save, for the admin list and its search.
     title: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    excerpt: { type: String, required: true, trim: true, maxlength: 320 },
-    content: { type: String, required: true },
-    coverImage: { type: String },
-    tags: { type: [String], default: [] },
+    coverImage: { type: String, default: "" },
+    /** The article in each language (see Post["versions"] in types/content.ts). */
+    versions: { type: Schema.Types.Mixed, default: () => ({}) },
     status: { type: String, enum: ["draft", "published"], default: "draft", index: true },
     publishedAt: { type: Date, default: () => new Date(), index: true },
   },
