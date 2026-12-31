@@ -76,6 +76,8 @@ export type PostRecord = Post & { title: string; status: PostStatus };
 export type PostInput = {
   slug?: string;
   coverImage: string;
+  /** Left out, the article keeps the setting it has. New articles show the cover. */
+  showCover?: boolean;
   status: PostStatus;
   publishedAt: string;
   versions: Post["versions"];

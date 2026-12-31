@@ -2,7 +2,14 @@
 
 import { Heading, ImagePlus, Text } from "lucide-react";
 import { RowActions } from "@/components/admin/editor/RowActions";
-import { Hint, ImageField, move, TextArea, TextField } from "@/components/admin/project-form/fields";
+import { PictureSize } from "@/components/admin/article-form/PictureSize";
+import {
+  Hint,
+  ImageField,
+  move,
+  TextArea,
+  TextField,
+} from "@/components/admin/project-form/fields";
 import { buttonStyles } from "@/components/ui/Button";
 import { postLimits } from "@/lib/content/posts";
 import type { PostBlock } from "@/types";
@@ -56,26 +63,50 @@ export function BlockEditor({ blocks, onChange, ...upload }: BlockEditorProps) {
                 />
               </div>
               {block.type === "image" ? (
-                <ImageField
-                  label={kind.label}
-                  value={{ src: block.src, alt: block.alt }}
-                  onChange={({ src, alt }) =>
-                    // The size belongs to the file, so a new file starts without one.
-                    replace(index, (current) =>
-                      current.type === "image" && current.src === src
-                        ? { ...current, alt }
-                        : { type: "image", src, alt },
-                    )
-                  }
-                  onUploaded={({ url, width, height }) =>
-                    replace(index, (current) =>
-                      current.type === "image" && current.src === url
-                        ? { ...current, width, height }
-                        : current,
-                    )
-                  }
-                  {...upload}
-                />
+                <div className="flex flex-col gap-4">
+                  <ImageField
+                    label={kind.label}
+                    value={{ src: block.src, alt: block.alt }}
+                    onChange={({ src, alt }) =>
+                      // Width and height belong to the file; the chosen size stays.
+                      replace(index, (current) =>
+                        current.type === "image" && current.src === src
+                          ? { ...current, alt }
+                          : {
+                              type: "image",
+                              src,
+                              alt,
+                              ...(current.type === "image" && current.size
+                                ? { size: current.size }
+                                : {}),
+                            },
+                      )
+                    }
+                    onUploaded={({ url, width, height }) =>
+                      replace(index, (current) =>
+                        current.type === "image" && current.src === url
+                          ? { ...current, width, height }
+                          : current,
+                      )
+                    }
+                    {...upload}
+                  />
+                  <PictureSize
+                    block={block}
+                    onChange={(size) =>
+                      replace(index, (current) =>
+                        current.type === "image" ? { ...current, size } : current,
+                      )
+                    }
+                    onMeasured={(src, width, height) =>
+                      replace(index, (current) =>
+                        current.type === "image" && current.src === src
+                          ? { ...current, width, height }
+                          : current,
+                      )
+                    }
+                  />
+                </div>
               ) : block.type === "heading" ? (
                 <TextField
                   label={kind.label}

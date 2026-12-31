@@ -15,6 +15,7 @@ const toBase = (doc: StoredPost) => ({
   _id: String(doc._id),
   slug: doc.slug ?? "",
   coverImage: doc.coverImage ?? "",
+  showCover: doc.showCover ?? true,
   publishedAt: iso(doc.publishedAt),
   updatedAt: iso(doc.updatedAt),
 });

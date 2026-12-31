@@ -45,7 +45,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     <article>
       <PostHero post={post} />
       <div className={cn(shellClass, "bg-white px-2 pt-6 pb-20 sm:px-8 sm:pt-10 lg:pb-28")}>
-        {post.coverImage ? (
+        {post.showCover && post.coverImage ? (
           <div className="relative mx-auto mb-12 aspect-[16/10] w-full max-w-[1312px] overflow-hidden rounded-[14px] bg-surface sm:aspect-[2/1] lg:mb-20">
             <Image
               src={post.coverImage}

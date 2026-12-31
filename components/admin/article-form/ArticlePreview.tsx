@@ -1,12 +1,20 @@
 import { PreviewFrame } from "@/components/admin/editor/preview";
-import { formatPostDate, toParagraphs } from "@/lib/content/posts";
+import { formatPostDate, postImageMaxWidth, postImageWidth, toParagraphs } from "@/lib/content/posts";
 import type { Locale } from "@/lib/i18n/config";
 import type { ArticleFormState } from "./model";
 import { titleOf } from "./model";
 
-function Picture({ src, className }: { src: string; className?: string }) {
+function Picture({
+  src,
+  className,
+  width,
+}: {
+  src: string;
+  className?: string;
+  width?: string;
+}) {
   return (
-    <div className={`overflow-hidden rounded-md bg-ink/10 ${className ?? ""}`}>
+    <div style={{ width }} className={`overflow-hidden rounded-md bg-ink/10 ${className ?? ""}`}>
       {src.trim() ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" className="size-full object-cover" />
@@ -46,9 +54,17 @@ export function ArticlePreview({ form, locale }: { form: ArticleFormState; local
           {excerpt ? <p className="mt-2 text-[10px] leading-[1.45] text-mist">{excerpt}</p> : null}
         </div>
         <div className="flex flex-col gap-2.5 p-4 text-[10px] leading-[1.6] text-ink-soft">
+          {form.showCover && form.coverImage.trim() ? (
+            <Picture src={form.coverImage} className="mb-1.5 aspect-[2/1]" />
+          ) : null}
           {blocks.map((block, index) =>
             block.type === "image" ? (
-              <Picture key={index} src={block.src} className="min-h-10" />
+              <Picture
+                key={index}
+                src={block.src}
+                width={`${(postImageWidth(block) / postImageMaxWidth) * 100}%`}
+                className="mx-auto min-h-10"
+              />
             ) : block.type === "heading" ? (
               <p key={index} className="mt-1 text-[13px] font-medium leading-[1.2] text-navy">
                 {block.text}

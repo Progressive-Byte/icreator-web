@@ -68,7 +68,12 @@ export function toPostCards(posts: PostSummary[], locale: Locale): PostCard[] {
   });
 }
 
-export type PostPage = PostCard & { description: string; excerpt: string; blocks: PostBlock[] };
+export type PostPage = PostCard & {
+  description: string;
+  excerpt: string;
+  blocks: PostBlock[];
+  showCover: boolean;
+};
 
 export function toPostPage(post: Post | null, locale: Locale): PostPage | null {
   const picked = post && pickVersion(post.versions, locale);
@@ -81,6 +86,8 @@ export function toPostPage(post: Post | null, locale: Locale): PostPage | null {
     blocks,
     description: describePost(picked.version),
     coverImage: post.coverImage,
+    // Missing while the API is older than the site.
+    showCover: post.showCover ?? true,
     publishedAt: post.publishedAt,
     date: formatPostDate(post.publishedAt, locale),
     lang: langOf(picked.locale, locale),
