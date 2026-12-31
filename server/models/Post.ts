@@ -6,6 +6,8 @@ const postSchema = new Schema(
     title: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     coverImage: { type: String, default: "" },
+    /** Whether the cover is also shown at the top of the article. */
+    showCover: { type: Boolean, default: true },
     /** The article in each language (see Post["versions"] in types/content.ts). */
     versions: { type: Schema.Types.Mixed, default: () => ({}) },
     status: { type: String, enum: ["draft", "published"], default: "draft", index: true },

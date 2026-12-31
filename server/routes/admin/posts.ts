@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { isValidObjectId } from "mongoose";
 import { z } from "zod";
-import { isFinished, postLimits } from "../../../lib/content/posts";
+import { isFinished, postImageSizes, postLimits } from "../../../lib/content/posts";
 import { locales } from "../../../lib/i18n/config";
 import type { PostInput } from "../../../types";
 import { Post } from "../../models/Post";
@@ -23,6 +23,7 @@ const blockSchema = z.discriminatedUnion("type", [
     alt: line(postLimits.alt),
     width: pixels,
     height: pixels,
+    size: z.enum(postImageSizes).optional(),
   }),
 ]);
 
@@ -42,6 +43,7 @@ const postSchema = z
       .max(postLimits.slug)
       .optional(),
     coverImage: siteImage(postLimits.mediaUrl),
+    showCover: z.boolean().optional(),
     status: z.enum(["draft", "published"]),
     publishedAt: z.iso.datetime(),
     versions: z.object({

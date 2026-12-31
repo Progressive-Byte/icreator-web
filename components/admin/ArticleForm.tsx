@@ -19,6 +19,7 @@ import { EditorForm, Section } from "@/components/admin/editor/EditorForm";
 import { checkSlug, EMPTY, FieldError, useFieldError } from "@/components/admin/editor/field-errors";
 import { useEditor } from "@/components/admin/editor/useEditor";
 import {
+  CheckField,
   Hint,
   ImageField,
   Row,
@@ -129,8 +130,14 @@ export function ArticleForm({ article }: { article?: PostRecord }) {
           required={form.status === "published"}
           showAlt={false}
           previewClassName="aspect-[16/10] w-48"
-          hint="On the Blog page and at the top of the article. A wide picture works best."
+          hint="On the card on the Blog page. A wide picture works best."
           {...uploadHandlers}
+        />
+        <CheckField
+          label="Also show the cover at the top of the article"
+          checked={form.showCover}
+          onChange={(showCover) => set("showCover", showCover)}
+          hint="Turn this off to show the cover on the Blog page only."
         />
         <Row>
           <SelectField

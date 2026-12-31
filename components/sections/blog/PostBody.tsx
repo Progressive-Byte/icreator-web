@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { toParagraphs } from "@/lib/content/posts";
+import { postImageWidth, toParagraphs } from "@/lib/content/posts";
 import type { PostBlock } from "@/types";
 
 const columnClass = "mx-auto w-full max-w-[760px]";
 
-/** The article itself. Pictures are wider than the text and keep their own proportions. */
+/** The article itself. Pictures have the size chosen in the admin and keep their own proportions. */
 export function PostBody({ blocks, lang }: { blocks: PostBlock[]; lang?: string }) {
   return (
     <div lang={lang} className="flex flex-col gap-6 text-[17px] leading-[1.7] text-ink-soft sm:text-[18px]">
@@ -20,6 +20,7 @@ export function PostBody({ blocks, lang }: { blocks: PostBlock[]; lang?: string 
           );
         }
         if (block.type === "image") {
+          const maxWidth = postImageWidth(block);
           return (
             <Image
               key={index}
@@ -27,8 +28,9 @@ export function PostBody({ blocks, lang }: { blocks: PostBlock[]; lang?: string 
               alt={block.alt}
               width={block.width ?? 1600}
               height={block.height ?? 1000}
-              sizes="(min-width: 1100px) 1000px, 94vw"
-              className="mx-auto my-4 block h-auto w-full max-w-[1000px] rounded-[14px]"
+              sizes={`(min-width: ${maxWidth + 100}px) ${maxWidth}px, 94vw`}
+              style={{ maxWidth }}
+              className="mx-auto my-4 block h-auto w-full rounded-[14px]"
             />
           );
         }

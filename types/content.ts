@@ -627,13 +627,17 @@ export type HowWeWorkContent = {
 export type PostHeadingBlock = { type: "heading"; text: string };
 /** Paragraphs are separated by an empty line. */
 export type PostTextBlock = { type: "text"; text: string };
-/** The size is missing for pictures added with a link. */
+/** How wide a picture in an article is shown. "original" is the size of the file itself. */
+export type PostImageSize = "small" | "medium" | "full" | "original";
+/** The width and height of the file may be missing for pictures added with a link. */
 export type PostImageBlock = {
   type: "image";
   src: string;
   alt: string;
   width?: number;
   height?: number;
+  /** Missing means "full". */
+  size?: PostImageSize;
 };
 export type PostBlock = PostHeadingBlock | PostTextBlock | PostImageBlock;
 
@@ -644,6 +648,8 @@ type PostBase = {
   _id: string;
   slug: string;
   coverImage: string;
+  /** Whether the cover is also shown at the top of the article. The Blog page always shows it. */
+  showCover: boolean;
   publishedAt: string;
   updatedAt: string;
 };

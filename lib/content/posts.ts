@@ -1,4 +1,4 @@
-import type { Post, PostBlock, PostVersion } from "../../types";
+import type { Post, PostBlock, PostImageBlock, PostImageSize, PostVersion } from "../../types";
 import { locales, type Locale } from "../i18n/config";
 
 /** Limits shared by the admin form validation and the API schema. */
@@ -12,6 +12,20 @@ export const postLimits = {
   slug: 160,
   blocks: 100,
 } as const;
+
+export const postImageSizes = ["small", "medium", "full", "original"] as const satisfies readonly PostImageSize[];
+
+/** The widest a picture in an article gets, in pixels. */
+export const postImageMaxWidth = 1000;
+
+/** How wide a picture is shown when there is room for it. Narrow screens scale it down. */
+export function postImageWidth({ size, width }: PostImageBlock) {
+  if (size === "small") return 480;
+  // As wide as the text.
+  if (size === "medium") return 760;
+  if (size === "original" && width) return Math.min(width, postImageMaxWidth);
+  return postImageMaxWidth;
+}
 
 /** A language is shown on the site once it has a title and something to read. */
 export const isFinished = (version?: PostVersion) =>
@@ -34,15 +48,24 @@ export function pickVersion<T>(versions: Partial<Record<Locale, T>>, locale: Loc
 }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
-const size = (value: unknown) => (typeof value === "number" && value > 0 ? value : undefined);
+const pixels = (value: unknown) => (typeof value === "number" && value > 0 ? value : undefined);
 
 function normalizeBlock(value: unknown): PostBlock[] {
   const block = (value ?? {}) as Record<string, unknown>;
   if (block.type === "image") {
     const src = text(block.src);
-    const [width, height] = [size(block.width), size(block.height)];
+    const [width, height] = [pixels(block.width), pixels(block.height)];
+    const size = postImageSizes.find((option) => option === block.size);
     return src
-      ? [{ type: "image", src, alt: text(block.alt), ...(width && height ? { width, height } : {}) }]
+      ? [
+          {
+            type: "image",
+            src,
+            alt: text(block.alt),
+            ...(width && height ? { width, height } : {}),
+            ...(size ? { size } : {}),
+          },
+        ]
       : [];
   }
   if (block.type !== "heading" && block.type !== "text") return [];

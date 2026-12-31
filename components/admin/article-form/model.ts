@@ -6,6 +6,7 @@ import type { PostBlock, PostInput, PostRecord, PostStatus, PostVersion } from "
 export type ArticleFormState = {
   slug: string;
   coverImage: string;
+  showCover: boolean;
   status: PostStatus;
   /** The day only: "2026-12-29". */
   date: string;
@@ -29,6 +30,7 @@ export function fromRecord(record?: PostRecord): ArticleFormState {
   return {
     slug: record?.slug ?? "",
     coverImage: record?.coverImage ?? "",
+    showCover: record?.showCover ?? true,
     status: record?.status ?? "draft",
     date: record?.publishedAt.slice(0, 10) ?? today(),
     versions: Object.fromEntries(
@@ -75,6 +77,7 @@ export function toInput(state: ArticleFormState, slug: string): PostInput {
   return {
     ...(slug.trim() ? { slug: slug.trim() } : {}),
     coverImage: state.coverImage.trim(),
+    showCover: state.showCover,
     status: state.status,
     publishedAt: `${state.date}T00:00:00.000Z`,
     versions: toVersions(state),
